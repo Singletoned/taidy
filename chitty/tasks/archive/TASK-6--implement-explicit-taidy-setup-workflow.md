@@ -39,3 +39,4 @@ Cancelled, not implemented. The maintainer rejected the setup proposal. No accep
 - 2026-08-04 → todo
 - 2026-10-29 todo → backlog
 - 2026-11-13T22:42:41Z mellow-ochre-heron: changed description, notes, summary; wrote the plan
+- 2026-11-13T22:42:41Z mellow-ochre-heron backlog → archived
