@@ -118,7 +118,7 @@ class TestAdapterInventory(unittest.TestCase):
             "taidy.cli._ensure_prettier_pug_install",
             return_value=(Path("/tmp/prettier.cjs"), Path("/tmp/plugin-pug.js")),
         ):
-            return tuple(command.command([])[0] for command in commands)
+            return tuple(command.command([])[0] for command in commands if command.runner != "bunx")
 
     def test_inventory_covers_every_configured_selector(self):
         configured_selectors = set(LINTER_MAP) | set(FORMATTER_MAP)
@@ -191,6 +191,48 @@ class TestAdapterInventory(unittest.TestCase):
         mock_logger.warning.assert_not_called()
         self.assertTrue(mock_execute.called)
 
+    @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
+    @patch("taidy.cli.os.path.isdir", return_value=False)
+    @patch("taidy.cli.os.path.exists", return_value=True)
+    @patch("taidy.cli.execute_batched_command", return_value=0)
+    def test_prettier_prefers_path_then_uses_bunx(self, mock_execute, mock_exists, mock_isdir):
+        del mock_exists, mock_isdir
+        with patch(
+            "taidy.cli.is_command_available",
+            side_effect=lambda command: command in {"prettier", "bunx"},
+        ):
+            result = process_files(["README.md"], Mode.FORMAT)
+        self.assertEqual(result.tools_used, ["prettier"])
+        self.assertEqual(mock_execute.call_args.args[0][0], "prettier")
+
+        mock_execute.reset_mock()
+        with patch("taidy.cli.is_command_available", side_effect=lambda command: command == "bunx"):
+            result = process_files(["README.md"], Mode.FORMAT)
+        self.assertEqual(result.tools_used, ["bunx"])
+        self.assertEqual(
+            mock_execute.call_args.args[0],
+            ("bunx", ("prettier", "--write", "--log-level", "error")),
+        )
+
+    @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
+    @patch("taidy.cli.os.path.isdir", return_value=False)
+    @patch("taidy.cli.os.path.exists", return_value=True)
+    @patch("taidy.cli.execute_batched_command", return_value=0)
+    def test_python_prefers_path_then_uses_uvx(self, mock_execute, mock_exists, mock_isdir):
+        del mock_exists, mock_isdir
+        with patch(
+            "taidy.cli.is_command_available",
+            side_effect=lambda command: command in {"ruff", "uvx"},
+        ):
+            result = process_files(["app.py"], Mode.LINT)
+        self.assertEqual(result.tools_used, ["ruff"])
+
+        mock_execute.reset_mock()
+        with patch("taidy.cli.is_command_available", side_effect=lambda command: command == "uvx"):
+            result = process_files(["app.py"], Mode.LINT)
+        self.assertEqual(result.tools_used, ["uvx"])
+        self.assertEqual(mock_execute.call_args.args[0], ("uvx", ("ruff", "check", "--quiet")))
+
     def test_manifest_covers_command_maps_and_drives_adapter_policy(self):
         valid_docker_statuses = {"supported", "conditional", "unavailable"}
         valid_support_levels = {"curated", "compatibility"}
@@ -198,6 +240,10 @@ class TestAdapterInventory(unittest.TestCase):
 
         self.assertEqual(set(ADAPTER_MANIFEST), set(ADAPTER_INVENTORY))
         self.assertEqual(set(ADAPTER_CATALOGUE), set(ADAPTER_MANIFEST))
+        self.assertIn(("ruff", "PATH"), ADAPTER_CATALOGUE[".py"].candidates)
+        self.assertIn(("ruff", "uvx"), ADAPTER_CATALOGUE[".py"].candidates)
+        self.assertIn(("prettier", "PATH"), ADAPTER_CATALOGUE[".md"].candidates)
+        self.assertIn(("prettier", "bunx"), ADAPTER_CATALOGUE[".md"].candidates)
         for selector, inventory in ADAPTER_INVENTORY.items():
             adapter = ADAPTER_CATALOGUE[selector]
             manifest = ADAPTER_MANIFEST[selector]
@@ -211,6 +257,27 @@ class TestAdapterInventory(unittest.TestCase):
                 self.assertIn(adapter.docker_status, valid_docker_statuses)
                 self.assertIn(adapter.support_level, valid_support_levels)
                 self.assertIn(adapter.setup_status, valid_setup_statuses)
+                self.assertEqual(
+                    adapter.candidates,
+                    tuple(
+                        dict.fromkeys(
+                            (
+                                command.candidate_tool
+                                or (args[0] if runner != "PATH" else command_name),
+                                runner,
+                            )
+                            for commands in (adapter.linters, adapter.formatters)
+                            for command in commands
+                            for command_name, args in [command.command([])]
+                            for runner in [command.runner]
+                        )
+                    ),
+                )
+                self.assertTrue(adapter.candidates)
+                self.assertEqual(adapter.candidates[0][1], "PATH")
+                self.assertTrue(
+                    all(runner in {"PATH", "uvx", "bunx"} for _, runner in adapter.candidates)
+                )
 
     def test_github_workflow_lint_runs_plain_actionlint(self):
         """actionlint has no `-quiet` flag, so it must receive only the files."""

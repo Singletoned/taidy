@@ -19,14 +19,14 @@ class TestSecurity(DockerTestCase):
 
     def test_trufflehog_scans_directory(self):
         """Trufflehog scans a directory for secrets."""
-        _exit_code, stdout, stderr = self.run_taidy(
+        exit_code, result = self.run_taidy_result(
             "python311-trufflehog",
             "lint .",
             ["with_secret.py", "poorly_formatted.py"],
         )
-        # Just verify it runs without crashing
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
+        self.assertIn("trufflehog", result["tools_used"])
+        self.assertGreaterEqual(result["files_processed"], 1)
+        self.assertEqual(exit_code, result["exit_code"])
 
     def test_no_trufflehog_no_security_output(self):
         """When trufflehog is not installed, no security scanning occurs."""

@@ -1,90 +1,62 @@
-"""Docker-based tests for Python linting and formatting.
-
-Ported from features/python_lint.feature, python_format.feature, python_lint_format.feature.
-"""
+"""Docker-based tests for Python linting and formatting."""
 
 from tests.docker_tests.base import DockerTestCase
 
 
 class TestPythonLint(DockerTestCase):
-    """Test Python linting with various tool chains."""
+    """Test Python linting with PATH, uvx, and Black candidates."""
+
+    def assert_python_tool(self, env_name, command, tool):
+        exit_code, result = self.run_taidy_result(env_name, command, ["poorly_formatted.py"])
+        self.assertEqual(result["files_processed"], 1)
+        self.assertIn(tool, result["tools_used"])
+        self.assertEqual(exit_code, result["exit_code"])
 
     def test_lint_with_ruff(self):
-        """Ruff lints Python files without formatting."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "python311", "lint poorly_formatted.py", ["poorly_formatted.py"]
-        )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
+        self.assert_python_tool("python311", "lint poorly_formatted.py", "ruff")
 
     def test_lint_with_uv_fallback(self):
-        """When ruff is absent but uv is installed, uvx ruff is used."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "python311-uv", "lint poorly_formatted.py", ["poorly_formatted.py"]
-        )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
+        self.assert_python_tool("python311-uv", "lint poorly_formatted.py", "uvx")
 
     def test_lint_with_black_fallback(self):
-        """When ruff and uv are absent, black is used for linting."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "python311-black", "lint poorly_formatted.py", ["poorly_formatted.py"]
-        )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
+        self.assert_python_tool("python311-black", "lint poorly_formatted.py", "black")
 
 
 class TestPythonFormat(DockerTestCase):
-    """Test Python formatting with various tool chains."""
+    """Test Python formatting with PATH, uvx, and Black candidates."""
+
+    def assert_python_tool(self, env_name, command, tool):
+        exit_code, result = self.run_taidy_result(env_name, command, ["poorly_formatted.py"])
+        self.assertEqual(result["files_processed"], 1)
+        self.assertIn(tool, result["tools_used"])
+        self.assertEqual(exit_code, result["exit_code"])
 
     def test_format_with_ruff(self):
-        """Ruff formats Python files."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "python311", "format poorly_formatted.py", ["poorly_formatted.py"]
-        )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
+        self.assert_python_tool("python311", "format poorly_formatted.py", "ruff")
 
     def test_format_with_uv_fallback(self):
-        """When ruff is absent, uvx ruff formats."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "python311-uv", "format poorly_formatted.py", ["poorly_formatted.py"]
-        )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
+        self.assert_python_tool("python311-uv", "format poorly_formatted.py", "uvx")
 
     def test_format_with_black_fallback(self):
-        """When ruff and uv are absent, black formats."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "python311-black", "format poorly_formatted.py", ["poorly_formatted.py"]
-        )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
+        self.assert_python_tool("python311-black", "format poorly_formatted.py", "black")
 
 
 class TestPythonLintFormat(DockerTestCase):
     """Test default mode (both lint and format) for Python."""
 
-    def test_both_with_ruff(self):
-        """Default mode lints and formats with ruff."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "python311", "poorly_formatted.py", ["poorly_formatted.py"]
+    def assert_python_tool(self, env_name, tool):
+        exit_code, result = self.run_taidy_result(
+            env_name, "poorly_formatted.py", ["poorly_formatted.py"]
         )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
+        self.assertEqual(result["files_processed"], 1)
+        self.assertIn(tool, result["tools_used"])
+        self.assertEqual(exit_code, result["exit_code"])
+
+    def test_both_with_ruff(self):
+        self.assert_python_tool("python311", "ruff")
 
     def test_both_with_uv_fallback(self):
-        """Default mode works with uvx ruff fallback."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "python311-uv", "poorly_formatted.py", ["poorly_formatted.py"]
-        )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
+        self.assert_python_tool("python311-uv", "uvx")
 
     def test_both_with_black_fallback(self):
-        """Default mode works with black fallback."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "python311-black", "poorly_formatted.py", ["poorly_formatted.py"]
-        )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
+        self.assert_python_tool("python311-black", "black")

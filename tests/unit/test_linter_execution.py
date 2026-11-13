@@ -1,10 +1,12 @@
 """Unit tests for linter execution logic."""
 
+import io
 import logging
 import os
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -13,8 +15,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from taidy.cli import (
     Mode,
+    ProcessingResult,
     _get_trufflehog_command,
     execute_batched_command,
+    main,
     process_files,
 )
 
@@ -292,6 +296,35 @@ class TestTrufflehogCommand(unittest.TestCase):
 class TestProcessFilesOrchestration(unittest.TestCase):
     """Test process-level command scheduling."""
 
+    @patch("taidy.cli._add_bootstrapped_paths")
+    @patch("taidy.cli.setup_logging")
+    @patch("taidy.cli.process_files")
+    @patch("sys.argv", ["taidy", "app.py"])
+    def test_default_output_summarizes_unavailable_groups_once(
+        self, mock_process_files, mock_setup_logging, mock_add_paths
+    ):
+        del mock_setup_logging, mock_add_paths
+        mock_process_files.return_value = ProcessingResult(
+            files_processed=0,
+            exit_code=0,
+            tools_used=[],
+            errors=[],
+            not_checked=["app.py: no available tool for lint, format"],
+            unavailable=[".py: lint, format (1 file)"],
+        )
+        stdout = io.StringIO()
+        with redirect_stdout(stdout), self.assertRaises(SystemExit) as exit_error:
+            main()
+
+        self.assertEqual(exit_error.exception.code, 0)
+        self.assertEqual(
+            stdout.getvalue().splitlines(),
+            [
+                "Unavailable recognized file groups: .py: lint, format (1 file)",
+                "Run `taidy setup` to install the required tools.",
+            ],
+        )
+
     @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
     @patch("taidy.cli.is_command_available", return_value=True)
     @patch("taidy.cli.os.path.isdir", return_value=False)
@@ -331,6 +364,21 @@ class TestProcessFilesOrchestration(unittest.TestCase):
         self.assertEqual(result.exit_code, 0)
         self.assertEqual(result.errors, [])
         self.assertEqual(mock_execute.call_count, 2)
+
+    @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
+    @patch("taidy.cli.is_command_available", return_value=True)
+    @patch("taidy.cli.os.path.isdir", return_value=False)
+    @patch("taidy.cli.os.path.exists", return_value=True)
+    @patch("taidy.cli.execute_batched_command")
+    def test_linter_findings_remain_nonzero(
+        self, mock_execute, mock_exists, mock_isdir, mock_available
+    ):
+        mock_execute.return_value = 1
+
+        result = process_files(["app.py"], Mode.LINT)
+
+        self.assertEqual(result.exit_code, 1)
+        self.assertEqual(result.errors, ["ruff failed with exit code 1"])
 
     @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
     @patch("taidy.cli.is_command_available", return_value=True)

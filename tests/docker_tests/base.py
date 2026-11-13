@@ -6,6 +6,7 @@ Ported from the Go testcontainer infrastructure.
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -209,6 +210,26 @@ class DockerTestCase(unittest.TestCase):
         """Build environment and run taidy, returning (exit_code, stdout, stderr)."""
         tag = build_environment(env_name)
         return run_taidy(tag, command, sample_files, working_directory)
+
+    def run_taidy_result(
+        self,
+        env_name: str,
+        command: str,
+        sample_files: list[str] | None = None,
+        working_directory: Path | None = None,
+    ) -> tuple[int, dict]:
+        """Run taidy in JSON mode and return its structured outcome."""
+        exit_code, stdout, stderr = self.run_taidy(
+            env_name, f"--json {command}", sample_files, working_directory
+        )
+        result_line = next(
+            (line for line in reversed(stdout.splitlines()) if line.startswith("{")), None
+        )
+        if result_line is None:
+            self.fail(f"Taidy emitted no JSON result. stdout={stdout!r}, stderr={stderr!r}")
+        result = json.loads(result_line)
+        self.assertEqual(exit_code, result["exit_code"])
+        return exit_code, result
 
     def assertOutputContains(self, output: str, text: str, msg: str | None = None):
         """Assert that combined output contains the given text."""

@@ -204,6 +204,9 @@ class LinterCommand:
     available: Callable[[], bool]
     command: Callable[[list[str]], tuple[str, list[str]]]
     supports_directories: bool = False
+    runner: str = "PATH"
+    # Dynamic adapters can declare a package without executing command builders.
+    candidate_tool: str | None = None
 
 
 @dataclass(frozen=True)
@@ -219,6 +222,7 @@ class Adapter:
     setup_status: str
     lint_supports_directories: bool
     format_supports_directories: bool
+    candidates: tuple[tuple[str, str], ...]
 
 
 @dataclass(frozen=True)
@@ -770,6 +774,11 @@ _prettier_check = [
         available=lambda: is_command_available("prettier"),
         command=lambda files: ("prettier", ["--check", "--log-level", "error"] + files),
     ),
+    LinterCommand(
+        available=lambda: is_command_available("bunx"),
+        command=lambda files: ("bunx", ["prettier", "--check", "--log-level", "error"] + files),
+        runner="bunx",
+    ),
 ]
 
 _prettier_write = [
@@ -777,6 +786,12 @@ _prettier_write = [
         available=lambda: is_command_available("prettier"),
         command=lambda files: ("prettier", ["--write", "--log-level", "error"] + files),
         supports_directories=True,
+    ),
+    LinterCommand(
+        available=lambda: is_command_available("bunx"),
+        command=lambda files: ("bunx", ["prettier", "--write", "--log-level", "error"] + files),
+        supports_directories=True,
+        runner="bunx",
     ),
 ]
 
@@ -843,6 +858,7 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("uvx"),
             command=lambda files: ("uvx", ["ruff", "check", "--quiet"] + files),
             supports_directories=True,
+            runner="uvx",
         ),
         LinterCommand(
             available=lambda: is_command_available("black"),
@@ -1015,6 +1031,7 @@ FORMATTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("uvx"),
             command=lambda files: ("uvx", ["ruff", "format", "--quiet"] + files),
             supports_directories=True,
+            runner="uvx",
         ),
         LinterCommand(
             available=lambda: is_command_available("black"),
@@ -1043,6 +1060,7 @@ FORMATTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("node") and is_command_available("npm"),
             command=_pug_prettier_command,
             supports_directories=True,
+            candidate_tool="prettier",
         ),
     ],
     ".go": [
@@ -1141,6 +1159,23 @@ ADAPTER_MANIFEST = {
 }
 
 
+def _candidate_declarations(
+    commands: tuple[LinterCommand, ...],
+) -> tuple[tuple[str, str], ...]:
+    """Declare each package candidate with its PATH or transient runner."""
+    candidates = []
+    for command in commands:
+        if command.candidate_tool:
+            package = command.candidate_tool
+        else:
+            executable, args = command.command([])
+            package = executable if command.runner == "PATH" else args[0]
+        candidate = (package, command.runner)
+        if candidate not in candidates:
+            candidates.append(candidate)
+    return tuple(candidates)
+
+
 def _build_adapter_catalogue() -> dict[str, Adapter]:
     """Build runtime adapters and reject command definitions absent from the manifest."""
     configured_selectors = set(LINTER_MAP) | set(FORMATTER_MAP)
@@ -1166,6 +1201,7 @@ def _build_adapter_catalogue() -> dict[str, Adapter]:
             "suggestion-only" if manifest.suggestion_tools else "not-suggested",
             any(command.supports_directories for command in linters),
             any(command.supports_directories for command in formatters),
+            _candidate_declarations(linters + formatters),
         )
     return catalogue
 

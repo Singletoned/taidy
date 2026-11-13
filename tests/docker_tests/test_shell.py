@@ -1,50 +1,35 @@
-"""Docker-based tests for shell file linting and formatting.
-
-Ported from features/shell.feature.
-"""
+"""Docker-based tests for shell file linting and formatting."""
 
 from tests.docker_tests.base import DockerTestCase
 
 
 class TestShell(DockerTestCase):
-    """Test shell file handling with shellcheck, shfmt, and beautysh."""
+    """Test shell handling with shellcheck, shfmt, and beautysh."""
+
+    def assert_tools_used(self, command, sample, tools):
+        exit_code, result = self.run_taidy_result("shell-tools", command, [sample])
+        self.assertEqual(result["files_processed"], 1)
+        for tool in tools:
+            self.assertIn(tool, result["tools_used"])
+        self.assertEqual(exit_code, result["exit_code"])
 
     def test_shellcheck_and_shfmt(self):
-        """Both linting and formatting work when shellcheck+shfmt are installed."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "shell-tools", "poorly_formatted.sh", ["poorly_formatted.sh"]
+        self.assert_tools_used(
+            "poorly_formatted.sh", "poorly_formatted.sh", ["shfmt", "shellcheck"]
         )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
 
     def test_shellcheck_lint_only(self):
-        """Lint-only mode uses shellcheck."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "shell-tools", "lint poorly_formatted.sh", ["poorly_formatted.sh"]
-        )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
+        self.assert_tools_used("lint poorly_formatted.sh", "poorly_formatted.sh", ["shellcheck"])
 
     def test_shfmt_format_only(self):
-        """Format-only mode uses shfmt."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "shell-tools", "format poorly_formatted.sh", ["poorly_formatted.sh"]
-        )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
+        self.assert_tools_used("format poorly_formatted.sh", "poorly_formatted.sh", ["shfmt"])
 
     def test_bash_file(self):
-        """Bash files are handled the same as .sh files."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "shell-tools", "poorly_formatted.bash", ["poorly_formatted.bash"]
+        self.assert_tools_used(
+            "poorly_formatted.bash", "poorly_formatted.bash", ["shfmt", "shellcheck"]
         )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
 
     def test_zsh_file(self):
-        """Zsh files are handled the same as .sh files."""
-        _exit_code, stdout, stderr = self.run_taidy(
-            "shell-tools", "poorly_formatted.zsh", ["poorly_formatted.zsh"]
+        self.assert_tools_used(
+            "poorly_formatted.zsh", "poorly_formatted.zsh", ["shfmt", "shellcheck"]
         )
-        output = stdout + stderr
-        self.assertOutputContains(output, "Running:")
