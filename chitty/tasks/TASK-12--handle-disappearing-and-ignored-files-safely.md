@@ -1,0 +1,30 @@
+---
+title: Handle disappearing and ignored files safely
+status: backlog
+labels:
+  - reliability
+priority: high
+created: 2026-11-13
+---
+
+## Description
+
+Make file collection and formatting robust when files disappear during a run, and avoid collecting files ignored by Git when `taidy` operates on a repository tree. A file deleted or replaced between collection and the post-format comparison must not crash the run; it should be skipped with an actionable diagnostic if the result cannot be determined. Git-ignored files must not enter the formatting or linting batches when Git metadata is available. Preserve current behavior for non-Git directories and explicitly selected files unless the existing contract says otherwise.
+
+Property testing: the repository currently has no property-testing tool; add Hypothesis to the development test dependencies if needed. Extract pure planning/comparison helpers and generate arbitrary collections of paths with states such as present, deleted, changed, ignored, tracked, and untracked. Assert invariants: ignored paths never enter repository-tree batches; deletion never produces an exception; unchanged files are not reported as changed; changed files are reported at most once; and filtering is idempotent. Use focused filesystem integration tests only for the OS and Git boundary.
+
+Out of scope: synchronizing with generators or locking files against concurrent writers, changing explicit-file selection semantics without a documented decision, and broad refactoring of repository discovery.
+
+## Acceptance Criteria
+
+- [ ] Property tests prove generated file-state collections preserve the invariants that ignored paths are excluded, deleted paths cannot crash comparison, unchanged paths are omitted, and changed paths are reported at most once.
+- [ ] Integration coverage reproduces a file disappearing after formatting and proves `taidy` completes with an actionable diagnostic rather than a `FileNotFoundError`.
+- [ ] Repository-tree integration coverage proves Git-ignored generated files are excluded while tracked and eligible untracked files remain selectable, and non-Git fallback behavior is covered.
+
+## Notes
+
+The suggested implementation must first run the new regression tests against the current implementation and record that they fail.
+
+## History
+
+- 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
