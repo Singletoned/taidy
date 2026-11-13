@@ -39,3 +39,4 @@ coverage.html
 .claude/settings.local.json
 CLAUDE.md
 AGENTS.md
+.worktrees/

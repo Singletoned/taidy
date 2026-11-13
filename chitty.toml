@@ -1,14 +1,29 @@
 format = 1
 default_context = "tasks"
 project = "taidy"
-chitty_version = "0.1.4"
-autocommit = false
+chitty_version = "0.3.2"
+autocommit = true
 review = true
 # autoformat = "taidy format" # run on every written task file
 archive = "move" # or "delete"; retain completed files or delete them
+
+# setup = "make install" # run before the agent starts in a ticket worktree
+# check = "make check" # validate the ticket worktree before the agent starts
+# agent_command = "pi --no-extensions -e ~/.pi/agent/extensions/chitty.ts --chitty-{mode} {id}"
+# work_model = "provider/model" # default for work sessions
+# review_model = "provider/model" # default for review sessions
 
 [contexts.tasks]
 prefix = "TASK"
 
 [contexts.human]
 prefix = "HUMAN"
+
+
+review = false
+
+[contexts.backlog]
+prefix = "BACKLOG"
+random_ids = true
+
+[agent_commands]

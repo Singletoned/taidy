@@ -18,37 +18,31 @@
 - Tests use `unittest`: unit tests are in `tests/unit/`, integration tests in `tests/integration/`, and Docker tests in `tests/docker_tests/`.
 - Add adapter changes with selector/fallback characterization coverage and applicable Docker coverage.
 
+<!-- chitty:begin - managed by `chitty init`; edits here are replaced -->
+
 ## Chitty
 
-Tasks live in `chitty/`. Use the `chitty` CLI (or MCP tools); do not hand-edit
-task files. `chitty --help` is the full command reference.
+Tasks live in `chitty/`; use the `chitty` CLI or MCP, and do not hand-edit task files.
+Put paths, commands, IDs, and code in backticks. When you write a literal single `*` in Markdown, escape it or enclose the pattern in backticks, for example `files/*.jpg`.
+Backticks run commands inside double-quoted shell arguments, so pass such text in single quotes. Avoid an apostrophe in the text, or write it as `'\''`.
+Run `chitty --help` for the command reference.
 
-- Put paths, globs, commands, IDs and code in backticks in titles, descriptions,
-  criteria and notes.
-- Work on one task per session. Start with `chitty inbox --pull`, then `chitty show <ID>`.
-- Backlog tasks need refinement; promote them to `todo` before taking them on.
-- Use a task's optional `parent` field to group flat task IDs under one goal.
-- Before writing code, write your approach with `chitty edit <ID> --plan` and
-  set `-s doing`. Wait for approval if the human asked for it.
-- Tick acceptance criteria as you meet them: `chitty edit <ID> --check N`
-  (numbers are shown by `chitty show`).
-- Record anything surprising with `--note`. When work is ready, set `-s review`.
-  Never review a ticket you worked on: review promptly, rather than at
-  merge-request time. Pass it with `-s done --note "Reviewed: ..."`; fail it
-  with `-s doing --note "reason"`. Create new tickets for out-of-scope findings.
-- Set `-s done` when every criterion is ticked and the work is verified; write
-  `--summary` with the handoff, verification, and follow-ups. Run `chitty fix`
-  to apply safe repairs; it fails loudly when a problem remains.
-- Before preparing a merge request, run `chitty archive` with no ID to process
-  completed tasks in one batch. The default moves them to `archive/`; with
-  `archive = "delete"`, Git history retains the record instead.
-- End commits for task work with `Task: <ID>` lines using the ticket's own ID
-  (for example, `Task: TASK-12`) so `git log --grep <ID>` finds a ticket's
-  code. This is a convention; no hook enforces it.
-- When work cannot proceed, set `-s blocked --note "reason"` and move on; do
-  not pick up blocked work. If a person must act outside the repo, add a
-  `-c human` task and depend on it.
-- Found unrelated work? `chitty add` it (`-c human` if it needs a person).
-  Suggest work for another project without touching its checkout using
-  `chitty suggest PROJECT "title" -d "why"`.
-  Don't do it in this session.
+A passing review lands through `chitty run`: it fast-forwards `main` only after
+merging `main` into the ticket branch and running the configured setup and
+checks. Agents started without `chitty run` should first merge `main` into the
+branch in its worktree and run the configured checks; after they pass, only
+fast-forward `main`. Do not merge or remove branches or worktrees as a reviewer.
+
+When starting an agent by hand, run the matching focused guide:
+
+- `chitty guide work` for implementation.
+- `chitty guide review` for review.
+- `chitty guide plan` for writing or refining tickets.
+
+Every review note, whether passing or failing, has one line per criterion below
+its `Reviewed:` or `Review failed (<cause>):` first line: `<number>: pass -
+<evidence>` or `<number>: fail - <reason>`. Evidence is the command or test that
+shows it. A test criterion passes only with evidence that the test fails without
+the change.
+
+<!-- chitty:end -->
