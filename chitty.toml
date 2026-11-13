@@ -1,7 +1,7 @@
 format = 1
 default_context = "tasks"
 project = "taidy"
-chitty_version = "0.3.2"
+chitty_version = "0.3.3"
 autocommit = true
 review = true
 # autoformat = "taidy format" # run on every written task file
