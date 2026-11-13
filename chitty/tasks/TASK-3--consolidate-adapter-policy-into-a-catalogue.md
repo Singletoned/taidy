@@ -1,10 +1,11 @@
 ---
 title: Consolidate adapter policy into a catalogue
-status: review
+status: blocked
 labels:
   - agent-first
   - setup
 priority: high
+owner: human
 depends_on:
   - TASK-2
 parent: TASK-1
@@ -40,7 +41,11 @@ Backlog.md ID: TASK-1.2
 
 Catalogue landed in `ee13869` (`ADAPTER_MANIFEST`/`ADAPTER_CATALOGUE`) and `71f5dbd`; suggestions derive from it and `tests/unit/test_adapter_inventory.py` guards selectors and order. Criterion 3 is met apart from per-candidate runner metadata (PATH/uvx/bunx) and a real setup-provider status (`setup_status` is derived as `suggestion-only`); runner metadata moved to `TASK-4`, setup status waits on the bootstrap/setup decision.
 
+Review blocked: TASK-3 has no branch `task-3`. A person must restore the branch or choose the ticket's final state.
+
 ## History
 
 - 2026-08-04 → doing
 - 2026-10-29 doing → review
+- 2026-11-13T19:40:15Z brisk-indigo-badger: changed owner, notes
+- 2026-11-13T19:40:15Z brisk-indigo-badger review → blocked
