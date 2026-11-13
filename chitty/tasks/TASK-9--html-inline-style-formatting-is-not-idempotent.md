@@ -1,6 +1,7 @@
 ---
 title: HTML inline style formatting is not idempotent
-status: review
+status: blocked
+owner: human
 created: 2026-10-29
 ---
 
@@ -41,9 +42,13 @@ taidy lint .
 ty check taidy/
 All checks passed!.
 
+Review blocked: TASK-9 has no branch `task-9`. A person must restore the branch or choose the ticket's final state.
+
 ## History
 
 - 2026-10-29 → backlog
 - 2026-10-29 backlog → todo
 - 2026-10-29 todo → doing
 - 2026-10-29 doing → review
+- 2026-11-13T19:41:15Z sunny-coral-heron: changed owner, notes
+- 2026-11-13T19:41:15Z sunny-coral-heron review → blocked
