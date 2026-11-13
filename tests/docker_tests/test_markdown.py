@@ -10,7 +10,8 @@ class TestMarkdown(DockerTestCase):
         exit_code, result = self.run_taidy_result("node18", command, ["poorly_formatted.md"])
         self.assertEqual(result["files_processed"], 1)
         self.assertIn("prettier", result["tools_used"])
-        self.assertEqual(exit_code, result["exit_code"])
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(result["errors"], [])
 
     def test_format_with_prettier(self):
         self.assert_prettier_used("format poorly_formatted.md")

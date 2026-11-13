@@ -9,9 +9,11 @@ class TestShell(DockerTestCase):
     def assert_tools_used(self, command, sample, tools):
         exit_code, result = self.run_taidy_result("shell-tools", command, [sample])
         self.assertEqual(result["files_processed"], 1)
+        self.assertEqual(exit_code, 0)
+        self.assertEqual(result["exit_code"], 0)
+        self.assertEqual(result["errors"], [])
         for tool in tools:
             self.assertIn(tool, result["tools_used"])
-        self.assertEqual(exit_code, result["exit_code"])
 
     def test_shellcheck_and_shfmt(self):
         self.assert_tools_used(

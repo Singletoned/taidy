@@ -855,12 +855,6 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             supports_directories=True,
         ),
         LinterCommand(
-            available=lambda: is_command_available("uvx"),
-            command=lambda files: ("uvx", ["ruff", "check", "--quiet"] + files),
-            supports_directories=True,
-            runner="uvx",
-        ),
-        LinterCommand(
             available=lambda: is_command_available("black"),
             command=lambda files: ("black", ["--check", "--quiet"] + files),
         ),
@@ -871,6 +865,13 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
         LinterCommand(
             available=lambda: is_command_available("pylint"),
             command=lambda files: ("pylint", ["--quiet"] + files),
+        ),
+        # Prefer every installed PATH tool over the transient uvx runner.
+        LinterCommand(
+            available=lambda: is_command_available("uvx"),
+            command=lambda files: ("uvx", ["ruff", "check", "--quiet"] + files),
+            supports_directories=True,
+            runner="uvx",
         ),
         LinterCommand(
             available=lambda: is_command_available("python"),
@@ -1028,15 +1029,16 @@ FORMATTER_MAP: dict[str, list[LinterCommand]] = {
             supports_directories=True,
         ),
         LinterCommand(
+            available=lambda: is_command_available("black"),
+            command=lambda files: ("black", ["--quiet"] + files),
+            supports_directories=True,
+        ),
+        # Prefer every installed PATH tool over the transient uvx runner.
+        LinterCommand(
             available=lambda: is_command_available("uvx"),
             command=lambda files: ("uvx", ["ruff", "format", "--quiet"] + files),
             supports_directories=True,
             runner="uvx",
-        ),
-        LinterCommand(
-            available=lambda: is_command_available("black"),
-            command=lambda files: ("black", ["--quiet"] + files),
-            supports_directories=True,
         ),
     ],
     ".js": _prettier_write,

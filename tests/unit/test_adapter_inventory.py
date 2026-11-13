@@ -46,8 +46,8 @@ class AdapterInventory:
 # - not-suggested: no current installation recommendation exists.
 ADAPTER_INVENTORY: dict[str, AdapterInventory] = {
     ".py": AdapterInventory(
-        ("ruff", "uvx", "black", "flake8", "pylint", "python"),
-        ("ruff", "uvx", "black"),
+        ("ruff", "black", "flake8", "pylint", "uvx", "python"),
+        ("ruff", "black", "uvx"),
         "supported",
         "suggestion-only",
     ),
@@ -227,11 +227,25 @@ class TestAdapterInventory(unittest.TestCase):
             result = process_files(["app.py"], Mode.LINT)
         self.assertEqual(result.tools_used, ["ruff"])
 
+        with patch(
+            "taidy.cli.is_command_available",
+            side_effect=lambda command: command in {"black", "uvx"},
+        ):
+            result = process_files(["app.py"], Mode.LINT)
+        self.assertEqual(result.tools_used, ["black"])
+
         mock_execute.reset_mock()
         with patch("taidy.cli.is_command_available", side_effect=lambda command: command == "uvx"):
             result = process_files(["app.py"], Mode.LINT)
         self.assertEqual(result.tools_used, ["uvx"])
         self.assertEqual(mock_execute.call_args.args[0], ("uvx", ("ruff", "check", "--quiet")))
+
+        with patch(
+            "taidy.cli.is_command_available",
+            side_effect=lambda command: command in {"black", "uvx"},
+        ):
+            result = process_files(["app.py"], Mode.FORMAT)
+        self.assertEqual(result.tools_used, ["black"])
 
     def test_manifest_covers_command_maps_and_drives_adapter_policy(self):
         valid_docker_statuses = {"supported", "conditional", "unavailable"}
