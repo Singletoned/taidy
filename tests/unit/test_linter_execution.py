@@ -472,6 +472,7 @@ class TestProcessFilesOrchestration(unittest.TestCase):
         self.assertEqual(result.exit_code, 0)
         self.assertEqual(result.files_processed, 0)
         self.assertEqual(result.not_checked, ["app.py: no available tool for lint, format"])
+        self.assertEqual(result.unavailable, [".py: lint, format (1 file)"])
 
 
 if __name__ == "__main__":

@@ -240,6 +240,7 @@ class ProcessingResult:
     tools_used: list[str]
     errors: list[str]
     not_checked: list[str]
+    unavailable: list[str]
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -248,6 +249,7 @@ class ProcessingResult:
             "tools_used": self.tools_used,
             "errors": self.errors,
             "not_checked": self.not_checked,
+            "unavailable": self.unavailable,
         }
 
 
@@ -1398,6 +1400,7 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
     tools_used: list[str] = []
     errors: list[str] = []
     not_checked: list[str] = []
+    unavailable: list[str] = []
 
     # Track actual directory inputs for the security scanner.
     input_directories = [
@@ -1500,6 +1503,7 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
             tools_used=[],
             errors=[],
             not_checked=not_checked,
+            unavailable=unavailable,
         )
 
     # Batch commands by their command signature to avoid duplicate runs
@@ -1538,6 +1542,10 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
             unavailable_operations.append("format")
         if unavailable_operations:
             operations = ", ".join(unavailable_operations)
+            unavailable.append(
+                f"{selector}: {operations} ({len(file_list)} "
+                f"{'file' if len(file_list) == 1 else 'files'})"
+            )
             not_checked.extend(f"{file}: no available tool for {operations}" for file in file_list)
             logger.warning(f"No available tool for {selector} {operations}; files were not checked")
 
@@ -1572,6 +1580,7 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
             tools_used=tools_used,
             errors=[],
             not_checked=not_checked,
+            unavailable=unavailable,
         )
 
     exit_code, format_errors = _execute_format_phase(format_batches)
@@ -1587,6 +1596,7 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
         tools_used=tools_used,
         errors=errors,
         not_checked=not_checked,
+        unavailable=unavailable,
     )
 
 
@@ -2148,9 +2158,10 @@ def main() -> None:
 
     if json_output:
         print(json.dumps(result.to_dict()))
-        sys.exit(result.exit_code)
-    else:
-        sys.exit(result.exit_code)
+    elif result.unavailable:
+        print("Unavailable recognized file groups: " + "; ".join(result.unavailable))
+        print("Run `taidy setup` to install the required tools.")
+    sys.exit(result.exit_code)
 
 
 if __name__ == "__main__":
