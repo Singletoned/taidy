@@ -2198,7 +2198,7 @@ def main() -> None:
         print(json.dumps(result.to_dict()))
     elif result.unavailable:
         print("Unavailable recognized file groups: " + "; ".join(result.unavailable))
-        print("Run `taidy setup` to install the required tools.")
+        print("Run `taidy suggest` for installation guidance.")
     sys.exit(result.exit_code)
 
 

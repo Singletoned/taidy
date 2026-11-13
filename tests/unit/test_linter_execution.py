@@ -321,9 +321,25 @@ class TestProcessFilesOrchestration(unittest.TestCase):
             stdout.getvalue().splitlines(),
             [
                 "Unavailable recognized file groups: .py: lint, format (1 file)",
-                "Run `taidy setup` to install the required tools.",
+                "Run `taidy suggest` for installation guidance.",
             ],
         )
+
+    @patch("sys.argv", ["taidy", "suggest"])
+    @patch("taidy.cli._add_bootstrapped_paths")
+    @patch("taidy.cli.setup_logging")
+    @patch("taidy.cli.process_files")
+    @patch("taidy.cli.suggest_tools", return_value=0)
+    def test_suggest_command_dispatches_without_processing_paths(
+        self, mock_suggest, mock_process_files, mock_setup_logging, mock_add_paths
+    ):
+        del mock_setup_logging, mock_add_paths
+        with patch("sys.stdout", new_callable=io.StringIO), self.assertRaises(SystemExit) as exc:
+            main()
+
+        self.assertEqual(exc.exception.code, 0)
+        mock_suggest.assert_called_once_with(quiet=False)
+        mock_process_files.assert_not_called()
 
     @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
     @patch("taidy.cli.is_command_available", return_value=True)
