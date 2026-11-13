@@ -42,3 +42,4 @@ Characterized all current adapters in a regression-test inventory, including sel
 ## History
 
 - 2026-08-04 → done
+- 2026-11-13T19:51:50Z tidy-navy-dormouse done → archived

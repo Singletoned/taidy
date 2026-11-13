@@ -63,3 +63,4 @@ Completed and already merged on main via ee13869 and 71f5dbd. The review branch 
 - 2026-11-13T19:51:39Z tidy-navy-dormouse blocked → review
 - 2026-11-13T19:51:49Z tidy-navy-dormouse: changed notes; ticked acceptance criteria; overrode review independence
 - 2026-11-13T19:51:49Z tidy-navy-dormouse review → done
+- 2026-11-13T19:51:50Z tidy-navy-dormouse done → archived
