@@ -67,3 +67,4 @@ Completed and merged on main in `5200fe0` (`Stabilize formatter output`). The mi
 - 2026-11-13T19:56:36Z tidy-navy-dormouse blocked → review
 - 2026-11-13T19:56:41Z tidy-navy-dormouse: changed notes; overrode review independence
 - 2026-11-13T19:56:41Z tidy-navy-dormouse review → done
+- 2026-11-13T19:56:41Z tidy-navy-dormouse done → archived
