@@ -22,7 +22,7 @@ The first public release is a reliable, curated tool rather than a broad best-ef
 - **Guaranteed in Docker:** the same set except GitHub Actions workflows, which remain local-only until the production image installs and tests actionlint reliably on every supported platform.
 - **Compatibility adapters:** Other existing adapters and fallback candidates remain best-effort and are not release guarantees until they are explicitly added to the manifest.
 - **Missing adapters or tools:** report the affected input as `not_checked` and exit zero. Exit zero means every selected available tool completed successfully; it does not mean every input was checked.
-- **Bootstrap:** retain its useful `uv` and Node.js provisioning role, but redesign its downloads around pinned, verified artifacts before the first public release.
+- **Bootstrap:** retain its useful `uv` and Node.js provisioning role, but redesign its downloads around pinned, verified artifacts before the first public release. The maintainer has rejected `taidy setup`, installation-target selection, and persisted setup configuration; do not implement that proposal or treat `PROJECT.md` as a binding specification.
 
 **Acceptance criteria:** README, CLI help, JSON output, and exit codes use one unambiguous definition of “success.”
 

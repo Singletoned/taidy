@@ -21,10 +21,15 @@ The initial audience is the maintainer's AI-agent-driven development workflow. H
 
 ## Core User Experience
 
+This document is suggestive product guidance, not an implementation contract.
+The maintainer has rejected `taidy setup` and its installation-target/configuration
+workflow. Retain `taidy bootstrap` for runtime provisioning; release requirements
+live in `RELEASE_READINESS_PLAN.md`.
+
 - The default invocation formats and lints the requested files or codebase.
-- If Taidy recognizes a file type but no suitable tool is available, it leaves that file untouched, reports the gap clearly, and suggests running `taidy setup` rather than silently treating the file as formatted.
-- On first use, `taidy setup` asks where tools should be installed and persists the user's choice. It supports explicit global, Taidy-managed-config-directory, and project-local installation targets.
-- Taidy uses user configuration by default and supports an explicit project configuration for repository-specific tool policy; it never guesses the installation target.
+- If Taidy recognizes a file type but no suitable tool is available, it leaves that file untouched, reports the gap clearly, and points to `taidy suggest` for tool installation guidance.
+- `taidy bootstrap` explicitly provisions missing `uv` and Node.js runtimes in Taidy's cache. It is not a general adapter installer; its downloads must be pinned and verified before public release.
+- Normal runs do not provision runtimes or persist Taidy configuration. There is no installation-target selection or saved setup policy.
 - Docker is an alternative execution path for users who want the supported tools preinstalled rather than installed locally.
 
 ## Scope Boundaries
@@ -45,7 +50,7 @@ The initial audience is the maintainer's AI-agent-driven development workflow. H
 
 - An agent can run Taidy over a representative mixed-language repository and quickly determine what was formatted, linted, skipped, or failed.
 - Missing tooling produces an actionable setup recommendation rather than a misleading success result.
-- `taidy setup` can provision the common tooling a project needs after collecting an explicit installation-target choice, and can reuse that persisted choice later.
+- `taidy suggest` provides installation guidance, and explicit `taidy bootstrap` provisions the supported runtimes without introducing a setup/configuration workflow.
 - The Docker path provides the documented supported tool set without local tool installation.
 - Default output is compact enough to be useful in token-constrained agent sessions while retaining failures and next actions.
 
@@ -53,7 +58,6 @@ The initial audience is the maintainer's AI-agent-driven development workflow. H
 
 - The exact initial supported language/tool set and which adapters are guaranteed in Docker versus local-only.
 - The installation policy and verification model for tools downloaded or run through ecosystem package managers.
-- The exact user- and project-configuration format, paths, precedence rules, and safe treatment of secrets or machine-specific paths.
 - The stable machine-readable output format and its scope.
 - How aggressively Taidy should filter underlying tool output without hiding actionable diagnostics.
 
