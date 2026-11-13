@@ -7,9 +7,11 @@ review = true
 # autoformat = "taidy format" # run on every written task file
 archive = "move" # or "delete"; retain completed files or delete them
 
-# setup = "make install" # run before the agent starts in a ticket worktree
-# check = "make check" # validate the ticket worktree before the agent starts
-# agent_command = "pi --no-extensions -e ~/.pi/agent/extensions/chitty.ts --chitty-{mode} {id}"
+# Each ticket worktree needs an isolated environment; unset shared uv environment
+# variables so setup and checks use the worktree's `.venv`.
+setup = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv sync --locked"
+check = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT make check"
+agent_command = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT pi --no-extensions -e ~/.pi/agent/extensions/chitty.ts --chitty-{mode} {id}"
 # work_model = "provider/model" # default for work sessions
 # review_model = "provider/model" # default for review sessions
 
