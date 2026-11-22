@@ -475,6 +475,7 @@ Both new tests failed before the fix: the unit test `test_github_workflow_lint_r
 Scope change, decided by the planner: once actionlint ran, `make check` failed on 4 real shellcheck findings in this repo workflows, so the ticket could not meet criterion 3 without fixing them. Fixed in their own commit: three `echo` lines in `.github/workflows/docker-publish.yml` wrote literal `\n` into test files (now `printf`), and `$GITHUB_OUTPUT` is quoted in `publish.yml`. Separately, `make check` also failed on Prettier formatting of ticket files written by planning edits; those were formatted on `main` (`5a58ac5`) and this ticket file on the branch.
 
 Runner error (check): check exited with status 2:
+
 ```text
 uv run python -m unittest discover tests/unit -v
 test_command_fallback_order_matches_inventory (test_adapter_inventory.TestAdapterInventory.test_command_fallback_order_matches_inventory) ... ok
@@ -693,6 +694,7 @@ make: *** [check] Error 2
 Worktree: `/Users/singletoned/src/singletoned/taidy/.worktrees/task-21`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text
