@@ -1,6 +1,6 @@
 ---
 title: Stop passing the unsupported -quiet flag to actionlint
-status: review
+status: planning
 labels:
   - reliability
 created: 2026-11-22
@@ -930,6 +930,11 @@ TASK-21 was unchanged; only committed changes are visible to `chitty run`
 
 Runner error cause (2026-11-22): `agent_command` used the `chitty.ts` pi extension, which starts a ticket only in interactive (TUI) mode, but `chitty run` starts agents with stdin from `/dev/null`, so pi exited at once and nothing changed. Fixed on `main` (`e9491bd`): `agent_command` now uses `pi -p ... {prompt}`.
 
+Review failed (design): The description explicitly excludes fixing workflow findings, but the branch fixes them and the planner note says those fixes are required for criterion 3. The note and description conflict, so the ticket cannot guide scope consistently. Decide whether to include these fixes and update the description, or split them out with a verifiable check requirement. Newly discovered; the earlier review finding about chitty.toml is resolved because the diff no longer changes it.
+1: pass - The unit test passes in make check; the worker recorded both subtests failing before removing -quiet.
+2: pass - The worker recorded the Docker test failing before the fix with flag provided but not defined: -quiet. Review ran make test-docker: test_docker_image_lints_github_workflows_with_actionlint ... ok; Ran 29 tests; OK.
+3: fail - Scope contradicts the changes needed for this check as described above. Review ran make check (29 unit and 13 integration tests OK, All checks passed) and make typecheck (Success: no issues found in 3 source files; mypy warned Python 3.8 is unsupported). make check includes make test.
+
 ## Summary
 
 Removed `-quiet` from the `.github-workflow` actionlint command (`taidy/cli.py:981`); actionlint never had that flag, so the adapter always failed. Added a unit example test pinning `("actionlint", files)` and a Docker test against the real image that first checks actionlint is present and selected. Fixed 4 shellcheck findings in workflows that actionlint now reports. Verified: `make test`, `make check`, `make typecheck` and `make test-docker` (29 tests, OK, including the new Docker test) all pass. Follow-up: `make format` rewrites Chitty ticket files (blank lines before lists), which is the `TASK-11` problem.
@@ -965,3 +970,5 @@ Removed `-quiet` from the `.github-workflow` actionlint command (`taidy/cli.py:9
 - 2026-11-22T13:52:07Z jolly-ochre-raven review → error
 - 2026-11-22T15:36:18Z jolly-maroon-jay: changed notes
 - 2026-11-22T15:36:18Z jolly-maroon-jay error → review
+- 2026-11-22T15:38:48Z quick-fawn-newt: changed owner, acceptance criteria, notes
+- 2026-11-22T15:38:48Z quick-fawn-newt review → planning
