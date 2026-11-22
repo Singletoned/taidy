@@ -470,6 +470,14 @@ make: *** [check] Error 1
 ```
 ````
 
+Both new tests failed before the fix: the unit test `test_github_workflow_lint_runs_plain_actionlint` failed both subtests (args began with `-quiet`), and `test_docker_image_lints_github_workflows_with_actionlint` failed with `flag provided but not defined: -quiet` from the image actionlint 1.6.26. Both pass after removing the flag.
+
+Scope change, decided by the planner: once actionlint ran, `make check` failed on 4 real shellcheck findings in this repo workflows, so the ticket could not meet criterion 3 without fixing them. Fixed in their own commit: three `echo` lines in `.github/workflows/docker-publish.yml` wrote literal `\n` into test files (now `printf`), and `$GITHUB_OUTPUT` is quoted in `publish.yml`. Separately, `make check` also failed on Prettier formatting of ticket files written by planning edits; those were formatted on `main` (`5a58ac5`) and this ticket file on the branch.
+
+## Summary
+
+Removed `-quiet` from the `.github-workflow` actionlint command (`taidy/cli.py:981`); actionlint never had that flag, so the adapter always failed. Added a unit example test pinning `("actionlint", files)` and a Docker test against the real image that first checks actionlint is present and selected. Fixed 4 shellcheck findings in workflows that actionlint now reports. Verified: `make test`, `make check`, `make typecheck` and `make test-docker` (29 tests, OK, including the new Docker test) all pass. Follow-up: `make format` rewrites Chitty ticket files (blank lines before lists), which is the `TASK-11` problem.
+
 ## History
 
 - 2026-11-22T11:05:02Z jolly-maroon-jay → backlog
@@ -486,3 +494,4 @@ make: *** [check] Error 1
 - 2026-11-22T11:28:08Z mellow-zinc-dormouse doing → error
 - 2026-11-22T11:31:05Z jolly-maroon-jay: changed owner; wrote the plan
 - 2026-11-22T11:31:05Z jolly-maroon-jay error → doing
+- 2026-11-22T11:35:30Z jolly-maroon-jay: changed notes, summary
