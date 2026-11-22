@@ -4,6 +4,8 @@ status: todo
 labels:
   - reliability
 priority: high
+depends_on:
+  - TASK-21
 created: 2026-11-13
 ---
 
@@ -60,3 +62,4 @@ Decision 2026-11-22 (maintainer): ignore `=======` lines entirely.
 - 2026-11-22T13:25:44Z jolly-maroon-jay: changed description, acceptance criteria
 - 2026-11-22T13:25:44Z jolly-maroon-jay cold-read → planning
 - 2026-11-22T13:25:45Z jolly-maroon-jay planning → todo
+- 2026-11-22T13:25:54Z jolly-maroon-jay: changed dependencies
