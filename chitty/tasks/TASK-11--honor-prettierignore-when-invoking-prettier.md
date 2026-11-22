@@ -1,25 +1,34 @@
 ---
 title: Honor `.prettierignore` when invoking Prettier
-status: backlog
+status: planning
 labels:
   - formatting
 priority: high
+depends_on:
+  - TASK-21
 created: 2026-11-13
 ---
 
 ## Description
 
-Ensure every Prettier check and write performed by `taidy` honors a repository's `.prettierignore` when one exists, including when files are explicitly selected by a user. Preserve the existing tool priority and fallback behavior for files that are not ignored. Document the supported discovery and precedence behavior if it is not already clear.
+Prettier 3 reads `.gitignore` and `.prettierignore` from its current directory only, and it honours them even for files named explicitly (checked with Prettier 3.7.4: `prettier --check sub/bad.md` with `sub/` in `./.prettierignore` exits 0). Taidy runs Prettier in its own current directory, so from a project root `.prettierignore` already works. Run from a subdirectory, the root ignore files are not found and ignored files are checked and rewritten. That is how a project listing `chitty/` in `.prettierignore` (the `TASK-23` case: Prettier rewriting pasted output in ticket files) would still be rewritten by `cd sub && taidy .`.
 
-Property testing: the repository currently has no property-testing tool; add Hypothesis to the development test dependencies if needed. Extract a pure selection/helper boundary where practical and generate sets of candidate paths plus ignore patterns. The property is that ignored paths are never passed to Prettier, non-ignored supported paths remain eligible, and adding an unrelated ignore pattern cannot remove an unrelated eligible path. Keep subprocess-specific assertions as focused integration tests because they depend on real Prettier behavior.
+### Design
 
-Out of scope: implementing a new ignore-pattern language, changing Prettier itself, or applying `.prettierignore` to non-Prettier tools unless their existing contract already requires it.
+- The project root is the Git root of the current directory (`find_git_root(Path.cwd())` in `taidy/cli.py`), or the current directory when it is not in a Git repository.
+- Add a pure function `prettier_ignore_args(root: Path) -> list[str]` returning `["--ignore-path", str(root / ".gitignore"), "--ignore-path", str(root / ".prettierignore")]`. Prettier resolves patterns in an ignore file relative to that file, and a missing ignore file is not an error (both checked with Prettier 3.7.4). Passing both keeps Prettier's default of reading both files.
+- Every Prettier `--check` and `--write` command in `LINTER_MAP` and `FORMATTER_MAP` adds those arguments after its other options and before the files, computing the root when the command is built. The `.pug` command is out of scope (`TASK-1` reworks it).
+- Document in `README.md`: Prettier uses the project root's `.gitignore` and `.prettierignore`, even for files named explicitly, and a project can list paths such as `chitty/` in `.prettierignore` to keep Prettier off them.
+
+No property test: `prettier_ignore_args` has a single input and a fixed output shape, and the root lookup is the existing `find_git_root`. Example tests cover a Git root, a subdirectory and a non-Git directory.
+
+Out of scope: a new ignore language; applying `.prettierignore` to other tools; changing taidy's own file discovery; the `.pug` command.
 
 ## Acceptance Criteria
 
-- [ ] A property test over generated candidate paths and ignore configurations proves paths matched by `.prettierignore` are excluded from every Prettier invocation and unrelated supported paths remain eligible.
-- [ ] Integration tests prove both Prettier check and write commands honor `.prettierignore`, including an explicitly selected ignored file, without changing behavior when no ignore file exists.
-- [ ] Tests or documentation specify which repository root and ignore-file discovery rules are used, and existing adapter selector/fallback tests continue to pass.
+- [ ] A unit test in `tests/unit/test_adapter_inventory.py` iterates every candidate in `LINTER_MAP` and `FORMATTER_MAP` except the `.pug` selector (whose command installs npm packages) and, for each whose tool is `prettier`, calls `command(["a.md"])` in three working directories: a temporary root containing a `.git` directory, its subdirectory `x/y`, and a temporary directory with no `.git` above it. It asserts the arguments contain `prettier_ignore_args(<expected root>)` as one contiguous run immediately before `a.md`, where the expected root is the resolved temporary root in the first two cases and the resolved current directory in the third. It fails on today's code.
+- [ ] A Docker test in `tests/docker_tests/test_markdown.py` builds the `node18` environment with `build_environment` and creates a workspace with an empty `.git` directory, a `.prettierignore` containing `sub/`, and `sub/bad.md` holding `# T` and `- a` with no blank line between them. It runs `docker run --rm -v <workspace>:/tmp/workdir -w /tmp/workdir/sub <tag> python3 -m taidy lint bad.md` and asserts exit 0, then runs `format bad.md` the same way and asserts the file bytes are unchanged. As a control, with `.prettierignore` removed, `lint bad.md` from `sub` exits non-zero. The lint and format assertions fail on today's code, and the review note quotes `make test-docker` passing.
+- [ ] `make test`, `make typecheck` and `make check` pass, and `README.md` documents the root and ignore-file rule described above.
 
 ## Notes
 
@@ -31,3 +40,5 @@ Merged from `TASK-23` (echonomicon suggestion): `prettier` strips leading indent
 
 - 2026-11-13T17:50:38Z tidy-navy-dormouse → backlog
 - 2026-11-22T11:05:53Z jolly-maroon-jay: changed notes
+- 2026-11-22T13:29:17Z jolly-maroon-jay: changed dependencies, description, acceptance criteria
+- 2026-11-22T13:29:17Z jolly-maroon-jay backlog → planning
