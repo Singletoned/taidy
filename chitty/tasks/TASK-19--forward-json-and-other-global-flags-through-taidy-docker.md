@@ -39,6 +39,8 @@ Add property and Docker regression coverage, verify failures, then split and for
 
 Implementation was started but remains unfinished; dependency installation added Hypothesis. No regression tests or required verification have been run.
 
+The property tests and Docker stdout unit test fail against the original implementation (with the required split stub); they pass after the fix. Docker integration regression remains to be verified.
+
 ## History
 
 - 2026-11-22T10:01:29Z jolly-maroon-jay → backlog
@@ -51,3 +53,4 @@ Implementation was started but remains unfinished; dependency installation added
 - 2026-11-22T16:42:50Z kind-amber-newt todo → doing
 - 2026-11-22T16:43:28Z kind-amber-newt: wrote the plan
 - 2026-11-22T16:43:39Z kind-amber-newt: changed notes
+- 2026-11-22T16:45:03Z kind-amber-newt: changed notes
