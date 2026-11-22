@@ -1,6 +1,6 @@
 ---
 title: Say which files fail when a Prettier check fails
-status: review
+status: done
 labels:
   - bug
 depends_on:
@@ -20,9 +20,9 @@ Out of scope: `--write` commands; the `.pug` command (`TASK-1` reworks it); a ge
 
 ## Acceptance Criteria
 
-- [ ] A unit test in `tests/unit/test_adapter_inventory.py` iterates every candidate of every selector in `LINTER_MAP`, calls `command(["a.md"])`, and for each whose tool is `prettier` and whose arguments include `--check` asserts the arguments contain `--log-level` followed by `warn` and do not contain `error`. It asserts it found at least one such candidate for `.md`, `.ts` and `.yml`. It fails on today's code.
-- [ ] A Docker test in `tests/docker_tests/test_markdown.py` writes `bad.md` containing `# T` and `- a` with no blank line between them into a temporary directory and runs `lint bad.md` in the `node18` environment, passing the directory as `working_directory=` (keyword; it excludes `sample_files`). It asserts a non-zero exit and that some line of stdout plus stderr starts with `[warn] bad.md` (the `INFO: Running:` log line also names the file, so matching `bad.md` alone would pass today); on a second run with `good.md`, which has the blank line, it asserts exit 0 and no `[warn]`. The `[warn] bad.md` assertion fails on today's code, and the review note quotes `make test-docker` passing.
-- [ ] `make test`, `make typecheck` and `make check` pass.
+- [x] A unit test in `tests/unit/test_adapter_inventory.py` iterates every candidate of every selector in `LINTER_MAP`, calls `command(["a.md"])`, and for each whose tool is `prettier` and whose arguments include `--check` asserts the arguments contain `--log-level` followed by `warn` and do not contain `error`. It asserts it found at least one such candidate for `.md`, `.ts` and `.yml`. It fails on today's code.
+- [x] A Docker test in `tests/docker_tests/test_markdown.py` writes `bad.md` containing `# T` and `- a` with no blank line between them into a temporary directory and runs `lint bad.md` in the `node18` environment, passing the directory as `working_directory=` (keyword; it excludes `sample_files`). It asserts a non-zero exit and that some line of stdout plus stderr starts with `[warn] bad.md` (the `INFO: Running:` log line also names the file, so matching `bad.md` alone would pass today); on a second run with `good.md`, which has the blank line, it asserts exit 0 and no `[warn]`. The `[warn] bad.md` assertion fails on today's code, and the review note quotes `make test-docker` passing.
+- [x] `make test`, `make typecheck` and `make check` pass.
 
 ## Plan
 
@@ -31,6 +31,11 @@ Add inventory and Docker regression tests, verify failures, update Prettier chec
 ## Notes
 
 Both new regression tests failed before the fix: inventory log level mismatch and Docker missing [warn] bad.md.
+
+Reviewed: Regression tests fail against the original implementation and pass with the fix.
+1: pass - inventory test passes; with main version of taidy/cli.py it printed FAILED (failures=12), error versus warn.
+2: pass - make test-docker printed Ran 32 tests and OK; with main version of taidy/cli.py the Markdown Docker suite printed AssertionError: False is not true for the warning assertion and FAILED (failures=1).
+3: pass - make test, make typecheck and make check exited 0; typecheck printed Success: no issues found and check printed All checks passed.
 
 ## Summary
 
@@ -53,3 +58,5 @@ Prettier checks now report warning filenames; write commands remain quiet. Both 
 - 2026-11-22T16:54:51Z sunny-khaki-jay: changed notes
 - 2026-11-22T16:57:21Z sunny-khaki-jay: changed summary
 - 2026-11-22T16:57:23Z sunny-khaki-jay doing → review
+- 2026-11-22T17:00:40Z lively-ebony-toad: changed notes; ticked acceptance criteria
+- 2026-11-22T17:00:40Z lively-ebony-toad review → done
