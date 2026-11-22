@@ -59,6 +59,10 @@ Cold read 2 (2026-11-22) found: the existing `test_file_discovery_with_default_i
 
 Cold read 3 found nothing to fix; criterion 2 now names `commit.gpgsign=false` to match the Description.
 
+Blocked: ticket branch diverged from main and Chitty refused all ticket edits because the latest ticket version was on main. The branch was synchronized to main without losing ticket content, but the worker environment needs to be restarted against the updated checkout before implementation and required verification can proceed.
+
+Unblocked: the branch was rebased onto `main` (backup `backup/task-12-pre-rebase`); it is no longer behind, so ticket edits from the worktree work again. No implementation existed yet.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -84,3 +88,8 @@ Cold read 3 found nothing to fix; criterion 2 now names `commit.gpgsign=false` t
 - 2026-11-22T22:18:06Z jolly-maroon-jay: changed owner, acceptance criteria, notes
 - 2026-11-22T22:18:06Z jolly-maroon-jay cold-read → todo
 - 2026-11-22T22:18:59Z open-bronze-stoat todo → doing
+- 2026-11-22T22:19:57Z open-bronze-stoat: changed notes
+- 2026-11-22T22:19:57Z open-bronze-stoat doing → blocked
+- 2026-11-22T22:45:50Z jolly-maroon-jay: changed owner, notes
+- 2026-11-22T22:45:50Z jolly-maroon-jay blocked → todo
+- 2026-11-22T22:46:23Z tidy-navy-falcon todo → doing
