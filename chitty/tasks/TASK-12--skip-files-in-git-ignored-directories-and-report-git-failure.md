@@ -15,23 +15,29 @@ created: 2026-11-13
 
 ### Design
 
-- Run `git status --ignored --porcelain=v1 -z` in the Git root and parse the NUL-separated entries. Keep only `!!` entries, as paths relative to the Git root; an entry ending in `/` is an ignored directory.
+- Run `git status --ignored --porcelain=v1 -z --untracked-files=normal` in the Git root and parse the NUL-separated entries. The flag stops a user setting of `status.showUntrackedFiles=no` from hiding every ignored entry. Keep only `!!` entries, as paths relative to the Git root; an entry ending in `/` is an ignored directory.
 - Add a pure function `is_git_ignored(relative_path: str, ignored_entries: frozenset[str]) -> bool`: true when the path is an entry, or when any entry ending in `/` is a prefix of it at a path-component boundary (`out/` covers `out/a.py`, not `output/a.py`). `discover_files_in_directory` uses it on each file's path relative to the Git root, in place of today's set lookup.
 - When `git` cannot run (`OSError`), times out (`subprocess.TimeoutExpired`) or exits non-zero, raise `RuntimeError` naming the command, its exit code if any and its stderr; do not fall back to "nothing ignored". `main` does not catch it, so taidy exits non-zero with a traceback ending in that message. `analyze_project_files` (used by `taidy suggest`) also calls `discover_files_in_directory` and will raise the same way; that is intended.
 - In the `Dockerfile` runtime stage, run `git config --system --add safe.directory '*'`, so Git works on a host-mounted workspace owned by another user and the new error does not break `taidy docker`.
+- `tests/integration/test_discovery.py::test_file_discovery_with_default_ignores` makes an empty fake `.git` directory, where `git status` now fails with exit 128. Change it to run `git init` in the temporary directory instead (the `.git` default-ignore check still applies). A `.git` that Git rejects is an error, not a non-Git directory.
 - Non-Git directories keep today's behaviour (no Git call). Files named explicitly on the command line are not filtered, as today.
 
-Hypothesis is the property-testing tool; if it is not yet in `[dependency-groups] dev` in `pyproject.toml` (`TASK-10` adds it), add it and run `uv lock`.
+Test Git commits pass `-c user.name=t -c user.email=t@t -c commit.gpgsign=false`, so a machine that signs commits by default does not break them. Hypothesis is the property-testing tool; if it is not yet in `[dependency-groups] dev` in `pyproject.toml` (`TASK-10` adds it), add it and run `uv lock`.
 
 Out of scope: files that vanish during a run (`TASK-30`); filtering explicitly named files; changing `default_ignore_directories`.
 
 ## Acceptance Criteria
 
-- [ ] A Hypothesis property test in `tests/unit/test_git_ignored.py` generates relative paths of one to three components drawn from `a`, `b`, `out`, `output` and `x y` (the last component ending in `.py`) and a set of ignored entries, each either one of those file paths or a directory prefix of one ending in `/`. It asserts `is_git_ignored` is true exactly when the path is an entry or an entry ending in `/` equals the path cut at a `/` boundary, so `out/` never covers `output/a.py`. It fails with a `NotImplementedError` stub created first.
-- [ ] A Hypothesis property test with `@settings(max_examples=25, deadline=None)` (each example creates a real repository) builds a temporary Git repository with generated `.py` files from the criterion 1 alphabet, commits a generated subset of them (with `-c user.name=t -c user.email=t@t` and `--allow-empty`), and writes a `.gitignore` from a generated subset of `out/`, `a/b/`, `x y/`, `a.py` and `b/*.py`. It asserts `discover_files_in_directory(<root>)` returns exactly the `.py` files that `git status --ignored --porcelain=v1 -z --untracked-files=all` does not list as `!!`, built as `str(Path(root) / relative_path)` from the unresolved root and sorted as strings. It fails on today's code whenever a whole directory is ignored or a path contains a space.
-- [ ] Unit tests call `discover_files_in_directory` on a temporary directory containing a `.git` directory with `taidy.cli.subprocess.run` patched: returning exit 128 with stderr `fatal: detected dubious ownership`; raising `FileNotFoundError`; and raising `subprocess.TimeoutExpired`. Each asserts a `RuntimeError` naming `git status`, and the first also its exit code and stderr. These fail on today's code. A guard (passes today) asserts a directory with `taidy.cli.find_git_root` patched to return `None` makes no `subprocess.run` call.
+- [ ] A Hypothesis property test in `tests/unit/test_git_ignored.py` generates relative paths of one to three components drawn from `a`, `b`, `out`, `output` and `x y` (the last component ending in `.py`), and, independently of the tested path, a set of ignored entries drawn from the same path strategy and from directory prefixes of such paths ending in `/`. It asserts `is_git_ignored` is true exactly when the path is an entry or an entry ending in `/` equals the path cut at a `/` boundary. It has `@example` cases `("output/a.py", frozenset({"out/"}))`, `("a/out/a.py", frozenset({"out/"}))` and `("out/a.py", frozenset({"out"}))`, all false, and `("a/out/a.py", frozenset({"a/"}))`, true. It fails with a `NotImplementedError` stub created first.
+- [ ] A Hypothesis property test with `@settings(max_examples=25, deadline=None)` (each example creates a real repository) builds a temporary Git repository with generated `.py` files from the criterion 1 alphabet, commits a generated subset of them (with `-c user.name=t -c user.email=t@t -c commit.gpgsign=false` and `--allow-empty`), and writes a `.gitignore` from a generated subset of `out/`, `a/out/`, `a/b/`, `x y/`, `a.py` and `b/*.py`. It asserts `discover_files_in_directory(<root>)` returns exactly the `.py` files that `git status --ignored --porcelain=v1 -z --untracked-files=all` does not list as `!!`, built as `str(Path(root) / relative_path)` from the unresolved root and sorted as strings. When `<root>/a` exists, it also asserts `discover_files_in_directory(<root>/a)` returns exactly those expected files that lie under `a/`, so matching must be relative to the Git root, not the scanned directory. It also has three `@example` cases, each with nothing committed: untracked `out/a.py` with `.gitignore` `out/` (a wholly ignored directory); untracked `x y/a.py` with `.gitignore` `x y/` (Git reports it quoted, as `"x y/"`); and untracked `a/out/a.py` with `.gitignore` `a/out/`, checked through the `<root>/a` call. Each `@example` fails on today's code; generated examples need not.
+- [ ] Unit tests call `discover_files_in_directory` on a temporary directory containing a `.git` directory with `taidy.cli.subprocess.run` patched: returning exit 128 with stderr `fatal: detected dubious ownership`; raising `FileNotFoundError`; and raising `subprocess.TimeoutExpired`. Each asserts a `RuntimeError` whose message contains the command joined with spaces, starting `git status --ignored`, and the first also its exit code and stderr. These fail on today's code. A guard (passes today) asserts a directory with `taidy.cli.find_git_root` patched to return `None` makes no `subprocess.run` call.
 - [ ] A Docker test in `TestDockerBuild` asserts `git config --system --get-all safe.directory` in the image prints `*` (this pins the `Dockerfile` change; host-mount ownership is often not dubious on macOS, so the next part does not), then mounts a temporary Git repository with tracked `src/c.py` and Git-ignored `output/a.py` (via `.gitignore` `output/`) and runs `--dry-run lint .` in it: exit 0, stdout contains `src/c.py`, and `output/a.py` appears nowhere in stdout. The review note quotes `make test-docker` passing.
 - [ ] `make test`, `make typecheck` and `make check` pass.
+- [ ] A unit test builds a real Git repository with untracked `out/a.py` and `.gitignore` `out/`, sets `GIT_CONFIG_GLOBAL` (via `unittest.mock.patch.dict(os.environ, ...)`) to a temporary file containing `[status]` `showUntrackedFiles = no`, and asserts `discover_files_in_directory(<root>)` does not return `out/a.py`. It fails without `--untracked-files=normal`.
+
+## Plan
+
+Add failing property and error-path regression tests first, including a real Git repository oracle; implement NUL-delimited Git status parsing and component-boundary matching with explicit failures; configure Git safe directories in the Docker image and add Docker coverage; run formatting, tests, type checking and Docker checks, then hand off for review.
 
 ## Notes
 
@@ -42,6 +48,16 @@ Found while planning `TASK-15`: `get_git_ignored_files` (`taidy/cli.py:590`) par
 Merged from `TASK-26` (circuitry suggestion, 2026-10-31): `mate format` ran while `mate dev` regenerated gitignored `output/`; `_changed_format_batches` raised `FileNotFoundError: output/2026-11.html` from `Path(file).read_bytes()` (then `cli.py:1358`). Respecting `.gitignore` for whole directories would have avoided it.
 
 Split 2026-11-22: the files-vanishing-mid-run half (the `TASK-26` crash in `_changed_format_batches`) moved to `TASK-30`; this ticket keeps Git-ignored directories and Git failures.
+
+Criterion 2 requires the property test to fail on the current code whenever a path contains a space, but this is false for an unignored path: in a fresh repository containing only `x y/a.py`, current `discover_files_in_directory` returns that path and `git status --ignored --porcelain=v1 -z --untracked-files=all` reports it as untracked, so the specified equality holds. The generated inputs explicitly allow this case. The universal failure requirement cannot be satisfied without making the test incorrect or excluding required cases. Please decide whether the intended requirement is that the test finds at least one failing example involving an ignored space-containing path, rather than failing for every example containing a space. No implementation or regression verification was completed.
+
+Criterion 2 reworded (answers the note above): the test need not fail for every generated example. Two pinned `@example` cases carry the "fails today" requirement. Checked with Git: `.gitignore` `x y/` gives `!! "x y/"` and `b/*.py` gives `!! b/`, so both are mishandled by the current parser.
+
+Cold read 1 (2026-11-22) found: a user `status.showUntrackedFiles=no` setting makes the command print nothing (confirmed in a scratch repository), so the design now passes `--untracked-files=normal` and criterion 6 covers it; tests only scanned the Git root, so criterion 2 now also scans `<root>/a` with `a/out/` ignored; criterion 3 now says how the message names the command.
+
+Cold read 2 (2026-11-22) found: the existing `test_file_discovery_with_default_ignores` uses a fake `.git` and would now raise (decided: switch it to `git init`; a rejected `.git` is an error); criterion 1 examples did not catch unanchored matching, so its entries are now independent of the path and four `@example` cases pin the boundaries; commits must disable signing.
+
+Cold read 3 found nothing to fix; criterion 2 now names `commit.gpgsign=false` to match the Description.
 
 ## History
 
@@ -57,3 +73,14 @@ Split 2026-11-22: the files-vanishing-mid-run half (the `TASK-26` crash in `_cha
 - 2026-11-22T13:32:35Z jolly-maroon-jay cold-read → planning
 - 2026-11-22T13:32:36Z jolly-maroon-jay planning → todo
 - 2026-11-22T16:37:47Z kind-pearl-stoat todo → doing
+- 2026-11-22T16:38:10Z kind-pearl-stoat: wrote the plan
+- 2026-11-22T16:38:58Z kind-pearl-stoat: changed owner, notes
+- 2026-11-22T16:38:58Z kind-pearl-stoat doing → planning
+- 2026-11-22T22:11:02Z jolly-maroon-jay: changed acceptance criteria, notes
+- 2026-11-22T22:11:02Z jolly-maroon-jay planning → cold-read
+- 2026-11-22T22:12:58Z jolly-maroon-jay: changed description, acceptance criteria, notes
+- 2026-11-22T22:13:11Z jolly-maroon-jay: changed description
+- 2026-11-22T22:15:50Z jolly-maroon-jay: changed description, acceptance criteria, notes
+- 2026-11-22T22:18:06Z jolly-maroon-jay: changed owner, acceptance criteria, notes
+- 2026-11-22T22:18:06Z jolly-maroon-jay cold-read → todo
+- 2026-11-22T22:18:59Z open-bronze-stoat todo → doing
