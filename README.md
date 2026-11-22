@@ -210,3 +210,5 @@ make test-all      # Everything
 ## License
 
 MIT License - see [LICENSE](LICENSE) file for details.
+
+Prettier uses the current project root’s `.gitignore` and `.prettierignore`, even for explicitly named files. The root is the current Git root, or the current directory outside Git. For example, list `chitty/` in `.prettierignore` to keep Prettier off those files. Files named outside the project still use the current project root’s ignore files.

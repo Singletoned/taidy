@@ -24,6 +24,7 @@ from taidy.cli import (
     LINTER_MAP,
     Mode,
     get_tool_suggestions,
+    prettier_ignore_args,
     process_files,
 )
 
@@ -121,8 +122,20 @@ class TestAdapterInventory(unittest.TestCase):
                 (root / ".git").mkdir()
                 sub = root / "x" / "y"
                 sub.mkdir(parents=True)
-                for cwd in (root, sub):
+                non_git = root / "non_git"
+                non_git.mkdir()
+                for cwd, expected in ((root, root), (sub, root), (non_git, non_git)):
                     os.chdir(cwd)
+                    lookup = (
+                        patch("taidy.cli.find_git_root", return_value=None)
+                        if cwd == non_git
+                        else patch(
+                            "taidy.cli.find_git_root",
+                            wraps=__import__("taidy.cli", fromlist=["find_git_root"]).find_git_root,
+                        )
+                    )
+                    lookup.start()
+                    self.addCleanup(lookup.stop)
                     for name, mapping in (("lint", LINTER_MAP), ("format", FORMATTER_MAP)):
                         for selector, candidates in mapping.items():
                             if selector == ".pug":
@@ -133,14 +146,9 @@ class TestAdapterInventory(unittest.TestCase):
                                     checked.add((name, selector))
                                     self.assertEqual(
                                         args[-5:],
-                                        [
-                                            "--ignore-path",
-                                            str(root / ".gitignore"),
-                                            "--ignore-path",
-                                            str(root / ".prettierignore"),
-                                            "a.md",
-                                        ],
+                                        prettier_ignore_args(expected) + ["a.md"],
                                     )
+                    lookup.stop()
                 self.assertTrue(
                     {
                         ("lint", ".md"),
@@ -253,7 +261,13 @@ class TestAdapterInventory(unittest.TestCase):
         self.assertEqual(result.tools_used, ["bunx"])
         self.assertEqual(
             mock_execute.call_args.args[0],
-            ("bunx", ("prettier", "--write", "--log-level", "error")),
+            (
+                "bunx",
+                tuple(
+                    ["prettier", "--write", "--log-level", "error"]
+                    + prettier_ignore_args(Path.cwd())
+                ),
+            ),
         )
 
     @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")

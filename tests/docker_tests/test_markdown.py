@@ -1,6 +1,10 @@
 """Docker-based tests for Markdown linting and formatting."""
 
-from tests.docker_tests.base import DockerTestCase
+import subprocess
+import tempfile
+from pathlib import Path
+
+from tests.docker_tests.base import DockerTestCase, build_environment
 
 
 class TestMarkdown(DockerTestCase):
@@ -30,3 +34,44 @@ class TestMarkdown(DockerTestCase):
         self.assertEqual(result["files_processed"], 0)
         self.assertEqual(result["unavailable"], [".md: lint, format (1 file)"])
         self.assertEqual(len(result["not_checked"]), 1)
+
+    def test_root_prettierignore_from_subdirectory(self):
+        tag = build_environment("node18")
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            (root / ".git").mkdir()
+            sub = root / "sub"
+            sub.mkdir()
+            ignore = root / ".prettierignore"
+            ignore.write_text("sub/\n")
+            bad = sub / "bad.md"
+            original = b"# T\n- a\n"
+            bad.write_bytes(original)
+
+            def run(mode):
+                return subprocess.run(
+                    [
+                        "docker",
+                        "run",
+                        "--rm",
+                        "-v",
+                        f"{root}:/tmp/workdir",
+                        "-w",
+                        "/tmp/workdir/sub",
+                        tag,
+                        "python3",
+                        "-m",
+                        "taidy",
+                        mode,
+                        "bad.md",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+
+            self.assertEqual(run("lint").returncode, 0)
+            self.assertEqual(run("format").returncode, 0)
+            self.assertEqual(bad.read_bytes(), original)
+            ignore.unlink()
+            self.assertNotEqual(run("lint").returncode, 0)
