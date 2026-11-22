@@ -1,6 +1,6 @@
 ---
 title: Say which files fail when a Prettier check fails
-status: cold-read
+status: planning
 labels:
   - bug
 depends_on:
@@ -12,7 +12,7 @@ created: 2026-11-22
 
 Every Prettier lint (check) command passes `--log-level error`. At that level `prettier --check` prints nothing for a file that is not formatted, because Prettier reports those as warnings. So `taidy lint` exits 1 with no output, and the user cannot tell which file or tool failed. Seen 2026-11-22: `taidy lint .` in `make check` on the `task-21` worktree exited 1 silently; `prettier --check` by hand showed `[warn] chitty/tasks/TASK-21--...md`.
 
-Change every Prettier command in `LINTER_MAP` (`taidy/cli.py`) that passes `--check` to pass `--log-level warn` instead of `--log-level error`. They are `_prettier_check`, the `.js`, `.jsx`, `.ts` and `.tsx` Prettier candidates, and the Prettier candidate in `_yaml_lint`, which `.yml`, `.yaml` and `.github-workflow` use. Checked with Prettier 3.7.4: at `warn`, a clean file prints nothing and exits 0, and a file that is not formatted prints `[warn] <file>` and exits 1. Leave `--write` commands at `--log-level error`, since a successful write needs no output.
+Change every Prettier command in `LINTER_MAP` (`taidy/cli.py`) that passes `--check` to pass `--log-level warn` instead of `--log-level error`. They are `_prettier_check`, the `.js`, `.jsx`, `.ts` and `.tsx` Prettier candidates, the Prettier candidate in `_yaml_lint` (used by `.yml` and `.yaml`), and the inline Prettier candidate in `.github-workflow`. Checked with Prettier 3.7.4: at `warn`, a clean file prints nothing and exits 0, and a file that is not formatted prints `[warn] <file>` and exits 1. Leave `--write` commands at `--log-level error`, since a successful write needs no output.
 
 No property test: the set is fixed. The unit test iterates every candidate in `LINTER_MAP`, so a Prettier check candidate added later is covered too.
 
@@ -33,3 +33,5 @@ Out of scope: `--write` commands; the `.pug` command (`TASK-1` reworks it); a ge
 - 2026-11-22T13:27:02Z jolly-maroon-jay: changed acceptance criteria
 - 2026-11-22T13:27:02Z jolly-maroon-jay cold-read → planning
 - 2026-11-22T13:27:03Z jolly-maroon-jay planning → cold-read
+- 2026-11-22T13:27:32Z jolly-maroon-jay: changed description
+- 2026-11-22T13:27:32Z jolly-maroon-jay cold-read → planning
