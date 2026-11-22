@@ -12,7 +12,7 @@ archive = "move" # or "delete"; retain completed files or delete them
 # variables so setup and checks use the worktree's `.venv`.
 setup = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv sync --locked"
 check = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT make check"
-agent_command = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT pi --no-extensions -e ~/.pi/agent/extensions/chitty.ts --chitty-{mode} {id}"
+agent_command = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv run --no-sync pi -p --no-extensions {prompt}"
 # work_model = "provider/model" # default for work sessions
 # review_model = "provider/model" # default for review sessions
 
