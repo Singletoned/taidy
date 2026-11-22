@@ -1,7 +1,8 @@
 format = 1
 default_context = "tasks"
 project = "taidy"
-chitty_version = "0.3.3"
+chitty_version = "0.6.1"
+workflow = "runner"
 autocommit = true
 review = true
 # autoformat = "taidy format" # run on every written task file
@@ -14,6 +15,8 @@ check = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT make check"
 agent_command = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT pi --no-extensions -e ~/.pi/agent/extensions/chitty.ts --chitty-{mode} {id}"
 # work_model = "provider/model" # default for work sessions
 # review_model = "provider/model" # default for review sessions
+
+# rebase_model = "provider/model" # default for rebase sessions
 
 [contexts.tasks]
 prefix = "TASK"
