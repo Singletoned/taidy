@@ -1,8 +1,10 @@
 """Docker-based tests for the production Dockerfile."""
 
 import json
+import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -29,6 +31,31 @@ class TestDockerBuild(unittest.TestCase):
         )
         if result.returncode:
             raise RuntimeError(f"Docker build failed:\n{result.stderr}")
+
+    def test_docker_json_stdout(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            Path(workspace, "unknown.flibble").touch()
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "taidy",
+                    "docker",
+                    "--image",
+                    IMAGE_TAG,
+                    "--json",
+                    "unknown.flibble",
+                ],
+                cwd=workspace,
+                env={**os.environ, "PYTHONPATH": str(PROJECT_ROOT)},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            json.loads(result.stdout)["not_checked"], ["unknown.flibble: no adapter for both"]
+        )
 
     def test_dockerfile_entrypoint_runs_taidy(self):
         """The image entrypoint invokes the packaged Taidy CLI."""

@@ -2033,17 +2033,20 @@ def docker_run(
         # If building locally, use local Dockerfile
         if build_local:
             local_image = "taidy:latest"
-            print("Building Docker image locally from Dockerfile...")
-            print("This may take several minutes...")
+            print("Building Docker image locally from Dockerfile...", file=sys.stderr)
+            print("This may take several minutes...", file=sys.stderr)
             build_result = subprocess.run(
-                ["docker", "build", "-t", local_image, "."], cwd=os.getcwd(), check=False
+                ["docker", "build", "-t", local_image, "."],
+                cwd=os.getcwd(),
+                check=False,
+                stdout=sys.stderr,
             )
 
             if build_result.returncode != 0:
                 print("Error: Failed to build Docker image.", file=sys.stderr)
                 return 1
 
-            print(f"Successfully built local image '{local_image}'")
+            print(f"Successfully built local image '{local_image}'", file=sys.stderr)
             docker_image = local_image
         else:
             # Check if image exists locally
@@ -2058,9 +2061,11 @@ def docker_run(
             # Pull image if it doesn't exist or if pull_always is set
             if not image_exists or pull_always:
                 action = "Pulling latest" if pull_always else "Downloading"
-                print(f"{action} Docker image from GitHub Container Registry...")
-                print(f"Image: {docker_image}")
-                pull_result = subprocess.run(["docker", "pull", docker_image], check=False)
+                print(f"{action} Docker image from GitHub Container Registry...", file=sys.stderr)
+                print(f"Image: {docker_image}", file=sys.stderr)
+                pull_result = subprocess.run(
+                    ["docker", "pull", docker_image], check=False, stdout=sys.stderr
+                )
 
                 if pull_result.returncode != 0:
                     print(f"Error: Failed to pull Docker image '{docker_image}'.", file=sys.stderr)
@@ -2076,9 +2081,9 @@ def docker_run(
                     )
                     return 1
 
-                print(f"Successfully pulled image '{docker_image}'")
+                print(f"Successfully pulled image '{docker_image}'", file=sys.stderr)
             else:
-                print(f"Using cached Docker image '{docker_image}'")
+                print(f"Using cached Docker image '{docker_image}'", file=sys.stderr)
 
     except (OSError, subprocess.SubprocessError) as error:
         print(f"Error preparing Docker image: {error}", file=sys.stderr)
@@ -2099,11 +2104,12 @@ def docker_run(
         docker_image,
     ] + args
 
-    print("Running taidy in Docker container...")
+    print("Running taidy in Docker container...", file=sys.stderr)
     args_str = " ".join(args)
     print(
         f"Command: docker run --rm -v {current_dir}:/workspace "
-        f"-w /workspace {docker_image} {args_str}"
+        f"-w /workspace {docker_image} {args_str}",
+        file=sys.stderr,
     )
 
     # Execute the Docker command
@@ -2111,11 +2117,16 @@ def docker_run(
         result = subprocess.run(docker_cmd, check=False)
         return result.returncode
     except KeyboardInterrupt:
-        print("\nInterrupted by user")
+        print("\nInterrupted by user", file=sys.stderr)
         return 130
     except (OSError, subprocess.SubprocessError) as error:
         print(f"Error running Docker container: {error}", file=sys.stderr)
         return 1
+
+
+def split_global_flags(args: list[str]) -> tuple[list[str], list[str]]:
+    flags = {"--verbose", "-q", "--quiet", "--json", "--dry-run"}
+    return [arg for arg in args if arg in flags], [arg for arg in args if arg not in flags]
 
 
 def main() -> None:
@@ -2123,36 +2134,18 @@ def main() -> None:
     # Make bootstrapped tools available on PATH before anything else
     _add_bootstrapped_paths()
 
-    # Parse flags first
-    args = sys.argv[1:]
-    verbose = False
-    quiet = False
-    json_output = False
-    dry_run = False
-
-    # Process flags and remove them from args
-    filtered_args = []
-    i = 0
-    while i < len(args):
-        arg = args[i]
-        if arg == "--verbose":
-            verbose = True
-        elif arg in ["-q", "--quiet"]:
-            quiet = True
-        elif arg == "--json":
-            json_output = True
-            quiet = True  # JSON mode implies quiet
-        elif arg == "--dry-run":
-            dry_run = True
-        elif arg in ["-h", "--help"]:
+    global_flags, filtered_args = split_global_flags(sys.argv[1:])
+    verbose = "--verbose" in global_flags
+    json_output = "--json" in global_flags
+    quiet = json_output or "-q" in global_flags or "--quiet" in global_flags
+    dry_run = "--dry-run" in global_flags
+    for arg in filtered_args:
+        if arg in ["-h", "--help"]:
             show_help()
             sys.exit(0)
-        elif arg == "--version":
+        if arg == "--version":
             show_version()
             sys.exit(0)
-        else:
-            filtered_args.append(arg)
-        i += 1
 
     # Setup logging with parsed flags
     setup_logging(verbose=verbose, quiet=quiet)
@@ -2213,7 +2206,10 @@ def main() -> None:
             sys.exit(2)
 
         exit_code = docker_run(
-            taidy_args, pull_always=pull_always, build_local=build_local, custom_image=custom_image
+            global_flags + taidy_args,
+            pull_always=pull_always,
+            build_local=build_local,
+            custom_image=custom_image,
         )
         sys.exit(exit_code)
     else:
