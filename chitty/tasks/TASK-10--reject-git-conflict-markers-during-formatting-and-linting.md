@@ -25,6 +25,9 @@ Out of scope: resolving or rewriting conflict markers, scanning files that `taid
 
 The suggested implementation must first run the new regression test against the current implementation and record that it fails.
 
+Merged from `TASK-20` (Chitty suggestion): a merge in Chitty committed a lone `<<<<<<< HEAD` line to `README.md` (`defcbf3`) and formatting and linting passed. Chitty `main` has no setext `=======` underline, and Chitty is adding the same check to its own `make check` (its `TASK-205`).
+
 ## History
 
 - 2026-11-13T17:50:38Z tidy-navy-dormouse → backlog
+- 2026-11-22T11:05:52Z jolly-maroon-jay: changed notes
