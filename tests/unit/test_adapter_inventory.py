@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import sys
+import tempfile
 import unittest
 from dataclasses import dataclass
 from pathlib import Path
@@ -111,6 +112,47 @@ SELECTOR_PATHS = {
 
 
 class TestAdapterInventory(unittest.TestCase):
+    def test_prettier_ignore_paths(self):
+        original = Path.cwd()
+        checked = set()
+        try:
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp).resolve()
+                (root / ".git").mkdir()
+                sub = root / "x" / "y"
+                sub.mkdir(parents=True)
+                for cwd in (root, sub):
+                    os.chdir(cwd)
+                    for name, mapping in (("lint", LINTER_MAP), ("format", FORMATTER_MAP)):
+                        for selector, candidates in mapping.items():
+                            if selector == ".pug":
+                                continue
+                            for candidate in candidates:
+                                tool, args = candidate.command(["a.md"])
+                                if tool == "prettier":
+                                    checked.add((name, selector))
+                                    self.assertEqual(
+                                        args[-5:],
+                                        [
+                                            "--ignore-path",
+                                            str(root / ".gitignore"),
+                                            "--ignore-path",
+                                            str(root / ".prettierignore"),
+                                            "a.md",
+                                        ],
+                                    )
+                self.assertTrue(
+                    {
+                        ("lint", ".md"),
+                        ("format", ".md"),
+                        ("lint", ".yml"),
+                        ("lint", ".github-workflow"),
+                    }
+                    <= checked
+                )
+        finally:
+            os.chdir(original)
+
     """Freeze current adapter selectors, command ordering, and support status."""
 
     def command_names(self, commands):
