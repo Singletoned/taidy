@@ -25,11 +25,11 @@ Remove, in `taidy/cli.py`:
 - `SECURITY_EXTENSIONS`;
 - `_get_trufflehog_log_level`, `_strip_trufflehog_banner` and `_get_trufflehog_command`;
 - the `.security` entry in `LINTER_MAP` (near line 995) and in the adapter manifest (near line 1134);
-- the discovery special case (near line 749) and `use_security_adapter` in `process_files` (near line 1456);
+- the discovery special case (near line 749) and `use_security_adapter` in `process_files` (near line 1512);
 - the `trufflehog` special cases in `execute_batched_command` and `_render_command`;
 - the `trufflehog` install hints (near lines 1676 and 1691);
 - the help text that lists security scanning (near line 79);
-- `input_directories` and its comment in `process_files` (near line 1402), used only by `use_security_adapter`.
+- `input_directories` and its comment in `process_files` (near line 1456), used only by `use_security_adapter`.
 
 Remove elsewhere:
 
@@ -59,12 +59,14 @@ The property matches an old implementation: Taidy behaves the same whether `truf
 
 Add one example test for the path that skips discovery. Patch `discover_files_in_directory` to return `[".env.local", "x.sql", "x.txt"]` for a single directory input, with `os.path.isdir` and `os.path.exists` patched and only `trufflehog` available, and call `process_files(["fixture-directory"], Mode.LINT)`. Assert that `trufflehog` is not in `tools_used`, that `execute_batched_command` is not called, and that `result.not_checked == [".env.local: no adapter for lint", "x.sql: no adapter for lint", "x.txt: no adapter for lint"]`. It fails today; `test_security_selector_dispatches_for_a_single_directory` shows today's behaviour.
 
+Put the property test and the example test in `tests/unit/test_trufflehog_removal.py`. They must name the command to test its absence, so criterion 2 excludes that one file from its grep.
+
 Out of scope: adding another secret scanner (`TASK-18`); `taidy security` (`TASK-14`).
 
 ## Acceptance Criteria
 
 - [ ] The Hypothesis equivalence test and the single-directory example test from the description exist in `tests/unit`. Both fail on the current code.
-- [ ] `git grep -i -e trufflehog -e SECURITY_EXTENSIONS -e input_directories -- ':!chitty' ':!CHANGELOG.md'` prints nothing. The help text and `README.md` no longer mention security scanning. `CHANGELOG.md` records the removal and the reason.
+- [ ] `git grep -i -e trufflehog -e SECURITY_EXTENSIONS -e input_directories -- ':!chitty' ':!CHANGELOG.md' ':!tests/unit/test_trufflehog_removal.py'` prints nothing. The help text and `README.md` no longer mention security scanning. `CHANGELOG.md` records the removal and the reason.
 - [ ] `make test`, `make typecheck` and `make check` pass.
 - [ ] The review note quotes `make test-docker` passing.
 
@@ -513,6 +515,12 @@ make: *** [check] Error 1
 
 Runner error cause: `main` failed `make check` (actionlint `-quiet`, and `make check` using the global `taidy` of the main checkout). Both are fixed in TASK-21; this ticket now depends on it. The branch is rebased onto `main` `7d3f4ae`.
 
+Planning issue: criterion 2 requires `git grep` to find no occurrence of `trufflehog` outside the ticket and changelog, including in `tests/unit`, while criterion 1 requires regression tests varying availability of that command and asserting it is absent from `tools_used`. Readable tests normally name the command and would fail the grep even with a correct implementation. Splitting or encoding the name would obscure the regression and work around the criterion. Please decide whether to exclude the new regression test file from the grep or revise the requirements. No implementation changes or verification were made.
+
+Planner decision on the note above: the two new tests live in `tests/unit/test_trufflehog_removal.py`, which criterion 2 now excludes from the grep.
+
+Cold read found nothing to fix; one misleading line number updated.
+
 ## History
 
 - 2026-11-22T11:05:03Z jolly-maroon-jay → backlog
@@ -533,3 +541,10 @@ Runner error cause: `main` failed `make check` (actionlint `-quiet`, and `make c
 - 2026-11-22T12:54:30Z jolly-maroon-jay: changed dependencies, notes
 - 2026-11-22T12:54:30Z jolly-maroon-jay error → todo
 - 2026-11-22T16:48:29Z brisk-indigo-newt todo → doing
+- 2026-11-22T16:50:27Z brisk-indigo-newt: changed owner, notes
+- 2026-11-22T16:50:27Z brisk-indigo-newt doing → planning
+- 2026-11-22T22:44:40Z jolly-maroon-jay: changed description, acceptance criteria, notes
+- 2026-11-22T22:44:40Z jolly-maroon-jay planning → cold-read
+- 2026-11-22T22:47:14Z jolly-maroon-jay: changed description, notes
+- 2026-11-22T22:47:14Z jolly-maroon-jay cold-read → todo
+- 2026-11-22T22:48:53Z youthful-yellow-gannet todo → doing
