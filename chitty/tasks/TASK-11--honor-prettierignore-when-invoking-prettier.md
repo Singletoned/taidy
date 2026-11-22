@@ -46,6 +46,10 @@ Implemented ignore arguments and initial inventory regression passes. Existing b
 
 Docker regression fails on the original implementation: lint returns 1 instead of 0. The fixed implementation passes the test.
 
+## Summary
+
+Added root ignore arguments for Prettier and documented their scope. Inventory regression fails before the fix and passes afterward; Docker lint regression fails before the fix and passes afterward. make test, make typecheck, make check and make test-docker pass. No follow-ups.
+
 ## History
 
 - 2026-11-13T17:50:38Z tidy-navy-dormouse → backlog
@@ -61,3 +65,4 @@ Docker regression fails on the original implementation: lint returns 1 instead o
 - 2026-11-22T16:33:27Z friendly-umber-ibis: changed notes
 - 2026-11-22T16:34:05Z friendly-umber-ibis: changed notes
 - 2026-11-22T16:35:15Z friendly-umber-ibis: changed notes
+- 2026-11-22T16:36:38Z friendly-umber-ibis: changed summary
