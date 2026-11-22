@@ -1,6 +1,8 @@
 ---
 title: Make mate release the entry point for Taidy releases
 status: backlog
+labels:
+  - release
 created: 2026-11-22
 ---
 
@@ -12,7 +14,10 @@ Today .github/workflows/publish.yml is triggered by publishing a GitHub release 
 
 Suggestion origin: /Users/singletoned/src/singletoned/make-mate
 
+Relation to `TASK-13`: that ticket prepares the current release by hand; this one builds the release mechanism. Too large for one ticket: split when planning (Makefile target and worktree prep; CI version-mismatch check; tag-triggered publish; gating versioned Docker images).
+
 ## History
 
 - 2026-11-22T11:05:02Z jolly-maroon-jay → backlog
 - 2026-11-22T11:05:02Z jolly-maroon-jay: changed notes
+- 2026-11-22T11:06:41Z jolly-maroon-jay: changed labels, notes
