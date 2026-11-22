@@ -55,7 +55,7 @@ Independently ran Docker format against c1987f4^ taidy/cli.py with the specified
 
 ## Summary
 
-Added root ignore arguments for Prettier and documented their scope. Inventory regression fails before the fix and passes afterward; Docker lint regression fails before the fix and passes afterward. make test, make typecheck, make check and make test-docker pass. No follow-ups.
+Prettier uses project-root ignore files. Verified independent Docker lint and format regressions fail without the fix; make test, make typecheck, make check and make test-docker pass. Mypy warns that Python 3.8 is no longer supported. No follow-ups.
 
 ## History
 
@@ -78,3 +78,4 @@ Added root ignore arguments for Prettier and documented their scope. Inventory r
 - 2026-11-22T16:39:01Z golden-pearl-vole review → doing
 - 2026-11-22T16:40:11Z tidy-ebony-quail: wrote the plan
 - 2026-11-22T16:40:30Z tidy-ebony-quail: changed notes
+- 2026-11-22T16:41:43Z tidy-ebony-quail: changed summary
