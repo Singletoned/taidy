@@ -1,6 +1,6 @@
 ---
 title: Skip files in Git-ignored directories and report Git failures
-status: cold-read
+status: planning
 labels:
   - reliability
 priority: high
@@ -17,7 +17,7 @@ created: 2026-11-13
 
 - Run `git status --ignored --porcelain=v1 -z` in the Git root and parse the NUL-separated entries. Keep only `!!` entries, as paths relative to the Git root; an entry ending in `/` is an ignored directory.
 - Add a pure function `is_git_ignored(relative_path: str, ignored_entries: frozenset[str]) -> bool`: true when the path is an entry, or when any entry ending in `/` is a prefix of it at a path-component boundary (`out/` covers `out/a.py`, not `output/a.py`). `discover_files_in_directory` uses it on each file's path relative to the Git root, in place of today's set lookup.
-- When `git` cannot run or exits non-zero, raise `RuntimeError` naming the command, its exit code and its stderr; do not fall back to "nothing ignored". Taidy then fails with that message, as it does for other unexpected errors.
+- When `git` cannot run (`OSError`), times out (`subprocess.TimeoutExpired`) or exits non-zero, raise `RuntimeError` naming the command, its exit code if any and its stderr; do not fall back to "nothing ignored". `main` does not catch it, so taidy exits non-zero with a traceback ending in that message. `analyze_project_files` (used by `taidy suggest`) also calls `discover_files_in_directory` and will raise the same way; that is intended.
 - In the `Dockerfile` runtime stage, run `git config --system --add safe.directory '*'`, so Git works on a host-mounted workspace owned by another user and the new error does not break `taidy docker`.
 - Non-Git directories keep today's behaviour (no Git call). Files named explicitly on the command line are not filtered, as today.
 
@@ -28,9 +28,9 @@ Out of scope: files that vanish during a run (`TASK-30`); filtering explicitly n
 ## Acceptance Criteria
 
 - [ ] A Hypothesis property test in `tests/unit/test_git_ignored.py` generates relative paths of one to three components drawn from `a`, `b`, `out`, `output` and `x y` (the last component ending in `.py`) and a set of ignored entries, each either one of those file paths or a directory prefix of one ending in `/`. It asserts `is_git_ignored` is true exactly when the path is an entry or an entry ending in `/` equals the path cut at a `/` boundary, so `out/` never covers `output/a.py`. It fails with a `NotImplementedError` stub created first.
-- [ ] A Hypothesis property test (at most 25 examples, as each creates a real repository) builds a temporary Git repository with generated `.py` files from the criterion 1 alphabet, commits a generated subset of them, and writes a `.gitignore` from a generated subset of `out/`, `a/b/`, `x y/`, `secret.py` and `b/*.py`. It asserts `discover_files_in_directory(<root>)` returns exactly the `.py` files that `git status --ignored --porcelain=v1 -z --untracked-files=all` does not list as `!!`, as absolute paths in sorted order. It fails on today's code whenever a whole directory is ignored or a path contains a space.
-- [ ] Unit tests call `discover_files_in_directory` on a temporary directory containing a `.git` directory with `taidy.cli.subprocess.run` patched: once returning exit 128 with stderr `fatal: detected dubious ownership`, and once raising `FileNotFoundError`. Each asserts a `RuntimeError` naming `git status`, and the first also its exit code and stderr. A non-Git directory makes no `git` call. They fail on today's code.
-- [ ] A Docker test in `TestDockerBuild` asserts `git config --system --get-all safe.directory` in the image prints `*`, then mounts a temporary Git repository with tracked `src/c.py` and Git-ignored `output/a.py` (via `.gitignore` `output/`) and runs `--dry-run lint .` in it: exit 0, stdout names `src/c.py` and not `output/a.py`. The review note quotes `make test-docker` passing.
+- [ ] A Hypothesis property test with `@settings(max_examples=25, deadline=None)` (each example creates a real repository) builds a temporary Git repository with generated `.py` files from the criterion 1 alphabet, commits a generated subset of them (with `-c user.name=t -c user.email=t@t` and `--allow-empty`), and writes a `.gitignore` from a generated subset of `out/`, `a/b/`, `x y/`, `a.py` and `b/*.py`. It asserts `discover_files_in_directory(<root>)` returns exactly the `.py` files that `git status --ignored --porcelain=v1 -z --untracked-files=all` does not list as `!!`, built as `str(Path(root) / relative_path)` from the unresolved root and sorted as strings. It fails on today's code whenever a whole directory is ignored or a path contains a space.
+- [ ] Unit tests call `discover_files_in_directory` on a temporary directory containing a `.git` directory with `taidy.cli.subprocess.run` patched: returning exit 128 with stderr `fatal: detected dubious ownership`; raising `FileNotFoundError`; and raising `subprocess.TimeoutExpired`. Each asserts a `RuntimeError` naming `git status`, and the first also its exit code and stderr. These fail on today's code. A guard (passes today) asserts a directory with `taidy.cli.find_git_root` patched to return `None` makes no `subprocess.run` call.
+- [ ] A Docker test in `TestDockerBuild` asserts `git config --system --get-all safe.directory` in the image prints `*` (this pins the `Dockerfile` change; host-mount ownership is often not dubious on macOS, so the next part does not), then mounts a temporary Git repository with tracked `src/c.py` and Git-ignored `output/a.py` (via `.gitignore` `output/`) and runs `--dry-run lint .` in it: exit 0, stdout contains `src/c.py`, and `output/a.py` appears nowhere in stdout. The review note quotes `make test-docker` passing.
 - [ ] `make test`, `make typecheck` and `make check` pass.
 
 ## Notes
@@ -53,3 +53,5 @@ Split 2026-11-22: the files-vanishing-mid-run half (the `TASK-26` crash in `_cha
 - 2026-11-22T13:31:09Z jolly-maroon-jay backlog → planning
 - 2026-11-22T13:31:26Z jolly-maroon-jay: changed notes
 - 2026-11-22T13:31:26Z jolly-maroon-jay planning → cold-read
+- 2026-11-22T13:32:35Z jolly-maroon-jay: changed description, acceptance criteria
+- 2026-11-22T13:32:35Z jolly-maroon-jay cold-read → planning
