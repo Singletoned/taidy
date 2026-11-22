@@ -36,3 +36,4 @@ Duplicate of `TASK-12`; details merged into its notes.
 - 2026-11-22T11:05:03Z jolly-maroon-jay → backlog
 - 2026-11-22T11:05:04Z jolly-maroon-jay: changed notes
 - 2026-11-22T11:06:16Z jolly-maroon-jay: changed summary
+- 2026-11-22T11:06:17Z jolly-maroon-jay backlog → archived
