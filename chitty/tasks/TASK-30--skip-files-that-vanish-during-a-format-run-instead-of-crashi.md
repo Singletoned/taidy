@@ -1,6 +1,6 @@
 ---
 title: Skip files that vanish during a format run instead of crashing
-status: todo
+status: doing
 labels:
   - reliability
 depends_on:
@@ -79,3 +79,4 @@ Cold read found the scope line contradicted the new scan bullet, and the conflic
 - 2026-11-22T22:56:57Z jolly-maroon-jay planning → cold-read
 - 2026-11-22T22:57:58Z jolly-maroon-jay: changed owner, description, notes
 - 2026-11-22T22:57:58Z jolly-maroon-jay cold-read → todo
+- 2026-11-22T23:03:28Z lively-navy-raven todo → doing
