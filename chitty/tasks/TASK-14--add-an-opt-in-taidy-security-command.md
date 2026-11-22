@@ -27,8 +27,9 @@ Children, one scanner each:
 3. `npm audit` (when there is a `package-lock.json`).
 4. trivy (`fs --scanners vuln,secret,misconfig`).
 
-Out of scope: checkov, which waits until a repository with containers or infrastructure code needs it. Also out of scope: creating tickets or suggestions from findings, which is Chitty`s side.
+Out of scope: checkov, which waits until a repository with containers or infrastructure code needs it. Also out of scope: creating tickets or suggestions from findings, which Chitty does itself.
 
 ## History
 
 - 2026-11-22T09:58:10Z jolly-maroon-jay → backlog
+- 2026-11-22T09:58:41Z jolly-maroon-jay: changed description
