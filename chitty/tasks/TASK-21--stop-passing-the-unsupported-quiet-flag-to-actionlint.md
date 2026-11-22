@@ -1,6 +1,6 @@
 ---
 title: Stop passing the unsupported -quiet flag to actionlint
-status: review
+status: doing
 labels:
   - reliability
 owner: claude
@@ -915,6 +915,8 @@ make: *** [check] Error 2
 
 Runner error cause: `make check` ran the bare `taidy`, a global editable install of the main checkout, so the worktree was linted with main code that still passes `-quiet`. Fixed by running `uv run taidy` in the `check` and `format` targets. The second failure was Prettier rejecting this ticket file after Chitty wrote the runner note; `autoformat` is now enabled in `chitty.toml` so Chitty formats every ticket file it writes. `env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT make check` exits 0 in the worktree.
 
+Review failed (work): the branch changes `chitty.toml`; only `chitty init` on the main checkout may change it.
+
 ## Summary
 
 Removed `-quiet` from the `.github-workflow` actionlint command (`taidy/cli.py:981`); actionlint never had that flag, so the adapter always failed. Added a unit example test pinning `("actionlint", files)` and a Docker test against the real image that first checks actionlint is present and selected. Fixed 4 shellcheck findings in workflows that actionlint now reports. Verified: `make test`, `make check`, `make typecheck` and `make test-docker` (29 tests, OK, including the new Docker test) all pass. Follow-up: `make format` rewrites Chitty ticket files (blank lines before lists), which is the `TASK-11` problem.
@@ -941,3 +943,5 @@ Removed `-quiet` from the `.github-workflow` actionlint command (`taidy/cli.py:9
 - 2026-11-22T12:43:14Z tidy-white-gannet review → error
 - 2026-11-22T12:48:13Z jolly-maroon-jay: changed notes
 - 2026-11-22T12:48:13Z jolly-maroon-jay error → review
+- 2026-11-22T12:49:42Z tidy-yellow-puffin: changed notes
+- 2026-11-22T12:49:42Z tidy-yellow-puffin review → doing
