@@ -592,7 +592,7 @@ The PATH python versus uvx regression failed before the fix: expected python but
 
 ## Summary
 
-Handoff: replaced nonexistent setup guidance with `taidy suggest` and regression-tested command dispatch. Strengthened security Docker outcomes for both clean scans and detected secrets; corrected the scan invocation so tests actually run trufflehog. Verification: make format, make check, make typecheck, make test-docker all passed; 28 Docker tests. PATH-first fallback and runner catalogue coverage also pass. Bootstrap/setup policy remains deferred to TASK-8. Commit: 575c557 (Task: TASK-4).
+PATH python now precedes uvx for linting; README points to taidy suggest. The unit regression failed before the fix and passes afterward. make format, make check, make typecheck and make test-docker passed (29 Docker tests). Mypy reports the existing unsupported Python 3.8 configuration warning. Formatter changes to chitty.toml were reverted as prohibited.
 
 ## History
 
@@ -635,3 +635,4 @@ Handoff: replaced nonexistent setup guidance with `taidy suggest` and regression
 - 2026-11-22T16:24:11Z open-silver-badger todo → doing
 - 2026-11-22T16:25:07Z open-silver-badger: wrote the plan
 - 2026-11-22T16:25:34Z open-silver-badger: changed notes
+- 2026-11-22T16:27:57Z open-silver-badger: changed summary
