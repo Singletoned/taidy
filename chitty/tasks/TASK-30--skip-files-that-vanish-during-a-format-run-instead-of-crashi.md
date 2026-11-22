@@ -1,6 +1,6 @@
 ---
 title: Skip files that vanish during a format run instead of crashing
-status: planning
+status: cold-read
 labels:
   - reliability
 depends_on:
@@ -35,3 +35,4 @@ Out of scope: Git-ignored directories (`TASK-12`); locking files against concurr
 - 2026-11-22T13:30:57Z jolly-maroon-jay: changed parent
 - 2026-11-22T13:32:46Z jolly-maroon-jay: changed dependencies, description, acceptance criteria
 - 2026-11-22T13:32:46Z jolly-maroon-jay backlog → planning
+- 2026-11-22T13:33:00Z jolly-maroon-jay planning → cold-read
