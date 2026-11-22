@@ -1,6 +1,6 @@
 ---
 title: Reject Git conflict markers during formatting and linting
-status: todo
+status: doing
 labels:
   - reliability
 priority: high
@@ -63,3 +63,4 @@ Decision 2026-11-22 (maintainer): ignore `=======` lines entirely.
 - 2026-11-22T13:25:44Z jolly-maroon-jay cold-read → planning
 - 2026-11-22T13:25:45Z jolly-maroon-jay planning → todo
 - 2026-11-22T13:25:54Z jolly-maroon-jay: changed dependencies
+- 2026-11-22T16:19:50Z lively-umber-urchin todo → doing
