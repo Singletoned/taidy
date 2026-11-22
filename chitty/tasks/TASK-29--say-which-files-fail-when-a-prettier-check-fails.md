@@ -24,6 +24,10 @@ Out of scope: `--write` commands; the `.pug` command (`TASK-1` reworks it); a ge
 - [ ] A Docker test in `tests/docker_tests/test_markdown.py` writes `bad.md` containing `# T` and `- a` with no blank line between them into a temporary directory and runs `lint bad.md` in the `node18` environment, passing the directory as `working_directory=` (keyword; it excludes `sample_files`). It asserts a non-zero exit and that some line of stdout plus stderr starts with `[warn] bad.md` (the `INFO: Running:` log line also names the file, so matching `bad.md` alone would pass today); on a second run with `good.md`, which has the blank line, it asserts exit 0 and no `[warn]`. The `[warn] bad.md` assertion fails on today's code, and the review note quotes `make test-docker` passing.
 - [ ] `make test`, `make typecheck` and `make check` pass.
 
+## Plan
+
+Add inventory and Docker regression tests, verify failures, update Prettier check log levels, then run formatting and required checks.
+
 ## History
 
 - 2026-11-22T12:49:11Z jolly-maroon-jay → backlog
@@ -37,3 +41,4 @@ Out of scope: `--write` commands; the `.pug` command (`TASK-1` reworks it); a ge
 - 2026-11-22T13:27:32Z jolly-maroon-jay cold-read → planning
 - 2026-11-22T13:27:33Z jolly-maroon-jay planning → todo
 - 2026-11-22T16:54:08Z sunny-khaki-jay todo → doing
+- 2026-11-22T16:54:21Z sunny-khaki-jay: wrote the plan
