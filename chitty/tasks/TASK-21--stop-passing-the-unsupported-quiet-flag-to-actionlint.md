@@ -1,6 +1,6 @@
 ---
 title: Stop passing the unsupported -quiet flag to actionlint
-status: backlog
+status: cold-read
 labels:
   - reliability
 created: 2026-11-22
@@ -34,3 +34,4 @@ Confirmed 2026-11-22: `taidy/cli.py:981` runs `actionlint -quiet`; local actionl
 - 2026-11-22T11:05:02Z jolly-maroon-jay: changed notes
 - 2026-11-22T11:06:40Z jolly-maroon-jay: changed labels, notes
 - 2026-11-22T11:22:19Z jolly-maroon-jay: changed description, acceptance criteria
+- 2026-11-22T11:22:19Z jolly-maroon-jay backlog → cold-read
