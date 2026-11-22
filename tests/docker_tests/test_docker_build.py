@@ -134,3 +134,59 @@ class TestDockerBuild(unittest.TestCase):
         self.assertIn("ruff format --quiet example.py", result.stdout)
         self.assertIn("ruff check --quiet example.py", result.stdout)
         self.assertEqual(contents_after_run, source)
+
+    def test_docker_image_lints_github_workflows_with_actionlint(self):
+        """The image runs actionlint itself on workflows, and it accepts Taidy's arguments."""
+        available = subprocess.run(
+            [
+                "docker",
+                "run",
+                "--rm",
+                "--entrypoint",
+                "sh",
+                IMAGE_TAG,
+                "-c",
+                "command -v actionlint",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        self.assertEqual(available.returncode, 0, "actionlint is absent from the Docker image")
+
+        workflow = (
+            "on: push\n"
+            "jobs:\n"
+            "  build:\n"
+            "    runs-on: ubuntu-latest\n"
+            "    steps:\n"
+            "      - run: echo hi\n"
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            workspace = Path(directory)
+            workflow_path = workspace / ".github" / "workflows" / "ci.yml"
+            workflow_path.parent.mkdir(parents=True)
+            workflow_path.write_text(workflow)
+            docker_run = ["docker", "run", "--rm", "-v", f"{workspace}:/workspace"]
+            docker_run += ["-w", "/workspace", IMAGE_TAG]
+            dry_run = subprocess.run(
+                docker_run + ["--dry-run", "lint", ".github/workflows/ci.yml"],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            result = subprocess.run(
+                docker_run + ["lint", ".github/workflows/ci.yml"],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+
+        self.assertEqual(dry_run.returncode, 0, dry_run.stderr)
+        self.assertIn("actionlint", dry_run.stdout)
+        output = result.stdout + result.stderr
+        self.assertNotIn("flag provided but not defined", output)
+        self.assertEqual(result.returncode, 0, output)

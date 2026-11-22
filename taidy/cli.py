@@ -978,7 +978,7 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
     ".github-workflow": [
         LinterCommand(
             available=lambda: is_command_available("actionlint"),
-            command=lambda files: ("actionlint", ["-quiet"] + files),
+            command=lambda files: ("actionlint", files),
         ),
         LinterCommand(
             available=lambda: is_command_available("yamllint"),

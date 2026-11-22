@@ -212,6 +212,16 @@ class TestAdapterInventory(unittest.TestCase):
                 self.assertIn(adapter.support_level, valid_support_levels)
                 self.assertIn(adapter.setup_status, valid_setup_statuses)
 
+    def test_github_workflow_lint_runs_plain_actionlint(self):
+        """actionlint has no `-quiet` flag, so it must receive only the files."""
+        first_candidate = LINTER_MAP[".github-workflow"][0]
+        for files in (
+            [".github/workflows/ci.yml"],
+            [".github/workflows/ci.yml", ".github/workflows/release build.yaml"],
+        ):
+            with self.subTest(files=files):
+                self.assertEqual(first_candidate.command(files), ("actionlint", files))
+
 
 if __name__ == "__main__":
     unittest.main()
