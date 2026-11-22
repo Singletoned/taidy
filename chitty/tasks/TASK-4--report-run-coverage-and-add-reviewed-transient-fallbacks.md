@@ -305,6 +305,289 @@ TASK-4 was unchanged; only committed changes are visible to `chitty run`
 
 Runner error cause (2026-11-22): `agent_command` used the `chitty.ts` pi extension, which starts a ticket only in interactive (TUI) mode, but `chitty run` starts agents with stdin from `/dev/null`, so pi exited at once and nothing changed. Fixed on `main` (`e9491bd`): `agent_command` now uses `pi -p ... {prompt}`. Set to `todo` (work on the branch is kept) so the runner waits for `TASK-21`, without which `make check` fails.
 
+Runner error (check): check exited with status 2:
+
+```text
+uv run python -m unittest discover tests/unit -v
+test_command_fallback_order_matches_inventory (test_adapter_inventory.TestAdapterInventory.test_command_fallback_order_matches_inventory) ... ok
+test_every_non_security_selector_dispatches_to_its_first_candidate (test_adapter_inventory.TestAdapterInventory.test_every_non_security_selector_dispatches_to_its_first_candidate) ... ok
+test_inventory_covers_every_configured_selector (test_adapter_inventory.TestAdapterInventory.test_inventory_covers_every_configured_selector) ... ok
+test_manifest_covers_command_maps_and_drives_adapter_policy (test_adapter_inventory.TestAdapterInventory.test_manifest_covers_command_maps_and_drives_adapter_policy) ... ok
+test_prettier_prefers_path_then_uses_bunx (test_adapter_inventory.TestAdapterInventory.test_prettier_prefers_path_then_uses_bunx) ... ok
+test_python_prefers_path_then_uses_uvx (test_adapter_inventory.TestAdapterInventory.test_python_prefers_path_then_uses_uvx) ... ok
+test_security_selector_dispatches_for_a_single_directory (test_adapter_inventory.TestAdapterInventory.test_security_selector_dispatches_for_a_single_directory) ... ok
+test_suggestions_derive_from_manifest (test_adapter_inventory.TestAdapterInventory.test_suggestions_derive_from_manifest) ... ok
+test_execute_batched_command_deduplication (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_deduplication)
+Test file deduplication in batched commands. ... ok
+test_execute_batched_command_exception (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_exception)
+Test general exception handling. ... ok
+test_execute_batched_command_failure (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_failure)
+Test failed batched command execution. ... Error message
+ok
+test_execute_batched_command_just_fmt_special (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_just_fmt_special)
+Test special handling for 'just --fmt' command. ... ok
+test_execute_batched_command_not_found (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_not_found)
+Test command not found scenario. ... ok
+test_execute_batched_command_success (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_success)
+Test successful batched command execution. ... Command output
+ok
+test_execute_batched_command_taplo_environment (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_taplo_environment)
+Test special environment variable for taplo command. ... ok
+test_execute_batched_command_trufflehog_git_special (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_trufflehog_git_special)
+Test special handling for 'trufflehog git' command. ... ok
+test_execute_batched_command_trufflehog_quiet_on_success (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_trufflehog_quiet_on_success)
+Trufflehog should be quiet on clean scans by default. ... ok
+test_execute_batched_command_trufflehog_strips_banner_on_findings (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_trufflehog_strips_banner_on_findings)
+Trufflehog banner should be removed while keeping findings. ... ok
+test_default_mode_formats_before_linting (test_linter_execution.TestProcessFilesOrchestration.test_default_mode_formats_before_linting)
+Default mode should not run formatter and linter batches concurrently. ... ok
+test_default_mode_stops_if_formatting_still_fails (test_linter_execution.TestProcessFilesOrchestration.test_default_mode_stops_if_formatting_still_fails)
+Linting should not run after a formatter fails its settling rerun. ... ok
+test_default_output_summarizes_unavailable_groups_once (test_linter_execution.TestProcessFilesOrchestration.test_default_output_summarizes_unavailable_groups_once) ... ok
+test_directory_tools_receive_only_discovered_files (test_linter_execution.TestProcessFilesOrchestration.test_directory_tools_receive_only_discovered_files)
+Formatter traversal must not escape Taidy's discovery policy. ... ok
+test_failed_command_is_rerun_before_reporting_failure (test_linter_execution.TestProcessFilesOrchestration.test_failed_command_is_rerun_before_reporting_failure)
+Fix-capable tools should get one settling rerun before taidy fails. ... ok
+test_formatting_fails_when_files_do_not_stabilize (test_linter_execution.TestProcessFilesOrchestration.test_formatting_fails_when_files_do_not_stabilize)
+An endlessly changing file is reported as an infrastructure failure. ... ok
+test_formatting_retries_changed_files_until_stable (test_linter_execution.TestProcessFilesOrchestration.test_formatting_retries_changed_files_until_stable)
+Formatters rerun files changed by a successful formatting pass. ... ok
+test_linter_findings_remain_nonzero (test_linter_execution.TestProcessFilesOrchestration.test_linter_findings_remain_nonzero) ... ok
+test_recognized_file_without_tools_is_not_checked_without_failure (test_linter_execution.TestProcessFilesOrchestration.test_recognized_file_without_tools_is_not_checked_without_failure)
+Recognized files remain successful best-effort outcomes when tools are absent. ... No available tool for .py lint, format; files were not checked
+ok
+test_suggest_command_dispatches_without_processing_paths (test_linter_execution.TestProcessFilesOrchestration.test_suggest_command_dispatches_without_processing_paths) ... ok
+test_symbolic_link_input_is_skipped (test_linter_execution.TestProcessFilesOrchestration.test_symbolic_link_input_is_skipped)
+A symlink input must not cause Taidy to edit or lint its target. ... Path linked.py is a symbolic link, skipping
+ok
+test_unknown_file_is_not_checked_without_failure (test_linter_execution.TestProcessFilesOrchestration.test_unknown_file_is_not_checked_without_failure)
+Unsupported inputs are reported, rather than treated as tool failures. ... No adapter configured for extension .flibble in both mode. This file was not checked.
+ok
+test_trufflehog_git_uses_encoded_uri (test_linter_execution.TestTrufflehogCommand.test_trufflehog_git_uses_encoded_uri)
+Git mode should use a properly encoded file URI even with spaces. ... ok
+test_trufflehog_quiet_log_level_by_default (test_linter_execution.TestTrufflehogCommand.test_trufflehog_quiet_log_level_by_default)
+Default runs should use quiet trufflehog logging. ... ok
+test_trufflehog_respects_verbose_logging (test_linter_execution.TestTrufflehogCommand.test_trufflehog_respects_verbose_logging)
+Verbose runs should allow more chatty trufflehog logs. ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.019s
+
+OK
+uv run python -m unittest discover tests/integration -v
+test_file_discovery_with_default_ignores (test_discovery.TestDiscoveryIntegration.test_file_discovery_with_default_ignores)
+Test that file discovery applies default ignore directories. ... ok
+test_file_discovery_without_git_integration (test_discovery.TestDiscoveryIntegration.test_file_discovery_without_git_integration)
+Test file discovery in non-git directory. ... ok
+test_discover_files_comprehensive_structure (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_comprehensive_structure)
+Test file discovery with comprehensive directory structure. ... ok
+test_discover_files_deep_directory_structure (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_deep_directory_structure)
+Test file discovery with deep nested directories. ... ok
+test_discover_files_empty_directories (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_empty_directories)
+Test file discovery handles empty directories correctly. ... ok
+test_discover_files_large_directory (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_large_directory)
+Test file discovery performance with many files. ... ok
+test_discover_files_mixed_case_extensions (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_mixed_case_extensions)
+Test file discovery with mixed case file extensions. ... ok
+test_discover_files_permission_handling (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_permission_handling)
+Test file discovery with permission restrictions. ... ok
+test_discover_files_special_characters_in_names (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_special_characters_in_names)
+Test file discovery with special characters in filenames. ... ok
+test_discover_files_symlinks (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_symlinks)
+Test file discovery with symbolic links (if supported). ... ok
+test_discover_files_without_extensions (test_file_system_operations.TestSpecialFileHandling.test_discover_files_without_extensions)
+Test discovery of files without extensions. ... ok
+test_discover_github_actions_workflows (test_file_system_operations.TestSpecialFileHandling.test_discover_github_actions_workflows)
+Test discovery of GitHub Actions workflow files. ... ok
+test_discover_justfile (test_file_system_operations.TestSpecialFileHandling.test_discover_justfile)
+Test discovery of Justfile (file without extension). ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.034s
+
+OK
+taidy lint .
+.github/workflows/docker-publish.yml:65:9: shellcheck reported issue in this script: SC2028:info:44:6: echo may not expand escape sequences. Use printf [shellcheck]
+   |
+65 |         run: |
+   |         ^~~~
+.github/workflows/docker-publish.yml:65:9: shellcheck reported issue in this script: SC2028:info:45:6: echo may not expand escape sequences. Use printf [shellcheck]
+   |
+65 |         run: |
+   |         ^~~~
+.github/workflows/docker-publish.yml:65:9: shellcheck reported issue in this script: SC2028:info:46:6: echo may not expand escape sequences. Use printf [shellcheck]
+   |
+65 |         run: |
+   |         ^~~~
+.github/workflows/publish.yml:55:9: shellcheck reported issue in this script: SC2086:info:4:28: Double quote to prevent globbing and word splitting [shellcheck]
+   |
+55 |         run: |
+   |         ^~~~
+.github/workflows/docker-publish.yml:65:9: shellcheck reported issue in this script: SC2028:info:44:6: echo may not expand escape sequences. Use printf [shellcheck]
+   |
+65 |         run: |
+   |         ^~~~
+.github/workflows/docker-publish.yml:65:9: shellcheck reported issue in this script: SC2028:info:45:6: echo may not expand escape sequences. Use printf [shellcheck]
+   |
+65 |         run: |
+   |         ^~~~
+.github/workflows/docker-publish.yml:65:9: shellcheck reported issue in this script: SC2028:info:46:6: echo may not expand escape sequences. Use printf [shellcheck]
+   |
+65 |         run: |
+   |         ^~~~
+.github/workflows/publish.yml:55:9: shellcheck reported issue in this script: SC2086:info:4:28: Double quote to prevent globbing and word splitting [shellcheck]
+   |
+55 |         run: |
+   |         ^~~~
+make: *** [check] Error 1
+
+```
+
+Worktree: `/Users/singletoned/src/singletoned/taidy/.worktrees/task-4`
+
+Error output:
+
+````text
+check exited with status 2:
+```text
+uv run python -m unittest discover tests/unit -v
+test_command_fallback_order_matches_inventory (test_adapter_inventory.TestAdapterInventory.test_command_fallback_order_matches_inventory) ... ok
+test_every_non_security_selector_dispatches_to_its_first_candidate (test_adapter_inventory.TestAdapterInventory.test_every_non_security_selector_dispatches_to_its_first_candidate) ... ok
+test_inventory_covers_every_configured_selector (test_adapter_inventory.TestAdapterInventory.test_inventory_covers_every_configured_selector) ... ok
+test_manifest_covers_command_maps_and_drives_adapter_policy (test_adapter_inventory.TestAdapterInventory.test_manifest_covers_command_maps_and_drives_adapter_policy) ... ok
+test_prettier_prefers_path_then_uses_bunx (test_adapter_inventory.TestAdapterInventory.test_prettier_prefers_path_then_uses_bunx) ... ok
+test_python_prefers_path_then_uses_uvx (test_adapter_inventory.TestAdapterInventory.test_python_prefers_path_then_uses_uvx) ... ok
+test_security_selector_dispatches_for_a_single_directory (test_adapter_inventory.TestAdapterInventory.test_security_selector_dispatches_for_a_single_directory) ... ok
+test_suggestions_derive_from_manifest (test_adapter_inventory.TestAdapterInventory.test_suggestions_derive_from_manifest) ... ok
+test_execute_batched_command_deduplication (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_deduplication)
+Test file deduplication in batched commands. ... ok
+test_execute_batched_command_exception (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_exception)
+Test general exception handling. ... ok
+test_execute_batched_command_failure (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_failure)
+Test failed batched command execution. ... Error message
+ok
+test_execute_batched_command_just_fmt_special (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_just_fmt_special)
+Test special handling for 'just --fmt' command. ... ok
+test_execute_batched_command_not_found (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_not_found)
+Test command not found scenario. ... ok
+test_execute_batched_command_success (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_success)
+Test successful batched command execution. ... Command output
+ok
+test_execute_batched_command_taplo_environment (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_taplo_environment)
+Test special environment variable for taplo command. ... ok
+test_execute_batched_command_trufflehog_git_special (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_trufflehog_git_special)
+Test special handling for 'trufflehog git' command. ... ok
+test_execute_batched_command_trufflehog_quiet_on_success (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_trufflehog_quiet_on_success)
+Trufflehog should be quiet on clean scans by default. ... ok
+test_execute_batched_command_trufflehog_strips_banner_on_findings (test_linter_execution.TestExecuteBatchedCommand.test_execute_batched_command_trufflehog_strips_banner_on_findings)
+Trufflehog banner should be removed while keeping findings. ... ok
+test_default_mode_formats_before_linting (test_linter_execution.TestProcessFilesOrchestration.test_default_mode_formats_before_linting)
+Default mode should not run formatter and linter batches concurrently. ... ok
+test_default_mode_stops_if_formatting_still_fails (test_linter_execution.TestProcessFilesOrchestration.test_default_mode_stops_if_formatting_still_fails)
+Linting should not run after a formatter fails its settling rerun. ... ok
+test_default_output_summarizes_unavailable_groups_once (test_linter_execution.TestProcessFilesOrchestration.test_default_output_summarizes_unavailable_groups_once) ... ok
+test_directory_tools_receive_only_discovered_files (test_linter_execution.TestProcessFilesOrchestration.test_directory_tools_receive_only_discovered_files)
+Formatter traversal must not escape Taidy's discovery policy. ... ok
+test_failed_command_is_rerun_before_reporting_failure (test_linter_execution.TestProcessFilesOrchestration.test_failed_command_is_rerun_before_reporting_failure)
+Fix-capable tools should get one settling rerun before taidy fails. ... ok
+test_formatting_fails_when_files_do_not_stabilize (test_linter_execution.TestProcessFilesOrchestration.test_formatting_fails_when_files_do_not_stabilize)
+An endlessly changing file is reported as an infrastructure failure. ... ok
+test_formatting_retries_changed_files_until_stable (test_linter_execution.TestProcessFilesOrchestration.test_formatting_retries_changed_files_until_stable)
+Formatters rerun files changed by a successful formatting pass. ... ok
+test_linter_findings_remain_nonzero (test_linter_execution.TestProcessFilesOrchestration.test_linter_findings_remain_nonzero) ... ok
+test_recognized_file_without_tools_is_not_checked_without_failure (test_linter_execution.TestProcessFilesOrchestration.test_recognized_file_without_tools_is_not_checked_without_failure)
+Recognized files remain successful best-effort outcomes when tools are absent. ... No available tool for .py lint, format; files were not checked
+ok
+test_suggest_command_dispatches_without_processing_paths (test_linter_execution.TestProcessFilesOrchestration.test_suggest_command_dispatches_without_processing_paths) ... ok
+test_symbolic_link_input_is_skipped (test_linter_execution.TestProcessFilesOrchestration.test_symbolic_link_input_is_skipped)
+A symlink input must not cause Taidy to edit or lint its target. ... Path linked.py is a symbolic link, skipping
+ok
+test_unknown_file_is_not_checked_without_failure (test_linter_execution.TestProcessFilesOrchestration.test_unknown_file_is_not_checked_without_failure)
+Unsupported inputs are reported, rather than treated as tool failures. ... No adapter configured for extension .flibble in both mode. This file was not checked.
+ok
+test_trufflehog_git_uses_encoded_uri (test_linter_execution.TestTrufflehogCommand.test_trufflehog_git_uses_encoded_uri)
+Git mode should use a properly encoded file URI even with spaces. ... ok
+test_trufflehog_quiet_log_level_by_default (test_linter_execution.TestTrufflehogCommand.test_trufflehog_quiet_log_level_by_default)
+Default runs should use quiet trufflehog logging. ... ok
+test_trufflehog_respects_verbose_logging (test_linter_execution.TestTrufflehogCommand.test_trufflehog_respects_verbose_logging)
+Verbose runs should allow more chatty trufflehog logs. ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.019s
+
+OK
+uv run python -m unittest discover tests/integration -v
+test_file_discovery_with_default_ignores (test_discovery.TestDiscoveryIntegration.test_file_discovery_with_default_ignores)
+Test that file discovery applies default ignore directories. ... ok
+test_file_discovery_without_git_integration (test_discovery.TestDiscoveryIntegration.test_file_discovery_without_git_integration)
+Test file discovery in non-git directory. ... ok
+test_discover_files_comprehensive_structure (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_comprehensive_structure)
+Test file discovery with comprehensive directory structure. ... ok
+test_discover_files_deep_directory_structure (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_deep_directory_structure)
+Test file discovery with deep nested directories. ... ok
+test_discover_files_empty_directories (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_empty_directories)
+Test file discovery handles empty directories correctly. ... ok
+test_discover_files_large_directory (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_large_directory)
+Test file discovery performance with many files. ... ok
+test_discover_files_mixed_case_extensions (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_mixed_case_extensions)
+Test file discovery with mixed case file extensions. ... ok
+test_discover_files_permission_handling (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_permission_handling)
+Test file discovery with permission restrictions. ... ok
+test_discover_files_special_characters_in_names (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_special_characters_in_names)
+Test file discovery with special characters in filenames. ... ok
+test_discover_files_symlinks (test_file_system_operations.TestFileSystemOperationsIntegration.test_discover_files_symlinks)
+Test file discovery with symbolic links (if supported). ... ok
+test_discover_files_without_extensions (test_file_system_operations.TestSpecialFileHandling.test_discover_files_without_extensions)
+Test discovery of files without extensions. ... ok
+test_discover_github_actions_workflows (test_file_system_operations.TestSpecialFileHandling.test_discover_github_actions_workflows)
+Test discovery of GitHub Actions workflow files. ... ok
+test_discover_justfile (test_file_system_operations.TestSpecialFileHandling.test_discover_justfile)
+Test discovery of Justfile (file without extension). ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.034s
+
+OK
+taidy lint .
+.github/workflows/docker-publish.yml:65:9: shellcheck reported issue in this script: SC2028:info:44:6: echo may not expand escape sequences. Use printf [shellcheck]
+   |
+65 |         run: |
+   |         ^~~~
+.github/workflows/docker-publish.yml:65:9: shellcheck reported issue in this script: SC2028:info:45:6: echo may not expand escape sequences. Use printf [shellcheck]
+   |
+65 |         run: |
+   |         ^~~~
+.github/workflows/docker-publish.yml:65:9: shellcheck reported issue in this script: SC2028:info:46:6: echo may not expand escape sequences. Use printf [shellcheck]
+   |
+65 |         run: |
+   |         ^~~~
+.github/workflows/publish.yml:55:9: shellcheck reported issue in this script: SC2086:info:4:28: Double quote to prevent globbing and word splitting [shellcheck]
+   |
+55 |         run: |
+   |         ^~~~
+.github/workflows/docker-publish.yml:65:9: shellcheck reported issue in this script: SC2028:info:44:6: echo may not expand escape sequences. Use printf [shellcheck]
+   |
+65 |         run: |
+   |         ^~~~
+.github/workflows/docker-publish.yml:65:9: shellcheck reported issue in this script: SC2028:info:45:6: echo may not expand escape sequences. Use printf [shellcheck]
+   |
+65 |         run: |
+   |         ^~~~
+.github/workflows/docker-publish.yml:65:9: shellcheck reported issue in this script: SC2028:info:46:6: echo may not expand escape sequences. Use printf [shellcheck]
+   |
+65 |         run: |
+   |         ^~~~
+.github/workflows/publish.yml:55:9: shellcheck reported issue in this script: SC2086:info:4:28: Double quote to prevent globbing and word splitting [shellcheck]
+   |
+55 |         run: |
+   |         ^~~~
+make: *** [check] Error 1
+
+```
+````
+
+Runner error cause (16:18): the branch predated `TASK-21` landing, so `make check` on it still saw the workflow shellcheck findings. Rebased onto `main` (ticket-file conflicts resolved by keeping this branch's copy); `make check` now exits 0 here.
+
 ## Summary
 
 Handoff: replaced nonexistent setup guidance with `taidy suggest` and regression-tested command dispatch. Strengthened security Docker outcomes for both clean scans and detected secrets; corrected the scan invocation so tests actually run trufflehog. Verification: make format, make check, make typecheck, make test-docker all passed; 28 Docker tests. PATH-first fallback and runner catalogue coverage also pass. Bootstrap/setup policy remains deferred to TASK-8. Commit: 575c557 (Task: TASK-4).
@@ -343,3 +626,8 @@ Handoff: replaced nonexistent setup guidance with `taidy suggest` and regression
 - 2026-11-22T15:36:20Z jolly-maroon-jay: changed notes
 - 2026-11-22T15:36:20Z jolly-maroon-jay error → todo
 - 2026-11-22T16:18:47Z kind-bronze-raven todo → doing
+- 2026-11-22T16:18:49Z kind-bronze-raven: changed notes
+- 2026-11-22T16:18:49Z kind-bronze-raven doing → error
+- 2026-11-22T16:20:03Z jolly-maroon-jay: changed owner, notes
+- 2026-11-22T16:20:03Z jolly-maroon-jay error → todo
+- 2026-11-22T16:24:11Z open-silver-badger todo → doing
