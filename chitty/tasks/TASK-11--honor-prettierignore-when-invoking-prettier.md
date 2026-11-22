@@ -1,6 +1,6 @@
 ---
 title: Honor `.prettierignore` when invoking Prettier
-status: review
+status: doing
 labels:
   - formatting
 priority: high
@@ -46,6 +46,11 @@ Implemented ignore arguments and initial inventory regression passes. Existing b
 
 Docker regression fails on the original implementation: lint returns 1 instead of 0. The fixed implementation passes the test.
 
+Review failed (tests): The Docker regression stops at the first failing lint assertion on the original implementation, so it does not establish the required independent format regression. Run the format assertion independently against the original implementation and record its failure.
+1: pass - Inventory regression reported failing on the original implementation; `make test` reports `test_prettier_ignore_paths ... ok`.
+2: fail - `make test-docker` reports `Ran 30 tests ... OK`; the earlier worker note records only the original lint failure, and the test aborts before the format assertion. Evidence that format fails without the fix is missing.
+3: pass - `make test`, `make typecheck`, and `make check` exited 0; README documents the specified root and ignore rules. Typecheck emitted a warning that mypy no longer supports Python 3.8.
+
 ## Summary
 
 Added root ignore arguments for Prettier and documented their scope. Inventory regression fails before the fix and passes afterward; Docker lint regression fails before the fix and passes afterward. make test, make typecheck, make check and make test-docker pass. No follow-ups.
@@ -67,3 +72,5 @@ Added root ignore arguments for Prettier and documented their scope. Inventory r
 - 2026-11-22T16:35:15Z friendly-umber-ibis: changed notes
 - 2026-11-22T16:36:38Z friendly-umber-ibis: changed summary
 - 2026-11-22T16:36:41Z friendly-umber-ibis doing → review
+- 2026-11-22T16:39:01Z golden-pearl-vole: changed acceptance criteria, notes
+- 2026-11-22T16:39:01Z golden-pearl-vole review → doing
