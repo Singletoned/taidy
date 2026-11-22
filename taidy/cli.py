@@ -1446,6 +1446,19 @@ def _execute_format_phase(
     raise AssertionError("format stabilization loop exceeded its pass bound")
 
 
+CONFLICT_MARKERS = (b"<" * 7, b"|" * 7, b">" * 7)
+
+
+def find_conflict_marker_lines(content: bytes) -> list[int]:
+    result = []
+    for number, line in enumerate(content.split(b"\n"), 1):
+        if line.endswith(b"\r"):
+            line = line[:-1]
+        if any(line == marker or line.startswith(marker + b" ") for marker in CONFLICT_MARKERS):
+            result.append(number)
+    return result
+
+
 def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> ProcessingResult:
     """Process files according to the specified mode"""
     tools_used: list[str] = []
@@ -1480,6 +1493,17 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
                 logger.warning(f"No supported files found in directory {file_or_dir}")
         else:
             expanded_files.append(file_or_dir)
+
+    if not dry_run:
+        findings = [
+            f"{file}:{line}: conflict marker"
+            for file in expanded_files
+            for line in find_conflict_marker_lines(Path(file).read_bytes())
+        ]
+        if findings:
+            for finding in findings:
+                print(finding, file=sys.stderr)
+            return ProcessingResult(0, 1, [], findings, [])
 
     # Group files by their file extension
     file_groups: dict[str, list[str]] = {}

@@ -233,6 +233,7 @@ class TestAdapterInventory(unittest.TestCase):
             list(ADAPTER_MANIFEST[".py"].suggestion_tools),
         )
 
+    @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
     @patch("taidy.cli.execute_batched_command", return_value=0)
     @patch("taidy.cli.discover_files_in_directory", return_value=[".env", "schema.sql"])
     @patch("taidy.cli.os.path.isdir", return_value=True)

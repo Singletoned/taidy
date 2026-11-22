@@ -528,6 +528,7 @@ class TestProcessFilesOrchestration(unittest.TestCase):
         self.assertEqual(result.not_checked, [])
         mock_execute.assert_not_called()
 
+    @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
     @patch("taidy.cli.os.path.isdir", return_value=False)
     @patch("taidy.cli.os.path.exists", return_value=True)
     def test_unknown_file_is_not_checked_without_failure(self, mock_exists, mock_isdir):
@@ -541,6 +542,7 @@ class TestProcessFilesOrchestration(unittest.TestCase):
         self.assertEqual(result.not_checked, ["mr.flibble: no adapter for both"])
         self.assertEqual(result.to_dict()["not_checked"], result.not_checked)
 
+    @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
     @patch("taidy.cli.is_command_available", return_value=False)
     @patch("taidy.cli.os.path.isdir", return_value=False)
     @patch("taidy.cli.os.path.exists", return_value=True)
