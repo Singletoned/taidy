@@ -25,6 +25,9 @@ Out of scope: implementing a new ignore-pattern language, changing Prettier itse
 
 The suggested implementation must first run the new regression test against the current implementation and record that it fails.
 
+Merged from `TASK-23` (echonomicon suggestion): `prettier` strips leading indentation from unfenced pasted output in `chitty/tasks/*.md`, so every `mate check` rewrites other agents' tickets. Honouring `.prettierignore` lets a project list `chitty/`; document that use. Skipping `chitty/` by default was rejected as tool-specific. Also check whether `prettier` already skips explicitly passed files listed in `.prettierignore`.
+
 ## History
 
 - 2026-11-13T17:50:38Z tidy-navy-dormouse → backlog
+- 2026-11-22T11:05:53Z jolly-maroon-jay: changed notes
