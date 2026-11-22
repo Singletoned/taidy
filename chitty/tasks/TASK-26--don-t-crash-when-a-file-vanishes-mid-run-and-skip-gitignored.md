@@ -27,7 +27,12 @@ What happened (circuitry, 2026-10-31): `mate format` (which runs `uv run taidy .
 
 Suggestion origin: circuitry
 
+## Summary
+
+Duplicate of `TASK-12`; details merged into its notes.
+
 ## History
 
 - 2026-11-22T11:05:03Z jolly-maroon-jay → backlog
 - 2026-11-22T11:05:04Z jolly-maroon-jay: changed notes
+- 2026-11-22T11:06:16Z jolly-maroon-jay: changed summary
