@@ -6,7 +6,7 @@ workflow = "runner"
 autocommit = true
 review = true
 autoformat = "taidy format" # run on every written task file
-archive = "move" # or "delete"; retain completed files or delete them
+archive = "move"            # or "delete"; retain completed files or delete them
 
 # Each ticket worktree needs an isolated environment; unset shared uv environment
 # variables so setup and checks use the worktree's `.venv`.
