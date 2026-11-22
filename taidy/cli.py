@@ -69,14 +69,13 @@ SUPPORTED_LANGUAGES_TEXT = """Supported file types and linters:
   PHP:          php-cs-fixer
   Shell:        shellcheck → beautysh (linting), shfmt → beautysh (formatting)
   JSON/CSS:     prettier
-  Jinja HTML:   djlint
   HTML:         prettier
   YAML:         yamllint → prettier
   TOML:         taplo check → taplo format
   GitHub Actions: actionlint → yamllint → prettier (.github/workflows/*.yml)
 
-Curated support is limited to the file types above. Other adapters, including Terraform, Jinja,
-Makefile, Justfile, Pug, and security scanning, are best-effort compatibility features and are not
+Curated support is limited to the file types above. Other adapters, including Terraform, Makefile,
+Justfile, Pug, and security scanning, are best-effort compatibility features and are not
 part of the release guarantee.
 
 Taidy automatically detects available tools and uses the first suitable candidate. A missing adapter
@@ -974,13 +973,6 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
     ".json": _prettier_check,
     ".css": _prettier_check,
     ".scss": _prettier_check,
-    ".jinja.html": [
-        LinterCommand(
-            available=lambda: is_command_available("djlint"),
-            command=lambda files: ("djlint", ["--check"] + files),
-            supports_directories=True,
-        ),
-    ],
     ".html": _prettier_check,
     ".md": _prettier_check,
     ".go": [
@@ -1077,13 +1069,6 @@ FORMATTER_MAP: dict[str, list[LinterCommand]] = {
     ".json": _prettier_write,
     ".css": _prettier_write,
     ".scss": _prettier_write,
-    ".jinja.html": [
-        LinterCommand(
-            available=lambda: is_command_available("djlint"),
-            command=lambda files: ("djlint", ["--reformat"] + files),
-            supports_directories=True,
-        ),
-    ],
     ".html": _prettier_write,
     ".md": _prettier_write,
     ".pug": [
@@ -1176,7 +1161,6 @@ _ADAPTER_MANIFEST_ENTRIES = (
     (".yml", ("yamllint", "prettier"), "supported", "curated"),
     (".toml", ("taplo",), "supported", "curated"),
     (".github-workflow", ("actionlint", "yamllint", "prettier"), "conditional", "curated"),
-    (".jinja.html", ("djlint",), "unavailable", "compatibility"),
     (".pug", (), "unavailable", "compatibility"),
     (".tf", ("terraform", "tflint"), "supported", "compatibility"),
     (".tfvars", ("terraform", "tflint"), "supported", "compatibility"),
@@ -1509,7 +1493,7 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
         # Handle special cases for file mapping
         mapped_ext = ext
 
-        # Special case: Jinja HTML files
+        # Special case: Jinja HTML files have no adapter; keep them away from Prettier
         if file_path.name.lower().endswith(JINJA_HTML_SUFFIX):
             mapped_ext = JINJA_HTML_SUFFIX
 
@@ -1549,12 +1533,15 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
         elif not use_security_adapter:
             not_checked.append(f"{file}: no adapter for {mode.value}")
             # Only warn once per extension, and skip known unformattable types
-            if ext not in warned_extensions and ext not in ALWAYS_UNFORMATTABLE_EXTENSIONS:
+            if (
+                mapped_ext not in warned_extensions
+                and mapped_ext not in ALWAYS_UNFORMATTABLE_EXTENSIONS
+            ):
                 logger.warning(
-                    f"No adapter configured for extension {ext} in {mode.value} mode. "
+                    f"No adapter configured for extension {mapped_ext} in {mode.value} mode. "
                     "This file was not checked."
                 )
-                warned_extensions.add(ext)
+                warned_extensions.add(mapped_ext)
 
         if use_security_adapter:
             if ".security" not in file_groups:
@@ -1746,7 +1733,6 @@ def get_install_commands(platform_info: dict[str, Any]) -> dict[str, str]:
         "rubocop": "gem install rubocop",
         "php-cs-fixer": "composer global require friendsofphp/php-cs-fixer",
         "yamllint": "pip install yamllint",
-        "djlint": "pip install djlint",
         "mbake": "pip install mbake",
         "taplo": "cargo install taplo-cli",
         "just": "cargo install just",

@@ -369,6 +369,25 @@ class TestProcessFilesOrchestration(unittest.TestCase):
     @patch("taidy.cli.os.path.isdir", return_value=False)
     @patch("taidy.cli.os.path.exists", return_value=True)
     @patch("taidy.cli.execute_batched_command")
+    def test_jinja_html_is_not_checked(self, mock_execute, mock_exists, mock_isdir, mock_available):
+        """Jinja templates have no adapter and must not fall through to Prettier."""
+        for mode in Mode:
+            with self.subTest(mode=mode):
+                mock_execute.reset_mock()
+
+                result = process_files(["page.jinja.html"], mode)
+
+                self.assertEqual(result.exit_code, 0)
+                self.assertEqual(
+                    result.not_checked, [f"page.jinja.html: no adapter for {mode.value}"]
+                )
+                mock_execute.assert_not_called()
+
+    @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
+    @patch("taidy.cli.is_command_available", return_value=True)
+    @patch("taidy.cli.os.path.isdir", return_value=False)
+    @patch("taidy.cli.os.path.exists", return_value=True)
+    @patch("taidy.cli.execute_batched_command")
     def test_failed_command_is_rerun_before_reporting_failure(
         self, mock_execute, mock_exists, mock_isdir, mock_available
     ):

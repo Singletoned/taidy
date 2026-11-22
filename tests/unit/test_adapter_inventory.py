@@ -66,7 +66,6 @@ ADAPTER_INVENTORY: dict[str, AdapterInventory] = {
     ".json": AdapterInventory(("prettier",), ("prettier",), "supported", "suggestion-only"),
     ".css": AdapterInventory(("prettier",), ("prettier",), "supported", "suggestion-only"),
     ".scss": AdapterInventory(("prettier",), ("prettier",), "supported", "suggestion-only"),
-    ".jinja.html": AdapterInventory(("djlint",), ("djlint",), "unavailable", "suggestion-only"),
     ".html": AdapterInventory(("prettier",), ("prettier",), "supported", "suggestion-only"),
     ".md": AdapterInventory(("prettier",), ("prettier",), "supported", "suggestion-only"),
     ".pug": AdapterInventory((), ("node",), "unavailable", "not-suggested"),
@@ -105,7 +104,6 @@ ADAPTER_INVENTORY: dict[str, AdapterInventory] = {
 }
 
 SELECTOR_PATHS = {
-    ".jinja.html": "template.jinja.html",
     ".github-workflow": ".github/workflows/ci.yml",
     "makefile": "Makefile",
     "justfile": "Justfile",
