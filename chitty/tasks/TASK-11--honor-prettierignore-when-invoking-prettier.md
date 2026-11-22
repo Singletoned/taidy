@@ -42,6 +42,8 @@ Merged from `TASK-23` (echonomicon suggestion): `prettier` strips leading indent
 
 The initial inventory regression test fails against the original implementation: ignore arguments are absent. The non-Git case and Docker regression remain to be added.
 
+Implemented ignore arguments and initial inventory regression passes. Existing bunx expectation now fails and must be updated; non-Git and Docker regression tests, documentation and full verification remain.
+
 ## History
 
 - 2026-11-13T17:50:38Z tidy-navy-dormouse → backlog
@@ -55,3 +57,4 @@ The initial inventory regression test fails against the original implementation:
 - 2026-11-22T16:30:47Z friendly-umber-ibis todo → doing
 - 2026-11-22T16:31:00Z friendly-umber-ibis: wrote the plan
 - 2026-11-22T16:33:27Z friendly-umber-ibis: changed notes
+- 2026-11-22T16:34:05Z friendly-umber-ibis: changed notes
