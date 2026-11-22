@@ -53,6 +53,8 @@ Suggestion origin: echonomicon
 
 Confirmed 2026-11-22: `_get_trufflehog_command` (`taidy/cli.py:648`) passes no `--no-verification` and no `--results` filter, so trufflehog verifies by default: it sends candidate strings to each detector vendor API (here Lob). Git mode uses `--max-depth=1`, which explains why a checkout only flags lines touched by the latest commit while an extracted archive (filesystem mode) scans everything.
 
+Repurposed 2026-11-22 from pinning a newer TruffleHog to removing it; earlier notes describe the old plan.
+
 ## History
 
 - 2026-11-22T11:05:03Z jolly-maroon-jay → backlog
@@ -60,3 +62,4 @@ Confirmed 2026-11-22: `_get_trufflehog_command` (`taidy/cli.py:648`) passes no `
 - 2026-11-22T11:06:42Z jolly-maroon-jay: changed labels, notes
 - 2026-11-22T11:15:15Z jolly-maroon-jay: changed title, description, acceptance criteria
 - 2026-11-22T11:21:50Z jolly-maroon-jay: changed title, description, acceptance criteria
+- 2026-11-22T11:21:56Z jolly-maroon-jay: changed notes
