@@ -1,6 +1,6 @@
 ---
 title: Remove TruffleHog
-status: cold-read
+status: planning
 labels:
   - security
 created: 2026-11-22
@@ -24,28 +24,43 @@ Remove, in `taidy/cli.py`:
 - the discovery special case (near line 749) and `use_security_adapter` in `process_files` (near line 1456);
 - the `trufflehog` special cases in `execute_batched_command` and `_render_command`;
 - the `trufflehog` install hints (near lines 1676 and 1691);
-- the help text that lists security scanning (near line 79).
+- the help text that lists security scanning (near line 79);
+- `input_directories` and its comment in `process_files` (near line 1402), used only by `use_security_adapter`.
 
 Remove elsewhere:
-- the TruffleHog install in `Dockerfile` (line 82);
+- the TruffleHog install block in `Dockerfile` (lines 81-84, including its comment and `|| echo` fallback);
 - the check in `.github/workflows/docker-publish.yml` (line 89);
 - the `python311-trufflehog` entry in `tests/docker_tests/base.py`;
 - the TruffleHog tests in `tests/docker_tests/test_security.py`, and the file itself if nothing is left in it;
 - `tests/sample_files/with_secret.py`, if nothing else uses it;
-- the TruffleHog tests in `tests/unit/test_linter_execution.py` and `tests/unit/test_adapter_inventory.py`, including the `.security` exception in `test_every_non_security_selector_dispatches_to_its_first_candidate`;
-- the mentions in `README.md` (line 133), `DOCKER.md` (line 66) and `tests/README.md`.
+- the TruffleHog tests in `tests/unit/test_linter_execution.py` and `tests/unit/test_adapter_inventory.py`, the `.security` entry in `ADAPTER_INVENTORY` (line 102), the `.security` exception in `test_every_non_security_selector_dispatches_to_its_first_candidate` (rename it to drop `non_security`), `test_security_selector_dispatches_for_a_single_directory`, and the `_get_trufflehog_command` import in `test_linter_execution.py`;
+- the mentions in `README.md` (lines 133-134), `DOCKER.md` (line 66) and `tests/README.md`.
 
 Add a `CHANGELOG.md` entry saying TruffleHog was removed and why.
 
-Property testing uses Hypothesis. `TASK-15` adds it; if this ticket lands first, add `hypothesis` to `[dependency-groups] dev` and update `uv.lock`. The property matches an old implementation: for any generated directory tree, Taidy behaves the same whether `trufflehog` is available or not. The tree's file names mix `SECURITY_EXTENSIONS` suffixes, `.env*` names, supported extensions and unsupported extensions. The test compares `discover_files_in_directory` output, and the `process_files` result with `execute_batched_command` patched, between `is_command_available` patched to report `trufflehog` present and absent. It fails today, because discovery adds files when `trufflehog` is present.
+Property testing uses Hypothesis, with `@given` inside `unittest.TestCase` and `@settings(deadline=None)` and a modest `max_examples`, because each example writes files. `TASK-15` adds Hypothesis; if this ticket lands first, add `hypothesis` to `[dependency-groups] dev` and update `uv.lock`.
+
+The property matches an old implementation: Taidy behaves the same whether `trufflehog` is available or not.
+- Generate directory trees. Create each one in a fresh `tempfile.TemporaryDirectory()` outside any Git checkout, inside the `@given` body.
+- Draw file names from a mix of supported extensions (such as `.py` and `.md`), unsupported ones (`.txt`, `.xml`, `.sql`, `.tf`), and `.env.local`-style names. The bare name `.env` is already skipped by discovery today. Some examples must hold only unsupported names.
+- Patch `taidy.cli.is_command_available` to return `True` for every command, except that `trufflehog` is present in one run and absent in the other. Do not touch `_command_availability_cache`.
+- Patch `taidy.cli.execute_batched_command` with `return_value=0`.
+- Compare, between the two runs:
+  - `discover_files_in_directory(d)`;
+  - for each of `Mode.LINT`, `Mode.FORMAT` and `Mode.BOTH`, `process_files([d], mode).to_dict()`;
+  - `execute_batched_command.call_args_list`.
+- It fails today: a tree of `a.txt` and `b.xml` is discovered and sent to trufflehog only when it is present.
+
+Add one example test for the path that skips discovery. Patch `discover_files_in_directory` to return `[".env.local", "x.sql", "x.txt"]` for a single directory input, with only `trufflehog` available. Assert that `trufflehog` is not in `tools_used`, that `execute_batched_command` is not called, and that `not_checked` lists the three files. It fails today; `test_security_selector_dispatches_for_a_single_directory` shows today's behaviour.
 
 Out of scope: adding another secret scanner (`TASK-18`); `taidy security` (`TASK-14`).
 
 ## Acceptance Criteria
 
-- [ ] A Hypothesis test in `tests/unit` generates directory trees, as the description says, and shows that `discover_files_in_directory` and `process_files` give the same files, groups, commands and result whether `is_command_available` reports `trufflehog` present or absent. It fails on the current code.
-- [ ] `git grep -i -e trufflehog -e SECURITY_EXTENSIONS -- ':!chitty' ':!CHANGELOG.md'` prints nothing, and `CHANGELOG.md` records the removal and the reason.
-- [ ] `make test`, `make typecheck` and `make check` pass, and the review note quotes `make test-docker` passing.
+- [ ] The Hypothesis equivalence test and the single-directory example test from the description exist in `tests/unit`. Both fail on the current code.
+- [ ] `git grep -i -e trufflehog -e SECURITY_EXTENSIONS -e input_directories -- ':!chitty' ':!CHANGELOG.md'` prints nothing. The help text and `README.md` no longer mention security scanning. `CHANGELOG.md` records the removal and the reason.
+- [ ] `make test`, `make typecheck` and `make check` pass.
+- [ ] The review note quotes `make test-docker` passing.
 
 ## Notes
 
@@ -64,3 +79,5 @@ Repurposed 2026-11-22 from pinning a newer TruffleHog to removing it; earlier no
 - 2026-11-22T11:21:50Z jolly-maroon-jay: changed title, description, acceptance criteria
 - 2026-11-22T11:21:56Z jolly-maroon-jay: changed notes
 - 2026-11-22T11:22:20Z jolly-maroon-jay backlog → cold-read
+- 2026-11-22T11:24:11Z jolly-maroon-jay: changed description, acceptance criteria
+- 2026-11-22T11:24:11Z jolly-maroon-jay cold-read → planning
