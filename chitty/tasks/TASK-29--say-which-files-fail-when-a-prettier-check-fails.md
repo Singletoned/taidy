@@ -28,6 +28,10 @@ Out of scope: `--write` commands; the `.pug` command (`TASK-1` reworks it); a ge
 
 Add inventory and Docker regression tests, verify failures, update Prettier check log levels, then run formatting and required checks.
 
+## Notes
+
+Both new regression tests failed before the fix: inventory log level mismatch and Docker missing [warn] bad.md.
+
 ## History
 
 - 2026-11-22T12:49:11Z jolly-maroon-jay → backlog
@@ -42,3 +46,4 @@ Add inventory and Docker regression tests, verify failures, update Prettier chec
 - 2026-11-22T13:27:33Z jolly-maroon-jay planning → todo
 - 2026-11-22T16:54:08Z sunny-khaki-jay todo → doing
 - 2026-11-22T16:54:21Z sunny-khaki-jay: wrote the plan
+- 2026-11-22T16:54:51Z sunny-khaki-jay: changed notes
