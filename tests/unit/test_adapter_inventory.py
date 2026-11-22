@@ -113,6 +113,18 @@ SELECTOR_PATHS = {
 
 
 class TestAdapterInventory(unittest.TestCase):
+    def test_prettier_checks_report_warnings(self):
+        found = set()
+        for selector, candidates in LINTER_MAP.items():
+            for candidate in candidates:
+                tool, args = candidate.command(["a.md"])
+                if tool == "prettier" and "--check" in args:
+                    found.add(selector)
+                    with self.subTest(selector=selector):
+                        self.assertEqual(args[args.index("--log-level") + 1], "warn")
+                        self.assertNotIn("error", args)
+        self.assertTrue({".md", ".ts", ".yml"} <= found)
+
     def test_prettier_ignore_paths(self):
         original = Path.cwd()
         checked = set()

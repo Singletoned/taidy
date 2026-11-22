@@ -17,6 +17,20 @@ class TestMarkdown(DockerTestCase):
         self.assertEqual(exit_code, 0)
         self.assertEqual(result["errors"], [])
 
+    def test_lint_reports_unformatted_filename(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            (root / "bad.md").write_text("# T\n- a\n")
+            (root / "good.md").write_text("# T\n\n- a\n")
+            code, stdout, stderr = self.run_taidy("node18", "lint bad.md", working_directory=root)
+            self.assertNotEqual(code, 0)
+            self.assertTrue(
+                any(line.startswith("[warn] bad.md") for line in (stdout + stderr).splitlines())
+            )
+            code, stdout, stderr = self.run_taidy("node18", "lint good.md", working_directory=root)
+            self.assertEqual(code, 0)
+            self.assertNotIn("[warn]", stdout + stderr)
+
     def test_format_with_prettier(self):
         self.assert_prettier_used("format poorly_formatted.md")
 

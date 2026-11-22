@@ -788,14 +788,14 @@ _prettier_check = [
         available=lambda: is_command_available("prettier"),
         command=lambda files: (
             "prettier",
-            ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
+            ["--check", "--log-level", "warn"] + _prettier_ignore_args() + files,
         ),
     ),
     LinterCommand(
         available=lambda: is_command_available("bunx"),
         command=lambda files: (
             "bunx",
-            ["prettier", "--check", "--log-level", "error"] + _prettier_ignore_args() + files,
+            ["prettier", "--check", "--log-level", "warn"] + _prettier_ignore_args() + files,
         ),
         runner="bunx",
     ),
@@ -870,7 +870,7 @@ _yaml_lint = [
         available=lambda: is_command_available("prettier"),
         command=lambda files: (
             "prettier",
-            ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
+            ["--check", "--log-level", "warn"] + _prettier_ignore_args() + files,
         ),
     ),
 ]
@@ -916,7 +916,7 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("prettier"),
             command=lambda files: (
                 "prettier",
-                ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
+                ["--check", "--log-level", "warn"] + _prettier_ignore_args() + files,
             ),
         ),
         LinterCommand(
@@ -933,7 +933,7 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("prettier"),
             command=lambda files: (
                 "prettier",
-                ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
+                ["--check", "--log-level", "warn"] + _prettier_ignore_args() + files,
             ),
         ),
     ],
@@ -950,7 +950,7 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("prettier"),
             command=lambda files: (
                 "prettier",
-                ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
+                ["--check", "--log-level", "warn"] + _prettier_ignore_args() + files,
             ),
         ),
     ],
@@ -967,7 +967,7 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("prettier"),
             command=lambda files: (
                 "prettier",
-                ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
+                ["--check", "--log-level", "warn"] + _prettier_ignore_args() + files,
             ),
         ),
     ],
@@ -1036,7 +1036,7 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("prettier"),
             command=lambda files: (
                 "prettier",
-                ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
+                ["--check", "--log-level", "warn"] + _prettier_ignore_args() + files,
             ),
         ),
     ],
