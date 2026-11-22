@@ -36,6 +36,7 @@ Suggestion origin: /Users/singletoned/src/singletoned/make-mate
 Confirmed 2026-11-22: `taidy/cli.py:981` runs `actionlint -quiet`; local actionlint 1.7.12 `-h` lists no `-quiet`. The Docker image pins actionlint 1.6.26 (`Dockerfile`), so check that version too. The fix also needs selector/fallback characterization in `tests/unit/test_adapter_inventory.py` per `CLAUDE.md`.
 
 Runner error (check): check exited with status 2:
+
 ```text
 uv run python -m unittest discover tests/unit -v
 test_command_fallback_order_matches_inventory (test_adapter_inventory.TestAdapterInventory.test_command_fallback_order_matches_inventory) ... ok
@@ -252,6 +253,7 @@ make: *** [check] Error 1
 Worktree: `/Users/singletoned/src/singletoned/taidy/.worktrees/task-21`
 
 Error output:
+
 ````text
 check exited with status 2:
 ```text
