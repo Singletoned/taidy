@@ -25,6 +25,9 @@ Out of scope: synchronizing with generators or locking files against concurrent 
 
 The suggested implementation must first run the new regression tests against the current implementation and record that they fail.
 
+Found while planning `TASK-15`: `get_git_ignored_files` (`taidy/cli.py:590`) parses `git status --ignored --porcelain=v1`, which reports a wholly ignored directory as one `!! ignored/` line, so `discover_files_in_directory` still returns `ignored/x.py`. It also swallows `OSError` (for example no `git` on `PATH`) at debug level, so ignore rules silently stop applying. `TASK-15` depends on this.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
+- 2026-11-22T10:01:28Z jolly-maroon-jay: changed notes
