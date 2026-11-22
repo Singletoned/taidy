@@ -1,6 +1,6 @@
 ---
 title: Skip `.html` files that contain Jinja syntax, with a warning
-status: cold-read
+status: todo
 labels:
   - formatting
 created: 2026-11-22
@@ -19,8 +19,8 @@ Decision (2026-11-22): do not format or lint a plain `.html` file whose bytes co
   - append exactly `f"{file}: template syntax in .html; rename to .jinja.html or .j2"` to `not_checked`;
   - log one `logger.warning` naming the file, per file (do not use `warned_extensions`);
   - `continue`, so the file is never grouped and does not also get a "no adapter" entry.
-- This covers explicit files and directory discovery, in every mode, because both reach the same loop. A skipped file does not change the exit code.
-- Read errors such as a missing file propagate; do not catch them. `test_every_non_security_selector_dispatches_to_its_first_candidate` in `tests/unit/test_adapter_inventory.py` passes a `fixture.html` that does not exist, so patch `taidy.cli.Path.read_bytes` to return `b""` there, as `tests/unit/test_linter_execution.py` already does (near line 410).
+- In the unit test, scope call assertions to the Prettier and djlint command signatures, because other selectors (such as the TruffleHog `.security` selector, until `TASK-24` lands) may also receive files. This covers explicit files and directory discovery, in every mode, because both reach the same loop. A skipped file does not change the exit code.
+- Read errors such as a missing file propagate; do not catch them. `test_every_non_security_selector_dispatches_to_its_first_candidate` in `tests/unit/test_adapter_inventory.py` passes a `fixture.html` that does not exist, and it already patches `taidy.cli.Path.read_bytes` to return `b""` (line 136); keep that patch and do not add a second one.
 
 ### Property testing
 
@@ -57,3 +57,5 @@ Taidy already routes `*.jinja.html` to `djlint` (`JINJA_HTML_SUFFIX`, `taidy/cli
 - 2026-11-22T11:23:55Z jolly-maroon-jay: changed description, acceptance criteria
 - 2026-11-22T11:23:55Z jolly-maroon-jay cold-read → planning
 - 2026-11-22T11:24:32Z jolly-maroon-jay planning → cold-read
+- 2026-11-22T11:25:02Z jolly-maroon-jay: changed description
+- 2026-11-22T11:25:02Z jolly-maroon-jay cold-read → todo
