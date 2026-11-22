@@ -16,7 +16,9 @@ No property test: the command is a fixed constructor with no branching, so a pro
 
 Minimal valid workflow for the Docker test (actionlint 1.7.12 accepts it): `on: push`, one job with `runs-on: ubuntu-latest` and one step `run: echo hi`.
 
-Out of scope: fixing real problems actionlint reports in this repository's own `.github/workflows/` once it runs (list them in a note instead); other actionlint flags or config; the actionlint version in the `Dockerfile`.
+In scope because criterion 3 needs them: once actionlint runs, `make check` fails on the shellcheck findings it reports in this repository's own `.github/workflows/`, so fix those; and `make check` and `make format` must run this checkout's code (`uv run taidy`), not a global `taidy` installed from the main checkout.
+
+Out of scope: other actionlint flags or config; the actionlint version in the `Dockerfile`.
 
 ## Acceptance Criteria
 
@@ -935,6 +937,8 @@ Review failed (design): The description explicitly excludes fixing workflow find
 2: pass - The worker recorded the Docker test failing before the fix with flag provided but not defined: -quiet. Review ran make test-docker: test_docker_image_lints_github_workflows_with_actionlint ... ok; Ran 29 tests; OK.
 3: fail - Scope contradicts the changes needed for this check as described above. Review ran make check (29 unit and 13 integration tests OK, All checks passed) and make typecheck (Success: no issues found in 3 source files; mypy warned Python 3.8 is unsupported). make check includes make test.
 
+Planner decision (2026-11-22), resolving the review finding: fixing the workflow shellcheck findings and running `uv run taidy` in the `Makefile` are in scope, since criterion 3 cannot pass without them. The description now says so; no code changed.
+
 ## Summary
 
 Removed `-quiet` from the `.github-workflow` actionlint command (`taidy/cli.py:981`); actionlint never had that flag, so the adapter always failed. Added a unit example test pinning `("actionlint", files)` and a Docker test against the real image that first checks actionlint is present and selected. Fixed 4 shellcheck findings in workflows that actionlint now reports. Verified: `make test`, `make check`, `make typecheck` and `make test-docker` (29 tests, OK, including the new Docker test) all pass. Follow-up: `make format` rewrites Chitty ticket files (blank lines before lists), which is the `TASK-11` problem.
@@ -972,3 +976,4 @@ Removed `-quiet` from the `.github-workflow` actionlint command (`taidy/cli.py:9
 - 2026-11-22T15:36:18Z jolly-maroon-jay error → review
 - 2026-11-22T15:38:48Z quick-fawn-newt: changed owner, acceptance criteria, notes
 - 2026-11-22T15:38:48Z quick-fawn-newt review → planning
+- 2026-11-22T16:16:21Z jolly-maroon-jay: changed owner, description, notes
