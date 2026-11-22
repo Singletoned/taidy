@@ -1,6 +1,6 @@
 ---
 title: Reject Git conflict markers during formatting and linting
-status: backlog
+status: planning
 labels:
   - reliability
 priority: high
@@ -9,17 +9,34 @@ created: 2026-11-13
 
 ## Description
 
-Add a deterministic conflict-marker validation phase to `taidy` that fails loudly when any processed text file contains a line beginning with `<<<<<<< `, `>>>>>>> `, or `||||||| `. Report each finding as `file:line`. Do not check `=======` lines: they are valid Markdown setext heading underlines, and the three markers above are enough to catch a leftover conflict. Keep this check independent of external formatters.
+Taidy formats and lints files that still contain Git conflict markers, so a leftover `<<<<<<< HEAD` line can be committed with every check passing (seen in Chitty, `defcbf3`). Add a conflict-marker check that runs before any tool and fails loudly.
 
-Property testing: the repository currently has no property-testing tool; add Hypothesis to the development test dependencies if needed. Generate arbitrary text lines and assert that marker lines are always reported, non-marker lines are not reported, and adding unrelated lines preserves existing findings. Use the smallest pure helper possible so the properties do not require subprocesses.
+### Rule
 
-Out of scope: resolving or rewriting conflict markers, scanning files that `taidy` did not select, and changing formatter behavior unrelated to conflict detection.
+A line is a conflict marker when, after removing one trailing `\r`, it is exactly `<<<<<<<`, `|||||||` or `>>>>>>>`, or starts with one of them followed by a space. Lines of `=======` are never reported: they are valid Markdown setext heading underlines, and the three markers above are enough to catch a leftover conflict. Near misses are not markers: six or eight repeated characters, a marker preceded by whitespace, or a marker followed directly by a non-space character (`<<<<<<<x`).
+
+### Design
+
+- Add a pure function `find_conflict_marker_lines(content: bytes) -> list[int]` in `taidy/cli.py`, returning the 1-based line numbers of marker lines in order. It works on bytes so a file that is not valid UTF-8 never crashes it. Keep the markers in a module-level constant.
+- In `process_files` (`taidy/cli.py`, `def process_files`), right after directories are expanded into `expanded_files` and before files are grouped by selector, read every file in `expanded_files` as bytes and run the function. This includes files that have no adapter, such as an explicitly named `notes.flibble`. Skip the check when `dry_run` is true; dry runs only list commands.
+- When there is at least one finding: run no formatter or linter for any file, print each finding to stderr as `<file>:<line>: conflict marker` (the file as it appears in `expanded_files`), and return a `ProcessingResult` with `exit_code=1`, `files_processed=0`, `tools_used=[]`, `not_checked=[]`, and `errors` holding exactly those finding strings. Print them with `print(..., file=sys.stderr)`, not the logger: the logger writes to stdout, which would break `--json`, and `--quiet` must not hide them.
+- When there are no findings, behaviour is unchanged.
+- Do not catch `OSError` from reading a file; vanishing files are `TASK-12`.
+- Add a short README note that taidy refuses to run on files with conflict markers.
+
+### Property testing
+
+The repository has no property-testing tool. Add Hypothesis: put `hypothesis` in `[dependency-groups] dev` in `pyproject.toml` and run `uv lock`, so `uv sync` (the configured setup) installs it. Tests stay `unittest` classes using `hypothesis.given`.
+
+First add `find_conflict_marker_lines` raising `NotImplementedError`, so the new tests fail on behaviour rather than at import, and record in a note that they fail.
+
+Out of scope: resolving or rewriting markers; files taidy did not select; changing formatter behaviour; disappearing files (`TASK-12`).
 
 ## Acceptance Criteria
 
-- [ ] A property test over generated text lines proves every forbidden marker form is reported with the correct 1-based line number and non-marker lines are not reported.
-- [ ] A property test proves inserting unrelated text before or after a finding preserves the original finding with its adjusted line number.
-- [ ] Integration coverage proves `taidy` exits non-zero and prints `file:line` for a selected file containing a conflict marker, and that a Markdown file with a `=======` setext heading underline is not reported.
+- [ ] A Hypothesis property test in `tests/unit/test_conflict_markers.py` generates documents as lists of lines, each either a marker line (one of the three markers, alone or followed by a space and arbitrary text) or a non-marker line drawn from arbitrary text without `\n` or `\r` mixed with near misses (`=======`, `======= x`, six and eight repeated marker characters, a marker after a space or tab, a marker followed by a non-space character), joined with `\n` or `\r\n` with an optional final newline. It asserts `find_conflict_marker_lines` returns exactly the 1-based positions of the marker lines; a second property asserts any `bytes` input returns a list without raising. Both fail with the `NotImplementedError` stub.
+- [ ] A Hypothesis property test calls `process_files` in each `Mode` on 1 to 5 generated `.py` files in a temporary directory, each with or without marker lines at generated positions, with `taidy.cli.is_command_available` patched to return true and `taidy.cli.execute_batched_command` patched to return 0. When any file has a marker it asserts the patched command was never called, `exit_code` is 1, and `errors` equals the list of `<file>:<line>: conflict marker` strings for every marker, in file then line order; otherwise it asserts the command was called and `errors` is empty.
+- [ ] An integration test in `tests/integration/test_conflict_markers.py` runs `python -m taidy lint` in a subprocess: on a `.py` file with `<<<<<<< HEAD` on line 3 it exits 1 with `<file>:3: conflict marker` in stderr; on an explicitly named `notes.flibble` with a marker it reports that file too; with `--json` stdout still parses as JSON whose `errors` lists the finding; and on a Markdown file with a `=======` setext heading underline and no markers, neither stream contains `conflict marker`.
 
 ## Notes
 
@@ -34,3 +51,5 @@ Decision 2026-11-22 (maintainer): ignore `=======` lines entirely.
 - 2026-11-13T17:50:38Z tidy-navy-dormouse → backlog
 - 2026-11-22T11:05:52Z jolly-maroon-jay: changed notes
 - 2026-11-22T12:48:45Z jolly-maroon-jay: changed description, acceptance criteria, notes
+- 2026-11-22T13:23:07Z jolly-maroon-jay: changed description, acceptance criteria
+- 2026-11-22T13:23:07Z jolly-maroon-jay backlog → planning
