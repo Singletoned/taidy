@@ -18,7 +18,18 @@ MARKER_TEXT = st.text(
     alphabet=st.characters(blacklist_characters="\r\n", blacklist_categories=("Cs",))
 )
 NEAR_MISSES = ["=" * 7, "=" * 7 + " x"] + [
-    value for c in "<|>" for value in (c * 6, c * 8, " " + c * 7, "\t" + c * 7, c * 7 + "x")
+    value
+    for c in "<|>"
+    for value in (
+        c * 6,
+        c * 8,
+        " " + c * 7,
+        "\t" + c * 7,
+        c * 7 + "x",
+        c * 7 + "\t",
+        c * 7 + "\r\r",
+        "x\r" + c * 7,
+    )
 ]
 LINES = st.one_of(
     st.tuples(
