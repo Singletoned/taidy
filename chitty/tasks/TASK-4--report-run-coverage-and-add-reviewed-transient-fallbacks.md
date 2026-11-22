@@ -1,6 +1,6 @@
 ---
 title: Report run coverage and add reviewed transient fallbacks
-status: doing
+status: review
 labels:
   - agent-first
 priority: high
@@ -636,3 +636,4 @@ PATH python now precedes uvx for linting; README points to taidy suggest. The un
 - 2026-11-22T16:25:07Z open-silver-badger: wrote the plan
 - 2026-11-22T16:25:34Z open-silver-badger: changed notes
 - 2026-11-22T16:27:57Z open-silver-badger: changed summary
+- 2026-11-22T16:28:05Z open-silver-badger doing → review
