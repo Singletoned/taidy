@@ -35,6 +35,10 @@ Out of scope: forwarding `-h`, `--help` or `--version`; changing which image is 
 
 Add property and Docker regression coverage, verify failures, then split and forward global flags and route host Docker output to stderr. Run formatting and required checks.
 
+## Notes
+
+Implementation was started but remains unfinished; dependency installation added Hypothesis. No regression tests or required verification have been run.
+
 ## History
 
 - 2026-11-22T10:01:29Z jolly-maroon-jay → backlog
@@ -46,3 +50,4 @@ Add property and Docker regression coverage, verify failures, then split and for
 - 2026-11-22T13:29:03Z jolly-maroon-jay planning → todo
 - 2026-11-22T16:42:50Z kind-amber-newt todo → doing
 - 2026-11-22T16:43:28Z kind-amber-newt: wrote the plan
+- 2026-11-22T16:43:39Z kind-amber-newt: changed notes
