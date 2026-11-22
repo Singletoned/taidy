@@ -40,6 +40,8 @@ The suggested implementation must first run the new regression test against the 
 
 Merged from `TASK-23` (echonomicon suggestion): `prettier` strips leading indentation from unfenced pasted output in `chitty/tasks/*.md`, so every `mate check` rewrites other agents' tickets. Honouring `.prettierignore` lets a project list `chitty/`; document that use. Skipping `chitty/` by default was rejected as tool-specific. Also check whether `prettier` already skips explicitly passed files listed in `.prettierignore`.
 
+The initial inventory regression test fails against the original implementation: ignore arguments are absent. The non-Git case and Docker regression remain to be added.
+
 ## History
 
 - 2026-11-13T17:50:38Z tidy-navy-dormouse → backlog
@@ -52,3 +54,4 @@ Merged from `TASK-23` (echonomicon suggestion): `prettier` strips leading indent
 - 2026-11-22T13:30:31Z jolly-maroon-jay planning → todo
 - 2026-11-22T16:30:47Z friendly-umber-ibis todo → doing
 - 2026-11-22T16:31:00Z friendly-umber-ibis: wrote the plan
+- 2026-11-22T16:33:27Z friendly-umber-ibis: changed notes
