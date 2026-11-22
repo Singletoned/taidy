@@ -1,6 +1,6 @@
 ---
 title: Forward `--json` and other global flags through `taidy docker`
-status: todo
+status: doing
 labels:
   - security
 depends_on:
@@ -40,3 +40,4 @@ Out of scope: forwarding `-h`, `--help` or `--version`; changing which image is 
 - 2026-11-22T13:29:02Z jolly-maroon-jay: changed acceptance criteria
 - 2026-11-22T13:29:02Z jolly-maroon-jay cold-read → planning
 - 2026-11-22T13:29:03Z jolly-maroon-jay planning → todo
+- 2026-11-22T16:42:50Z kind-amber-newt todo → doing
