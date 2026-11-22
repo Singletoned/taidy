@@ -1,17 +1,31 @@
 ---
 title: Say which files fail when a Prettier check fails
-status: backlog
+status: planning
 labels:
   - bug
+depends_on:
+  - TASK-21
 created: 2026-11-22
 ---
 
 ## Description
 
-Every Prettier check adapter passes `--log-level error` (`taidy/cli.py`, around lines 769, 828, 871-991). With that level, `prettier --check` prints nothing for a file that is not formatted, because it reports those as warnings. So `taidy lint` exits 1 with no output, and the user cannot tell which file or tool failed.
+Every Prettier lint (check) command passes `--log-level error`. At that level `prettier --check` prints nothing for a file that is not formatted, because Prettier reports those as warnings. So `taidy lint` exits 1 with no output, and the user cannot tell which file or tool failed. Seen 2026-11-22: `taidy lint .` in `make check` on the `task-21` worktree exited 1 silently; `prettier --check` by hand showed `[warn] chitty/tasks/TASK-21--...md`.
 
-Seen 2026-11-22 in `make check` on the `task-21` worktree: `taidy lint .` exited 1 silently; running `prettier --check` by hand showed `[warn] chitty/tasks/TASK-21--...md`. Expected: a failing check names each failing file, for example by using `--log-level warn` for `--check` commands or by reporting the failing tool and files when it exits non-zero with no output.
+Change every Prettier command in `LINTER_MAP` (`taidy/cli.py`) that passes `--check` to pass `--log-level warn` instead of `--log-level error`. They are `_prettier_check`, the `.js`, `.jsx`, `.ts` and `.tsx` Prettier candidates, and the Prettier candidate in `_yaml_lint`, which `.yml`, `.yaml` and `.github-workflow` use. Checked with Prettier 3.7.4: at `warn`, a clean file prints nothing and exits 0, and a file that is not formatted prints `[warn] <file>` and exits 1. Leave `--write` commands at `--log-level error`, since a successful write needs no output.
+
+No property test: the set is fixed. The unit test iterates every candidate in `LINTER_MAP`, so a Prettier check candidate added later is covered too.
+
+Out of scope: `--write` commands; the `.pug` command (`TASK-1` reworks it); a general message for any tool that fails without output.
+
+## Acceptance Criteria
+
+- [ ] A unit test in `tests/unit/test_adapter_inventory.py` iterates every candidate of every selector in `LINTER_MAP`, calls `command(["a.md"])`, and for each whose tool is `prettier` and whose arguments include `--check` asserts the arguments contain `--log-level` followed by `warn` and do not contain `error`. It asserts it found at least one such candidate for `.md`, `.ts` and `.yml`. It fails on today's code.
+- [ ] A Docker test in `tests/docker_tests/test_markdown.py` writes `bad.md` containing `# T` and `- a` with no blank line between them into a temporary directory and runs `lint bad.md` in the `node18` environment via `working_directory`. It asserts a non-zero exit and that stdout plus stderr contain `bad.md`; on a second file `good.md` with the blank line it asserts exit 0 and no `[warn]`. The first assertion fails on today's code, and the review note quotes `make test-docker` passing.
+- [ ] `make test`, `make typecheck` and `make check` pass.
 
 ## History
 
 - 2026-11-22T12:49:11Z jolly-maroon-jay → backlog
+- 2026-11-22T13:26:06Z jolly-maroon-jay: changed dependencies, description, acceptance criteria
+- 2026-11-22T13:26:06Z jolly-maroon-jay backlog → planning
