@@ -41,6 +41,8 @@ Implementation was started but remains unfinished; dependency installation added
 
 The property tests and Docker stdout unit test fail against the original implementation (with the required split stub); they pass after the fix. Docker integration regression remains to be verified.
 
+The Docker JSON regression failed against the original code with JSONDecodeError before restoring the fix.
+
 ## History
 
 - 2026-11-22T10:01:29Z jolly-maroon-jay → backlog
@@ -54,3 +56,4 @@ The property tests and Docker stdout unit test fail against the original impleme
 - 2026-11-22T16:43:28Z kind-amber-newt: wrote the plan
 - 2026-11-22T16:43:39Z kind-amber-newt: changed notes
 - 2026-11-22T16:45:03Z kind-amber-newt: changed notes
+- 2026-11-22T16:45:24Z kind-amber-newt: changed notes
