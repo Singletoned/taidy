@@ -1,6 +1,6 @@
 ---
 title: Say which files fail when a Prettier check fails
-status: todo
+status: doing
 labels:
   - bug
 depends_on:
@@ -36,3 +36,4 @@ Out of scope: `--write` commands; the `.pug` command (`TASK-1` reworks it); a ge
 - 2026-11-22T13:27:32Z jolly-maroon-jay: changed description
 - 2026-11-22T13:27:32Z jolly-maroon-jay cold-read → planning
 - 2026-11-22T13:27:33Z jolly-maroon-jay planning → todo
+- 2026-11-22T16:54:08Z sunny-khaki-jay todo → doing
