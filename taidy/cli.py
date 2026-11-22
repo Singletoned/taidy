@@ -1503,7 +1503,14 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
         if findings:
             for finding in findings:
                 print(finding, file=sys.stderr)
-            return ProcessingResult(0, 1, [], findings, [])
+            return ProcessingResult(
+                files_processed=0,
+                exit_code=1,
+                tools_used=[],
+                errors=findings,
+                not_checked=[],
+                unavailable=[],
+            )
 
     # Group files by their file extension
     file_groups: dict[str, list[str]] = {}

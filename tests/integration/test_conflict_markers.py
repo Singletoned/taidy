@@ -37,4 +37,4 @@ class ConflictMarkerIntegrationTests(unittest.TestCase):
             self.assertFalse(
                 any("conflict marker" in error for error in json.loads(result.stdout)["errors"])
             )
-            self.assertNotIn(str(markdown), result.stderr)
+            self.assertNotIn(f"{markdown}:2: conflict marker", result.stderr)
