@@ -1,6 +1,6 @@
 ---
 title: Skip files in Git-ignored directories and report Git failures
-status: todo
+status: doing
 labels:
   - reliability
 priority: high
@@ -56,3 +56,4 @@ Split 2026-11-22: the files-vanishing-mid-run half (the `TASK-26` crash in `_cha
 - 2026-11-22T13:32:35Z jolly-maroon-jay: changed description, acceptance criteria
 - 2026-11-22T13:32:35Z jolly-maroon-jay cold-read → planning
 - 2026-11-22T13:32:36Z jolly-maroon-jay planning → todo
+- 2026-11-22T16:37:47Z kind-pearl-stoat todo → doing
