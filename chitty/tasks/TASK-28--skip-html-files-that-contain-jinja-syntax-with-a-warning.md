@@ -27,6 +27,7 @@ Decision (2026-11-22): do not format or lint a plain `.html` file whose bytes co
 Use Hypothesis, with `@given` inside `unittest.TestCase`. `TASK-15` adds it; if this lands first, add `hypothesis` to `[dependency-groups] dev` and update `uv.lock` (the runtime stays standard-library only).
 
 Properties of `has_template_syntax`:
+
 - For any `base` from `st.binary()`, any position `pos` in `range(len(base) + 1)` and any marker from `st.sampled_from([b"{%", b"{{"])`, `base[:pos] + marker + base[pos:]` gives `True`.
 - For any bytes with no `{` (`st.binary()` with byte `0x7b` removed), the result is `False`.
 - Fixed examples: `b"{}"`, `b"{ %"`, `b"{"` and `b"%}"` give `False`. These reject an implementation that matches a lone `{`.

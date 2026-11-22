@@ -11,6 +11,7 @@ created: 2026-11-22
 Remove TruffleHog from Taidy completely. Decision (2026-11-22): TruffleHog verifies by default, sending each suspected secret to that vendor's API (Lob in echonomicon's false-positive report), and Taidy runs it without asking. Taidy must not run a tool that sends file contents off the machine. Secret scanning returns later through `taidy security` with trivy (`TASK-18`), which scans locally.
 
 Today, when `trufflehog` is on `PATH`:
+
 - `discover_files_in_directory` adds files with `SECURITY_EXTENSIONS` or a `.env` name;
 - `process_files` groups them under the `.security` selector;
 - `lint` runs `trufflehog git` or `trufflehog filesystem`.
@@ -18,6 +19,7 @@ Today, when `trufflehog` is on `PATH`:
 After this ticket, a `trufflehog` on `PATH` changes nothing: discovery, grouping, commands and output are what they are today without it.
 
 Remove, in `taidy/cli.py`:
+
 - `SECURITY_EXTENSIONS`;
 - `_get_trufflehog_log_level`, `_strip_trufflehog_banner` and `_get_trufflehog_command`;
 - the `.security` entry in `LINTER_MAP` (near line 995) and in the adapter manifest (near line 1134);
@@ -28,6 +30,7 @@ Remove, in `taidy/cli.py`:
 - `input_directories` and its comment in `process_files` (near line 1402), used only by `use_security_adapter`.
 
 Remove elsewhere:
+
 - the TruffleHog install block in `Dockerfile` (lines 81-84, including its comment and `|| echo` fallback);
 - the check in `.github/workflows/docker-publish.yml` (line 89);
 - the `python311-trufflehog` entry in `tests/docker_tests/base.py`;
@@ -41,6 +44,7 @@ Add a `CHANGELOG.md` entry saying TruffleHog was removed and why.
 Property testing uses Hypothesis, with `@given` inside `unittest.TestCase` and `@settings(deadline=None)` and a modest `max_examples`, because each example writes files. `TASK-15` adds Hypothesis; if this ticket lands first, add `hypothesis` to `[dependency-groups] dev` and update `uv.lock`.
 
 The property matches an old implementation: Taidy behaves the same whether `trufflehog` is available or not.
+
 - Generate directory trees. Create each one in a fresh `tempfile.TemporaryDirectory()` outside any Git checkout, inside the `@given` body.
 - Draw file names from a mix of supported extensions (such as `.py` and `.md`), unsupported ones (`.txt`, `.xml`, `.sql`, `.log`), and `.env.local`-style names. The bare name `.env` is already skipped by discovery today. Some examples must hold only unsupported names.
 - Patch `taidy.cli.is_command_available` to return `True` for every command, except that `trufflehog` is present in one run and absent in the other. Do not touch `_command_availability_cache`.
