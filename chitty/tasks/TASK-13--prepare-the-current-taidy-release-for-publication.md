@@ -25,6 +25,9 @@ Property testing: no new property test is required for the release mechanics; th
 
 This ticket is preparation only. A human must approve publication after the artifacts and checks are reviewed.
 
+Merged from `TASK-25` (echonomicon suggestion): echonomicon `TASK-42` waits on this release to put `taidy` in its `dev` extra. PyPI 0.1.0 prints `No supported files provided` on `taidy .`; GitHub `main` at `87a0ea5` (0.1.2) exits 2 on a `CLAUDE.md` symlink. The release must include the symlink fix and a version bump so local and published 0.1.2 do not differ.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
+- 2026-11-22T11:05:53Z jolly-maroon-jay: changed notes
