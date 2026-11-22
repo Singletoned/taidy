@@ -45,6 +45,10 @@ The Docker JSON regression failed against the original code with JSONDecodeError
 
 Regression tests failed before the fix: split stub raised NotImplementedError, forwarding and host stdout unit tests failed, and the Docker JSON test raised JSONDecodeError. make test-docker passes 30 tests after the fix. make format also reformatted chitty.toml; that out-of-scope formatting was reverted.
 
+## Summary
+
+Forward global flags into Docker and keep host progress on stderr. Added Hypothesis properties, host-output cases and Docker JSON regression. Verified make test, make typecheck, make check and make test-docker (30 tests). All regressions failed before the fix.
+
 ## History
 
 - 2026-11-22T10:01:29Z jolly-maroon-jay → backlog
@@ -60,3 +64,4 @@ Regression tests failed before the fix: split stub raised NotImplementedError, f
 - 2026-11-22T16:45:03Z kind-amber-newt: changed notes
 - 2026-11-22T16:45:24Z kind-amber-newt: changed notes
 - 2026-11-22T16:47:20Z kind-amber-newt: changed notes
+- 2026-11-22T16:47:21Z kind-amber-newt: changed summary
