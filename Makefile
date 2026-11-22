@@ -22,7 +22,7 @@ typecheck: ## Run mypy type checking.
 	uv run mypy taidy/
 
 check: test ## Run fast tests and type checks.
-	taidy lint .
+	uv run taidy lint .
 	ty check taidy/
 
 clean: ## Remove build and Python cache artifacts.
@@ -30,4 +30,4 @@ clean: ## Remove build and Python cache artifacts.
 
 # args: files?=.
 format: ## Format files or the entire repository with Taidy.
-	taidy format "$(if $(FILES),$(FILES),.)"
+	uv run taidy format "$(if $(FILES),$(FILES),.)"
