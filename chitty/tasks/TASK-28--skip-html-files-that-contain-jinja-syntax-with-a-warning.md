@@ -1,6 +1,6 @@
 ---
 title: Skip `.html` files that contain Jinja syntax, with a warning
-status: cold-read
+status: planning
 labels:
   - formatting
 created: 2026-11-22
@@ -10,17 +10,36 @@ created: 2026-11-22
 
 In injustice-league, `taidy .` ran Prettier over Jinja templates saved as `.html`. It joined `{% extends %}{% block %}` tags onto one line, split `{% if %}` tags inside attributes, and then failed on a `<tr>` whose cells came from a macro ("Unexpected closing tag tr"), leaving some files rewritten and others not.
 
-Decision (2026-11-22): do not format or lint a plain `.html` file (not `*.jinja.html`, which already maps to djlint) whose bytes contain `{%` or `{{`. Add a pure helper `has_template_syntax(content: bytes) -> bool`, so non-UTF-8 files never raise. Use it in `process_files` (`taidy/cli.py`, the extension grouping loop near line 1436) for both explicit files and directory discovery. Instead of grouping such a file, add `<file>: template syntax in .html; rename to .jinja.html or .j2` to `not_checked` and log one warning naming the file. A skipped file does not change the exit code. `{{` also matches Angular and Handlebars interpolation; those files are skipped too, which is accepted.
+Decision (2026-11-22): do not format or lint a plain `.html` file whose bytes contain `{%` or `{{`. This also catches Angular and Handlebars interpolation, which is intended. A file with only `{# ... #}` comments is not skipped.
 
-Property testing: use Hypothesis (`TASK-15` adds it; add it to `[dependency-groups] dev` if this lands first). Properties of `has_template_syntax`: for any bytes, inserting `{%` or `{{` at any position gives `True`; any bytes without `{` give `False`.
+### What to build
 
-Out of scope: formatting templates (djlint stays `unavailable` in the manifest); other extensions; configuration to turn the check off.
+- A pure helper `has_template_syntax(content: bytes) -> bool` in `taidy/cli.py`. It works on bytes, so non-UTF-8 files never raise.
+- In `process_files`, in the grouping loop near line 1436, after the `JINJA_HTML_SUFFIX` mapping, when `mapped_ext == ".html"` (so `*.jinja.html` still maps to djlint, and `.HTML` counts), read the file with `Path(file).read_bytes()`. If `has_template_syntax` is true:
+  - append exactly `f"{file}: template syntax in .html; rename to .jinja.html or .j2"` to `not_checked`;
+  - log one `logger.warning` naming the file, per file (do not use `warned_extensions`);
+  - `continue`, so the file is never grouped and does not also get a "no adapter" entry.
+- This covers explicit files and directory discovery, in every mode, because both reach the same loop. A skipped file does not change the exit code.
+- Read errors such as a missing file propagate; do not catch them. `test_every_non_security_selector_dispatches_to_its_first_candidate` in `tests/unit/test_adapter_inventory.py` passes a `fixture.html` that does not exist, so patch `taidy.cli.Path.read_bytes` to return `b""` there, as `tests/unit/test_linter_execution.py` already does (near line 410).
+
+### Property testing
+
+Use Hypothesis, with `@given` inside `unittest.TestCase`. `TASK-15` adds it; if this lands first, add `hypothesis` to `[dependency-groups] dev` and update `uv.lock` (the runtime stays standard-library only).
+
+Properties of `has_template_syntax`:
+- For any `base` from `st.binary()`, any position `pos` in `range(len(base) + 1)` and any marker from `st.sampled_from([b"{%", b"{{"])`, `base[:pos] + marker + base[pos:]` gives `True`.
+- For any bytes with no `{` (`st.binary()` with byte `0x7b` removed), the result is `False`.
+- Fixed examples: `b"{}"`, `b"{ %"`, `b"{"` and `b"%}"` give `False`. These reject an implementation that matches a lone `{`.
+
+### Out of scope
+
+Formatting templates (djlint stays `unavailable` in the manifest); `.htm`, `.vue`, `.svelte` and other extensions; configuration to turn the check off.
 
 ## Acceptance Criteria
 
-- [ ] `tests/unit` has the two Hypothesis properties of `has_template_syntax`.
-- [ ] A unit test runs `process_files` on a directory holding `page.html` (plain HTML) and `base.html` (`{% extends "x.html" %}{% block a %}{% endblock %}`), with Prettier reported available and `subprocess.run` patched. No Prettier call receives `base.html`, a Prettier call receives `page.html`, `not_checked` has the `base.html` entry, and the exit code is 0. The same holds when `base.html` is passed as an explicit file. Both fail today.
-- [ ] A Docker test in `tests/docker_tests/test_html.py` shows a Jinja `.html` file left byte-for-byte unchanged by `taidy format`, with the warning in the output.
+- [ ] `tests/unit` has the two Hypothesis properties and the fixed `False` examples for `has_template_syntax`.
+- [ ] A unit test builds a real temporary directory holding `page.html` (plain HTML), `base.html` (`{% extends "x.html" %}{% block a %}{% endblock %}`) and `t.jinja.html` (containing `{%`). It patches `taidy.cli.is_command_available` to `True` and `taidy.cli.execute_batched_command`. For each of `Mode.FORMAT`, `Mode.LINT` and `Mode.BOTH` (`subTest`), and for both the directory and `base.html` passed explicitly: no Prettier call receives `base.html`, a Prettier call receives `page.html` (directory case), `t.jinja.html` is grouped for djlint, `not_checked` has exactly the `base.html` entry and nothing for `page.html`, `logger.warning` is called once naming `base.html`, and the exit code is 0. It fails today.
+- [ ] A Docker test in `tests/docker_tests/test_html.py`, in the `node18` environment (which has Prettier), runs `taidy format` on a Jinja `.html` file that Prettier would rewrite (`{% extends %}`, `{% block %}` and `{% endblock %}` on separate lines). It asserts the file is byte-for-byte unchanged, exit 0, and `template syntax in .html` in stdout or stderr. It fails today, and the review note quotes `make test-docker` showing it passing.
 
 ## Notes
 
@@ -35,3 +54,5 @@ Taidy already routes `*.jinja.html` to `djlint` (`JINJA_HTML_SUFFIX`, `taidy/cli
 - 2026-11-22T11:06:42Z jolly-maroon-jay: changed labels, notes
 - 2026-11-22T11:15:15Z jolly-maroon-jay: changed title, description, acceptance criteria
 - 2026-11-22T11:22:21Z jolly-maroon-jay backlog → cold-read
+- 2026-11-22T11:23:55Z jolly-maroon-jay: changed description, acceptance criteria
+- 2026-11-22T11:23:55Z jolly-maroon-jay cold-read → planning
