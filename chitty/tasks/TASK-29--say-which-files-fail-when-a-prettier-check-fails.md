@@ -1,6 +1,6 @@
 ---
 title: Say which files fail when a Prettier check fails
-status: cold-read
+status: planning
 labels:
   - bug
 depends_on:
@@ -21,7 +21,7 @@ Out of scope: `--write` commands; the `.pug` command (`TASK-1` reworks it); a ge
 ## Acceptance Criteria
 
 - [ ] A unit test in `tests/unit/test_adapter_inventory.py` iterates every candidate of every selector in `LINTER_MAP`, calls `command(["a.md"])`, and for each whose tool is `prettier` and whose arguments include `--check` asserts the arguments contain `--log-level` followed by `warn` and do not contain `error`. It asserts it found at least one such candidate for `.md`, `.ts` and `.yml`. It fails on today's code.
-- [ ] A Docker test in `tests/docker_tests/test_markdown.py` writes `bad.md` containing `# T` and `- a` with no blank line between them into a temporary directory and runs `lint bad.md` in the `node18` environment via `working_directory`. It asserts a non-zero exit and that stdout plus stderr contain `bad.md`; on a second file `good.md` with the blank line it asserts exit 0 and no `[warn]`. The first assertion fails on today's code, and the review note quotes `make test-docker` passing.
+- [ ] A Docker test in `tests/docker_tests/test_markdown.py` writes `bad.md` containing `# T` and `- a` with no blank line between them into a temporary directory and runs `lint bad.md` in the `node18` environment, passing the directory as `working_directory=` (keyword; it excludes `sample_files`). It asserts a non-zero exit and that some line of stdout plus stderr starts with `[warn] bad.md` (the `INFO: Running:` log line also names the file, so matching `bad.md` alone would pass today); on a second run with `good.md`, which has the blank line, it asserts exit 0 and no `[warn]`. The `[warn] bad.md` assertion fails on today's code, and the review note quotes `make test-docker` passing.
 - [ ] `make test`, `make typecheck` and `make check` pass.
 
 ## History
@@ -30,3 +30,5 @@ Out of scope: `--write` commands; the `.pug` command (`TASK-1` reworks it); a ge
 - 2026-11-22T13:26:06Z jolly-maroon-jay: changed dependencies, description, acceptance criteria
 - 2026-11-22T13:26:06Z jolly-maroon-jay backlog → planning
 - 2026-11-22T13:26:24Z jolly-maroon-jay planning → cold-read
+- 2026-11-22T13:27:02Z jolly-maroon-jay: changed acceptance criteria
+- 2026-11-22T13:27:02Z jolly-maroon-jay cold-read → planning
