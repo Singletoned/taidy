@@ -341,7 +341,7 @@ The expanded property fails against a splitlines mutant, confirming the lone car
 
 ## Summary
 
-Expanded property coverage to arbitrary line-safe marker suffixes. Both detector properties fail against a NotImplementedError stub; make check and make typecheck pass. Formatter changes to prohibited chitty.toml were reverted.
+Added tab and carriage-return near misses to the generated property. Existing detector passes; splitlines mutant fails. Ran chitty fix, make format, make check, and make typecheck. No follow-ups.
 
 ## History
 
@@ -383,3 +383,4 @@ Expanded property coverage to arbitrary line-safe marker suffixes. Both detector
 - 2026-11-22T22:52:22Z quick-navy-falcon todo → doing
 - 2026-11-22T22:53:09Z quick-navy-falcon: wrote the plan
 - 2026-11-22T22:53:35Z quick-navy-falcon: changed notes
+- 2026-11-22T22:53:36Z quick-navy-falcon: changed summary
