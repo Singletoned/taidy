@@ -51,7 +51,7 @@ Bandit report shape (checked with bandit 1.9.4; `uv.lock` may resolve an older b
 
 ### Out of scope
 
-pip-audit, `npm audit`, trivy and checkov (other children of `TASK-14`); bandit configuration such as severity filters or `.bandit` files; changing the TruffleHog scan inside `lint`; fixing Git-ignore discovery (`TASK-12`); forwarding `--json` through `taidy docker` (`TASK-19`); `make typecheck` relying on a global `mypy`, which is an existing gap; adding `security` to `ADAPTER_CATALOGUE` or `tests/unit/test_adapter_inventory.py`, because it is not a format or lint adapter.
+pip-audit, `npm audit`, trivy and checkov (other children of `TASK-14`); bandit configuration such as severity filters or `.bandit` files; TruffleHog, which `TASK-24` removes; fixing Git-ignore discovery (`TASK-12`); forwarding `--json` through `taidy docker` (`TASK-19`); `make typecheck` relying on a global `mypy`, which is an existing gap; adding `security` to `ADAPTER_CATALOGUE` or `tests/unit/test_adapter_inventory.py`, because it is not a format or lint adapter.
 
 ## Acceptance Criteria
 
@@ -71,3 +71,4 @@ pip-audit, `npm audit`, trivy and checkov (other children of `TASK-14`); bandit 
 - 2026-11-22T10:03:37Z jolly-maroon-jay: changed description, acceptance criteria
 - 2026-11-22T10:03:37Z jolly-maroon-jay cold-read → planning
 - 2026-11-22T10:03:47Z jolly-maroon-jay planning → todo
+- 2026-11-22T11:22:06Z jolly-maroon-jay: changed description
