@@ -1,6 +1,6 @@
 ---
 title: Honor `.prettierignore` when invoking Prettier
-status: doing
+status: review
 labels:
   - formatting
 priority: high
@@ -66,3 +66,4 @@ Added root ignore arguments for Prettier and documented their scope. Inventory r
 - 2026-11-22T16:34:05Z friendly-umber-ibis: changed notes
 - 2026-11-22T16:35:15Z friendly-umber-ibis: changed notes
 - 2026-11-22T16:36:38Z friendly-umber-ibis: changed summary
+- 2026-11-22T16:36:41Z friendly-umber-ibis doing → review
