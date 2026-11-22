@@ -30,6 +30,10 @@ Out of scope: a new ignore language; applying `.prettierignore` to other tools; 
 - [ ] A Docker test in `tests/docker_tests/test_markdown.py` builds the `node18` environment with `build_environment` and creates a workspace with an empty `.git` directory, a `.prettierignore` containing `sub/`, and `sub/bad.md` holding `# T` and `- a` with no blank line between them. It runs `docker run --rm -v <workspace>:/tmp/workdir -w /tmp/workdir/sub <tag> python3 -m taidy lint bad.md` and asserts exit 0, then runs `format bad.md` the same way and asserts the file bytes are unchanged. As a control, with `.prettierignore` removed, `lint bad.md` from `sub` exits non-zero. The lint and format assertions fail on today's code, and the review note quotes `make test-docker` passing.
 - [ ] `make test`, `make typecheck` and `make check` pass, and `README.md` documents the root and ignore-file rule described above.
 
+## Plan
+
+Add failing inventory and Docker regression tests, then pass root ignore paths to Prettier commands, document behavior, and run required checks.
+
 ## Notes
 
 The suggested implementation must first run the new regression test against the current implementation and record that it fails.
@@ -47,3 +51,4 @@ Merged from `TASK-23` (echonomicon suggestion): `prettier` strips leading indent
 - 2026-11-22T13:30:31Z jolly-maroon-jay cold-read → planning
 - 2026-11-22T13:30:31Z jolly-maroon-jay planning → todo
 - 2026-11-22T16:30:47Z friendly-umber-ibis todo → doing
+- 2026-11-22T16:31:00Z friendly-umber-ibis: wrote the plan
