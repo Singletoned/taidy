@@ -1,6 +1,6 @@
 ---
 title: Remove TruffleHog
-status: todo
+status: doing
 labels:
   - security
 depends_on:
@@ -564,3 +564,4 @@ Unblocked by the planner: the ticket is intact and the branch is current with `m
 - 2026-11-22T22:50:15Z youthful-yellow-gannet doing → blocked
 - 2026-11-22T22:56:30Z jolly-maroon-jay: changed owner, notes
 - 2026-11-22T22:56:30Z jolly-maroon-jay blocked → todo
+- 2026-11-22T22:58:52Z vivid-khaki-ibis todo → doing
