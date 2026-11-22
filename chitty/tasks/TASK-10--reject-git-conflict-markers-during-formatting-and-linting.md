@@ -337,6 +337,8 @@ Cold read 2 found: no generated line held a lone `\r`, so `splitlines()` or `rst
 
 Cold read 3 found only a stale claim (Hypothesis is already installed), now corrected. The existing branch implementation must gain the new near misses (tab, `\r\r`, `x\r` before a marker) and pass them; then hand to review.
 
+The expanded property fails against a splitlines mutant, confirming the lone carriage-return regression coverage. The existing implementation passes without modification. Rebased onto main, retaining the latest main ticket record during task-file conflicts.
+
 ## Summary
 
 Expanded property coverage to arbitrary line-safe marker suffixes. Both detector properties fail against a NotImplementedError stub; make check and make typecheck pass. Formatter changes to prohibited chitty.toml were reverted.
@@ -380,3 +382,4 @@ Expanded property coverage to arbitrary line-safe marker suffixes. Both detector
 - 2026-11-22T22:51:31Z jolly-maroon-jay cold-read → todo
 - 2026-11-22T22:52:22Z quick-navy-falcon todo → doing
 - 2026-11-22T22:53:09Z quick-navy-falcon: wrote the plan
+- 2026-11-22T22:53:35Z quick-navy-falcon: changed notes
