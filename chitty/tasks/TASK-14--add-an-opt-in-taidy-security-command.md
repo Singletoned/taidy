@@ -9,7 +9,7 @@ created: 2026-11-22
 
 ## Description
 
-Add an opt-in `taidy security PATH` command that runs security scanners and reports their findings in one shape. It is separate from the default format-and-lint run, so normal `taidy` runs do not change. The existing TruffleHog scan inside `lint` stays as it is.
+Add an opt-in `taidy security PATH` command that runs security scanners and reports their findings in one shape. It is separate from the default format-and-lint run, so normal `taidy` runs do not change. TruffleHog is removed from `lint` (`TASK-24`) because it sends suspected secrets to vendor APIs. Every scanner here must work without sending file contents off the machine, apart from looking up dependency advisories.
 
 Origin: a Chitty suggestion of 2026-11-11. Chitty wants an occasional security audit of its `main`. Its `TASK-291` (`make audit`) will read `taidy security --json` and write a Markdown report for a planner.
 
@@ -38,3 +38,4 @@ Merged from `TASK-27`, the original Chitty suggestion of 2026-11-11.
 - 2026-11-22T09:58:10Z jolly-maroon-jay → backlog
 - 2026-11-22T09:58:41Z jolly-maroon-jay: changed description
 - 2026-11-22T11:05:55Z jolly-maroon-jay: changed notes
+- 2026-11-22T11:22:05Z jolly-maroon-jay: changed description
