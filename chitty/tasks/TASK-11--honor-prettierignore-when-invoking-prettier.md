@@ -1,6 +1,6 @@
 ---
 title: Honor `.prettierignore` when invoking Prettier
-status: cold-read
+status: planning
 labels:
   - formatting
 priority: high
@@ -18,7 +18,7 @@ Prettier 3 reads `.gitignore` and `.prettierignore` from its current directory o
 - The project root is the Git root of the current directory (`find_git_root(Path.cwd())` in `taidy/cli.py`), or the current directory when it is not in a Git repository.
 - Add a pure function `prettier_ignore_args(root: Path) -> list[str]` returning `["--ignore-path", str(root / ".gitignore"), "--ignore-path", str(root / ".prettierignore")]`. Prettier resolves patterns in an ignore file relative to that file, and a missing ignore file is not an error (both checked with Prettier 3.7.4). Passing both keeps Prettier's default of reading both files.
 - Every Prettier `--check` and `--write` command in `LINTER_MAP` and `FORMATTER_MAP` adds those arguments after its other options and before the files, computing the root when the command is built. The `.pug` command is out of scope (`TASK-1` reworks it).
-- Document in `README.md`: Prettier uses the project root's `.gitignore` and `.prettierignore`, even for files named explicitly, and a project can list paths such as `chitty/` in `.prettierignore` to keep Prettier off them.
+- Document in `README.md`: Prettier uses the project root's `.gitignore` and `.prettierignore`, even for files named explicitly, and a project can list paths such as `chitty/` in `.prettierignore` to keep Prettier off them. Files named from outside that project still use the current project root's ignore files.
 
 No property test: `prettier_ignore_args` has a single input and a fixed output shape, and the root lookup is the existing `find_git_root`. Example tests cover a Git root, a subdirectory and a non-Git directory.
 
@@ -26,7 +26,7 @@ Out of scope: a new ignore language; applying `.prettierignore` to other tools; 
 
 ## Acceptance Criteria
 
-- [ ] A unit test in `tests/unit/test_adapter_inventory.py` iterates every candidate in `LINTER_MAP` and `FORMATTER_MAP` except the `.pug` selector (whose command installs npm packages) and, for each whose tool is `prettier`, calls `command(["a.md"])` in three working directories: a temporary root containing a `.git` directory, its subdirectory `x/y`, and a temporary directory with no `.git` above it. It asserts the arguments contain `prettier_ignore_args(<expected root>)` as one contiguous run immediately before `a.md`, where the expected root is the resolved temporary root in the first two cases and the resolved current directory in the third. It fails on today's code.
+- [ ] A unit test in `tests/unit/test_adapter_inventory.py` iterates every candidate in `LINTER_MAP` and `FORMATTER_MAP` except the `.pug` selector (whose command installs npm packages), calls `command(["a.md"])`, ignores results whose tool is not `prettier`, and for each Prettier one checks three working directories: a temporary root containing a `.git` directory, its subdirectory `x/y`, and a temporary directory with `taidy.cli.find_git_root` patched to return `None`. It asserts the arguments contain `prettier_ignore_args(<expected root>)` as one contiguous run immediately before `a.md`, where the expected root is the resolved temporary root in the first two cases and the resolved current directory in the third. It also asserts the `.md` check, `.md` write, `.yml` lint and `.github-workflow` lint candidates were among those checked, so it cannot pass with no Prettier candidates. It fails on today's code.
 - [ ] A Docker test in `tests/docker_tests/test_markdown.py` builds the `node18` environment with `build_environment` and creates a workspace with an empty `.git` directory, a `.prettierignore` containing `sub/`, and `sub/bad.md` holding `# T` and `- a` with no blank line between them. It runs `docker run --rm -v <workspace>:/tmp/workdir -w /tmp/workdir/sub <tag> python3 -m taidy lint bad.md` and asserts exit 0, then runs `format bad.md` the same way and asserts the file bytes are unchanged. As a control, with `.prettierignore` removed, `lint bad.md` from `sub` exits non-zero. The lint and format assertions fail on today's code, and the review note quotes `make test-docker` passing.
 - [ ] `make test`, `make typecheck` and `make check` pass, and `README.md` documents the root and ignore-file rule described above.
 
@@ -43,3 +43,5 @@ Merged from `TASK-23` (echonomicon suggestion): `prettier` strips leading indent
 - 2026-11-22T13:29:17Z jolly-maroon-jay: changed dependencies, description, acceptance criteria
 - 2026-11-22T13:29:17Z jolly-maroon-jay backlog → planning
 - 2026-11-22T13:29:32Z jolly-maroon-jay planning → cold-read
+- 2026-11-22T13:30:31Z jolly-maroon-jay: changed description, acceptance criteria
+- 2026-11-22T13:30:31Z jolly-maroon-jay cold-read → planning
