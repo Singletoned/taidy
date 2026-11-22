@@ -1,6 +1,6 @@
 ---
 title: Stop passing the unsupported -quiet flag to actionlint
-status: cold-read
+status: planning
 labels:
   - reliability
 created: 2026-11-22
@@ -12,14 +12,16 @@ The GitHub Actions workflow adapter runs `actionlint -quiet FILES` (`taidy/cli.p
 
 The selector is `.github-workflow`, a `.yml` or `.yaml` file under `.github/workflows` (`process_files`, near line 1453). Its candidates, in priority order, are actionlint, yamllint and prettier (`LINTER_MAP` near line 978, and the manifest near line 1127). Keep that order.
 
-Property testing uses Hypothesis (`TASK-15` adds it; if this lands first, add `hypothesis` to `[dependency-groups] dev` and update `uv.lock`). Property: for any non-empty list of workflow file paths (generated `.yml`/`.yaml` names under `.github/workflows/`), the first `.github-workflow` lint candidate command is exactly `("actionlint", files)`.
+No property test: the command is a fixed constructor with no branching, so a property would restate it. Use example tests that call `LINTER_MAP[".github-workflow"][0].command(files)` directly, picking the candidate by index 0, with one file and with several (including a name with a space).
 
-Out of scope: other actionlint flags or config; the actionlint version in the `Dockerfile`.
+Minimal valid workflow for the Docker test (actionlint 1.7.12 accepts it): `on: push`, one job with `runs-on: ubuntu-latest` and one step `run: echo hi`.
+
+Out of scope: fixing real problems actionlint reports in this repository's own `.github/workflows/` once it runs (list them in a note instead); other actionlint flags or config; the actionlint version in the `Dockerfile`.
 
 ## Acceptance Criteria
 
-- [ ] A Hypothesis test in `tests/unit/test_adapter_inventory.py` shows that for any generated list of workflow files, the first `.github-workflow` lint command is `("actionlint", files)`. It fails today, because of `-quiet`.
-- [ ] A Docker test runs `lint` in the real image on a valid workflow at `.github/workflows/ci.yml` and asserts exit 0, with no `flag provided but not defined` in the output. The review note quotes `make test-docker` showing it passing. It fails against the current code.
+- [ ] An example test in `tests/unit/test_adapter_inventory.py` asserts `LINTER_MAP[".github-workflow"][0].command(files) == ("actionlint", files)` for one file and for several files. It fails today because of `-quiet`, and it would also fail if yamllint were moved first.
+- [ ] A test in `TestDockerBuild` in `tests/docker_tests/test_docker_build.py` first asserts `command -v actionlint` succeeds in the real image, and that `--dry-run lint` names `actionlint`, so a yamllint fallback cannot satisfy it. It then runs `lint` on the minimal valid workflow at `.github/workflows/ci.yml` and asserts exit 0, with no `flag provided but not defined` in stdout or stderr. It fails against the current code, and the review note quotes `make test-docker` showing it passing.
 - [ ] `make test`, `make typecheck` and `make check` pass.
 
 ## Notes
@@ -35,3 +37,5 @@ Confirmed 2026-11-22: `taidy/cli.py:981` runs `actionlint -quiet`; local actionl
 - 2026-11-22T11:06:40Z jolly-maroon-jay: changed labels, notes
 - 2026-11-22T11:22:19Z jolly-maroon-jay: changed description, acceptance criteria
 - 2026-11-22T11:22:19Z jolly-maroon-jay backlog → cold-read
+- 2026-11-22T11:23:38Z jolly-maroon-jay: changed description, acceptance criteria
+- 2026-11-22T11:23:38Z jolly-maroon-jay cold-read → planning
