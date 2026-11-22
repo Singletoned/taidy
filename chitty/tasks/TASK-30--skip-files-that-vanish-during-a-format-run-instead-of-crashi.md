@@ -1,6 +1,6 @@
 ---
 title: Skip files that vanish during a format run instead of crashing
-status: doing
+status: todo
 labels:
   - reliability
 depends_on:
@@ -16,13 +16,14 @@ When a file is deleted while taidy formats it, the run crashes. `_execute_format
 
 - `_snapshot_file_contents` records `None` for a file that raises `FileNotFoundError`. Other `OSError`s still propagate.
 - Add a pure function `compare_snapshots(before: dict[str, bytes | None], after: dict[str, bytes | None]) -> tuple[set[str], set[str]]` returning `(changed, vanished)` over the same keys: a file is vanished when `after` is `None`, changed when `after` is not `None` and differs from `before`, and in neither set otherwise. `_changed_format_batches` uses it; vanished files are dropped from later format passes.
-- A tool can itself fail because an input vanished. In `_execute_command_phase` (format and lint alike), before the settling rerun of a failed batch, drop the batch inputs that no longer exist (`os.path.exists`). If none remain, skip the rerun and do not count that batch as failed. Otherwise rerun with the surviving inputs only, and the rerun result decides the outcome as today: a failure on surviving files is still reported as `<tool> failed with exit code <n>` and fails the run. `_execute_command_phase` also returns the inputs it dropped, and they join the same vanished set as the snapshot comparison and the pre-lint filter. Vanished files are reported even when the run fails.
+- A tool can itself fail because an input vanished. In `_execute_command_phase` (format and lint alike), before the settling rerun of a failed batch, drop the batch inputs that no longer exist (`os.path.exists`). If none remain, skip the rerun and do not count that batch as failed. Otherwise rerun with the surviving inputs only, and the rerun result decides the outcome as today: a failure on surviving files is still reported as `<tool> failed with exit code <n>` and fails the run. `_execute_command_phase` also returns the inputs it dropped, and they join the same vanished set as the snapshot comparison and the pre-lint filter. Vanished files are reported even when the run fails, including the early return for conflict-marker findings, whose `not_checked` then holds the vanished entries.
+- The conflict-marker scan in `process_files` (from `TASK-10`, just after directory expansion) reads every expanded file. A file that raises `FileNotFoundError` there is added to the vanished set and removed from `expanded_files`, so it is never grouped; other `OSError`s still propagate. A dry run does not scan, as today.
 - Before the lint phase in `process_files`, in every mode including `Mode.LINT`, drop from the lint batches every file that no longer exists, whether it vanished during formatting or before. `_execute_format_phase` may change its return type to also return the vanished files; accumulate them across format passes and the pre-lint filter in one set, so each file is warned about and recorded once.
 - Each vanished file is logged once as a warning, `<file> disappeared during the run; it was not checked`, and added once to `not_checked` as `<file>: disappeared during the run`. It does not change the exit code.
 
 Hypothesis is the property-testing tool; if it is not yet in `[dependency-groups] dev` in `pyproject.toml` (`TASK-10` adds it), add it and run `uv lock`. Create `compare_snapshots` raising `NotImplementedError` first, so the tests fail on behaviour rather than at import.
 
-Out of scope: Git-ignored directories (`TASK-12`); locking files against concurrent writers; files that vanish before taidy reads them for other checks.
+Out of scope: Git-ignored directories (`TASK-12`); locking files against concurrent writers; explicitly named paths that do not exist (already dropped with a `does not exist` warning before the conflict-marker scan).
 
 ## Acceptance Criteria
 
@@ -33,7 +34,7 @@ Out of scope: Git-ignored directories (`TASK-12`); locking files against concurr
 
 ## Plan
 
-Add snapshot comparison and property-based regression coverage, then track vanished files through formatting and filter lint batches; run formatting and all required checks.
+Add snapshot comparison and regression tests first; track vanished inputs through retries, format passes and lint, then run required checks.
 
 ## Notes
 
@@ -44,6 +45,12 @@ Planner decision on the note above: the settling rerun drops vanished inputs and
 Cold read 1 (2026-11-22) found: lint-phase rerun drops went unreported (now `_execute_command_phase` returns dropped inputs into the one vanished set, reported even on failure); `Mode.LINT` pre-lint filter and lint reruns were untested (new cases 4(d) and 4(e), with `discover_files_in_directory` as the hook); 4(a)-(c) now say exactly one; criterion 2 now fixes the mock return value and requires real rewrites.
 
 Cold read 2 found nothing blocking. Reviewer checks not pinned by tests: the once-only warning is logged; `_snapshot_file_contents` catches only `FileNotFoundError`; `not_checked` entries use the path as passed to `process_files`.
+
+Planning needed: after TASK-10 landed, process_files reads every discovered file for conflict markers before building lint batches. Criterion 4(e) requires discover_files_in_directory to return a nonexistent b.md and expects it to be reported as disappeared, but the conflict-marker read raises FileNotFoundError first. The ticket explicitly excludes files that vanish before other checks, so satisfying 4(e) conflicts with that scope. Decide whether missing files during conflict-marker scanning must also be reported and update the design and coverage accordingly. No implementation or verification was completed. Merged main into the ticket branch to restore Chitty access.
+
+Planner decision on the note above: the conflict-marker scan also records a missing file as vanished and drops it, so criterion 4(e) holds (its `b.md` is now caught by the scan). Scope line updated.
+
+Cold read found the scope line contradicted the new scan bullet, and the conflict-marker early return did not say it carries vanished entries; both fixed with the reader's wording. Ready.
 
 ## History
 
@@ -65,3 +72,10 @@ Cold read 2 found nothing blocking. Reviewer checks not pinned by tests: the onc
 - 2026-11-22T22:51:21Z jolly-maroon-jay: changed owner, notes
 - 2026-11-22T22:51:21Z jolly-maroon-jay cold-read → todo
 - 2026-11-22T22:54:44Z sunny-bronze-adder todo → doing
+- 2026-11-22T22:55:31Z sunny-bronze-adder: wrote the plan
+- 2026-11-22T22:55:45Z sunny-bronze-adder: changed owner, notes
+- 2026-11-22T22:55:45Z sunny-bronze-adder doing → planning
+- 2026-11-22T22:56:57Z jolly-maroon-jay: changed description, notes
+- 2026-11-22T22:56:57Z jolly-maroon-jay planning → cold-read
+- 2026-11-22T22:57:58Z jolly-maroon-jay: changed owner, description, notes
+- 2026-11-22T22:57:58Z jolly-maroon-jay cold-read → todo

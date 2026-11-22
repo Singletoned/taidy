@@ -1,6 +1,6 @@
 ---
 title: Remove TruffleHog
-status: doing
+status: todo
 labels:
   - security
 depends_on:
@@ -69,6 +69,10 @@ Out of scope: adding another secret scanner (`TASK-18`); `taidy security` (`TASK
 - [ ] `git grep -i -e trufflehog -e SECURITY_EXTENSIONS -e input_directories -- ':!chitty' ':!CHANGELOG.md' ':!tests/unit/test_trufflehog_removal.py'` prints nothing. The help text and `README.md` no longer mention security scanning. `CHANGELOG.md` records the removal and the reason.
 - [ ] `make test`, `make typecheck` and `make check` pass.
 - [ ] The review note quotes `make test-docker` passing.
+
+## Plan
+
+Add regression tests and demonstrate failures before removing the adapter, then remove related references and run the required checks including Docker.
 
 ## Notes
 
@@ -521,6 +525,12 @@ Planner decision on the note above: the two new tests live in `tests/unit/test_t
 
 Cold read found nothing to fix; one misleading line number updated.
 
+The initial worktree diverged from main only in ticket history; its ticket content was already present on main. Reset the clean ticket branch to main so Chitty accepts updates. No implementation work was lost.
+
+Implementation has not started and none of the required verification has run. This session lacks sufficient remaining execution context to implement and verify the ticket safely; a fresh worker session is needed to continue from the recorded plan.
+
+Unblocked by the planner: the ticket is intact and the branch is current with `main`. The previous worker stopped early without starting; a fresh worker should implement the recorded plan.
+
 ## History
 
 - 2026-11-22T11:05:03Z jolly-maroon-jay → backlog
@@ -548,3 +558,9 @@ Cold read found nothing to fix; one misleading line number updated.
 - 2026-11-22T22:47:14Z jolly-maroon-jay: changed description, notes
 - 2026-11-22T22:47:14Z jolly-maroon-jay cold-read → todo
 - 2026-11-22T22:48:53Z youthful-yellow-gannet todo → doing
+- 2026-11-22T22:50:01Z youthful-yellow-gannet: wrote the plan
+- 2026-11-22T22:50:08Z youthful-yellow-gannet: changed notes
+- 2026-11-22T22:50:15Z youthful-yellow-gannet: changed notes
+- 2026-11-22T22:50:15Z youthful-yellow-gannet doing → blocked
+- 2026-11-22T22:56:30Z jolly-maroon-jay: changed owner, notes
+- 2026-11-22T22:56:30Z jolly-maroon-jay blocked → todo

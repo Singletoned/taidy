@@ -1,6 +1,6 @@
 ---
 title: Skip files in Git-ignored directories and report Git failures
-status: doing
+status: blocked
 labels:
   - reliability
 priority: high
@@ -67,6 +67,8 @@ Blocked: the previous Chitty history divergence was reconciled in this worktree 
 
 Unblocked by the planner: the ticket is intact and the branch is current with `main`. The previous worker stopped early without starting; a fresh worker should implement the recorded plan.
 
+Blocked: this worker has insufficient execution budget to implement and verify the required regression, property, and Docker tests. A new worker with sufficient budget is needed; no implementation or verification was performed. The ticket branch was synchronized with main after Chitty rejected edits; prior commits are preserved in backup/task-12-before-ticket-sync.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -103,3 +105,5 @@ Unblocked by the planner: the ticket is intact and the branch is current with `m
 - 2026-11-22T22:56:28Z jolly-maroon-jay: changed owner, notes
 - 2026-11-22T22:56:28Z jolly-maroon-jay blocked → todo
 - 2026-11-22T22:56:51Z honest-khaki-marten todo → doing
+- 2026-11-22T22:57:46Z honest-khaki-marten: changed notes
+- 2026-11-22T22:57:46Z honest-khaki-marten doing → blocked
