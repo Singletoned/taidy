@@ -1,6 +1,6 @@
 ---
 title: Stop passing the unsupported -quiet flag to actionlint
-status: review
+status: done
 labels:
   - reliability
 created: 2026-11-22
@@ -22,9 +22,9 @@ Out of scope: other actionlint flags or config; the actionlint version in the `D
 
 ## Acceptance Criteria
 
-- [ ] An example test in `tests/unit/test_adapter_inventory.py` asserts `LINTER_MAP[".github-workflow"][0].command(files) == ("actionlint", files)` for one file and for several files. It fails today because of `-quiet`, and it would also fail if yamllint were moved first.
-- [ ] A test in `TestDockerBuild` in `tests/docker_tests/test_docker_build.py` first asserts `command -v actionlint` succeeds in the real image, and that `--dry-run lint` names `actionlint`, so a yamllint fallback cannot satisfy it. It then runs `lint` on the minimal valid workflow at `.github/workflows/ci.yml` and asserts exit 0, with no `flag provided but not defined` in stdout or stderr. It fails against the current code, and the review note quotes `make test-docker` showing it passing.
-- [ ] `make test`, `make typecheck` and `make check` pass.
+- [x] An example test in `tests/unit/test_adapter_inventory.py` asserts `LINTER_MAP[".github-workflow"][0].command(files) == ("actionlint", files)` for one file and for several files. It fails today because of `-quiet`, and it would also fail if yamllint were moved first.
+- [x] A test in `TestDockerBuild` in `tests/docker_tests/test_docker_build.py` first asserts `command -v actionlint` succeeds in the real image, and that `--dry-run lint` names `actionlint`, so a yamllint fallback cannot satisfy it. It then runs `lint` on the minimal valid workflow at `.github/workflows/ci.yml` and asserts exit 0, with no `flag provided but not defined` in stdout or stderr. It fails against the current code, and the review note quotes `make test-docker` showing it passing.
+- [x] `make test`, `make typecheck` and `make check` pass.
 
 ## Plan
 
@@ -939,6 +939,11 @@ Review failed (design): The description explicitly excludes fixing workflow find
 
 Planner decision (2026-11-22), resolving the review finding: fixing the workflow shellcheck findings and running `uv run taidy` in the `Makefile` are in scope, since criterion 3 cannot pass without them. The description now says so; no code changed.
 
+Reviewed: Earlier design finding is resolved by the revised scope; earlier chitty.toml finding remains resolved.
+1: pass - make check reports test_github_workflow_lint_runs_plain_actionlint ok; worker recorded both subtests failing with -quiet before the fix.
+2: pass - make test-docker: test_docker_image_lints_github_workflows_with_actionlint ... ok; Ran 29 tests; OK. Worker recorded the test failing before the fix with flag provided but not defined: -quiet.
+3: pass - make check ran make test (29 unit and 13 integration tests OK) and printed All checks passed!; make typecheck printed Success: no issues found in 3 source files, with a warning that mypy no longer supports Python 3.8.
+
 ## Summary
 
 Removed `-quiet` from the `.github-workflow` actionlint command (`taidy/cli.py:981`); actionlint never had that flag, so the adapter always failed. Added a unit example test pinning `("actionlint", files)` and a Docker test against the real image that first checks actionlint is present and selected. Fixed 4 shellcheck findings in workflows that actionlint now reports. Verified: `make test`, `make check`, `make typecheck` and `make test-docker` (29 tests, OK, including the new Docker test) all pass. Follow-up: `make format` rewrites Chitty ticket files (blank lines before lists), which is the `TASK-11` problem.
@@ -980,3 +985,5 @@ Removed `-quiet` from the `.github-workflow` actionlint command (`taidy/cli.py:9
 - 2026-11-22T16:16:22Z jolly-maroon-jay planning → cold-read
 - 2026-11-22T16:16:23Z jolly-maroon-jay cold-read → todo
 - 2026-11-22T16:16:24Z jolly-maroon-jay todo → review
+- 2026-11-22T16:17:57Z sunny-silver-zander: changed notes; ticked acceptance criteria
+- 2026-11-22T16:17:57Z sunny-silver-zander review → done
