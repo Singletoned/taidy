@@ -14,6 +14,9 @@ MARKERS = [c * 7 for c in "<|>"]
 SAFE_TEXT = st.text(
     alphabet=st.characters(blacklist_characters="<>|\r\n", blacklist_categories=("Cs",))
 )
+MARKER_TEXT = st.text(
+    alphabet=st.characters(blacklist_characters="\r\n", blacklist_categories=("Cs",))
+)
 NEAR_MISSES = ["=" * 7, "=" * 7 + " x"] + [
     value for c in "<|>" for value in (c * 6, c * 8, " " + c * 7, "\t" + c * 7, c * 7 + "x")
 ]
@@ -22,7 +25,7 @@ LINES = st.one_of(
         st.just(True),
         st.sampled_from(MARKERS).flatmap(
             lambda marker: st.one_of(
-                st.just(marker), SAFE_TEXT.map(lambda text: marker + " " + text)
+                st.just(marker), MARKER_TEXT.map(lambda text: marker + " " + text)
             )
         ),
     ),
