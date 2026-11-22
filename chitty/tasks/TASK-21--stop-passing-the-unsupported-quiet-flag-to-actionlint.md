@@ -1,8 +1,9 @@
 ---
 title: Stop passing the unsupported -quiet flag to actionlint
-status: error
+status: doing
 labels:
   - reliability
+owner: claude
 created: 2026-11-22
 ---
 
@@ -23,6 +24,10 @@ Out of scope: fixing real problems actionlint reports in this repository's own `
 - [ ] An example test in `tests/unit/test_adapter_inventory.py` asserts `LINTER_MAP[".github-workflow"][0].command(files) == ("actionlint", files)` for one file and for several files. It fails today because of `-quiet`, and it would also fail if yamllint were moved first.
 - [ ] A test in `TestDockerBuild` in `tests/docker_tests/test_docker_build.py` first asserts `command -v actionlint` succeeds in the real image, and that `--dry-run lint` names `actionlint`, so a yamllint fallback cannot satisfy it. It then runs `lint` on the minimal valid workflow at `.github/workflows/ci.yml` and asserts exit 0, with no `flag provided but not defined` in stdout or stderr. It fails against the current code, and the review note quotes `make test-docker` showing it passing.
 - [ ] `make test`, `make typecheck` and `make check` pass.
+
+## Plan
+
+1. Add the unit example test in `tests/unit/test_adapter_inventory.py` and the Docker test in `TestDockerBuild`; run them and record they fail. 2. Remove `-quiet` at `taidy/cli.py:981`. 3. Rerun the tests, then `make format`, `make check`, `make typecheck`, `make test-docker`.
 
 ## Notes
 
@@ -477,3 +482,5 @@ make: *** [check] Error 1
 - 2026-11-22T11:28:05Z mellow-zinc-dormouse todo → doing
 - 2026-11-22T11:28:08Z mellow-zinc-dormouse: changed notes
 - 2026-11-22T11:28:08Z mellow-zinc-dormouse doing → error
+- 2026-11-22T11:31:05Z jolly-maroon-jay: changed owner; wrote the plan
+- 2026-11-22T11:31:05Z jolly-maroon-jay error → doing
