@@ -44,6 +44,8 @@ The initial inventory regression test fails against the original implementation:
 
 Implemented ignore arguments and initial inventory regression passes. Existing bunx expectation now fails and must be updated; non-Git and Docker regression tests, documentation and full verification remain.
 
+Docker regression fails on the original implementation: lint returns 1 instead of 0. The fixed implementation passes the test.
+
 ## History
 
 - 2026-11-13T17:50:38Z tidy-navy-dormouse → backlog
@@ -58,3 +60,4 @@ Implemented ignore arguments and initial inventory regression passes. Existing b
 - 2026-11-22T16:31:00Z friendly-umber-ibis: wrote the plan
 - 2026-11-22T16:33:27Z friendly-umber-ibis: changed notes
 - 2026-11-22T16:34:05Z friendly-umber-ibis: changed notes
+- 2026-11-22T16:35:15Z friendly-umber-ibis: changed notes
