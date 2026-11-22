@@ -1,6 +1,6 @@
 ---
 title: Honor `.prettierignore` when invoking Prettier
-status: doing
+status: review
 labels:
   - formatting
 priority: high
@@ -79,3 +79,4 @@ Prettier uses project-root ignore files. Verified independent Docker lint and fo
 - 2026-11-22T16:40:11Z tidy-ebony-quail: wrote the plan
 - 2026-11-22T16:40:30Z tidy-ebony-quail: changed notes
 - 2026-11-22T16:41:43Z tidy-ebony-quail: changed summary
+- 2026-11-22T16:41:44Z tidy-ebony-quail doing → review
