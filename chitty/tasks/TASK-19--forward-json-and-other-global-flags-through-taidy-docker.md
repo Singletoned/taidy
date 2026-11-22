@@ -1,6 +1,6 @@
 ---
 title: Forward `--json` and other global flags through `taidy docker`
-status: cold-read
+status: planning
 labels:
   - security
 depends_on:
@@ -26,8 +26,8 @@ Out of scope: forwarding `-h`, `--help` or `--version`; changing which image is 
 ## Acceptance Criteria
 
 - [ ] A Hypothesis property test in `tests/unit/test_global_flags.py` generates argument lists that interleave global flags (any of the five spellings, repeats allowed) with other tokens (drawn from `lint`, `format`, `docker`, `.`, `--image`, `--pull-always`, `--build-local` and paths of letters, digits and `/`). It asserts `split_global_flags` returns exactly the global-flag tokens in input order and exactly the other tokens in input order, so their total length equals the input length. It fails with a `NotImplementedError` stub created first.
-- [ ] A Hypothesis property test patches `sys.argv` to `["taidy"]` followed by `docker --image some/image lint .` with each of a generated list of global flags inserted at a generated position, patches `taidy.cli.docker_run` (inside the test body, so call state is per example) and calls `main`, catching `SystemExit`. It asserts `docker_run` was called once with arguments equal to the inserted flags in their argv order followed by `["lint", "."]`, and with `custom_image="some/image"`. It fails on today's code, which passes only `["lint", "."]`.
-- [ ] A unit test calls `docker_run` with `is_command_available` and `subprocess.run` patched, under `contextlib.redirect_stdout` to a `StringIO`, for each of: `build_local=True`; image present locally; image missing (pulled); and `pull_always=True` with the image present. In each case it asserts the captured stdout is empty and that every patched `docker build` or `docker pull` call received `stdout=sys.stderr`. It fails on today's code.
+- [ ] A Hypothesis property test patches `sys.argv` to `["taidy"]` followed by `docker --image some/image lint .` with each of a generated list of global flags inserted at a generated position, patches `taidy.cli.docker_run` with `return_value=0` (inside the test body, so call state is per example) and calls `main`, catching `SystemExit`. It asserts `docker_run` was called once, that its first positional argument equals the inserted flags in their argv order followed by `["lint", "."]`, and that `custom_image="some/image"`. It fails on today's code, which passes only `["lint", "."]`.
+- [ ] A unit test calls `docker_run` with `is_command_available` patched to true and `subprocess.run` patched to return results with explicit `returncode` values (`docker image inspect` 0 when the image is present and 1 when missing; build, pull and run 0), under `contextlib.redirect_stdout` to a `StringIO`, for each of: `build_local=True`; image present; image missing (pulled); `pull_always=True` with the image present; and image present with the final `docker run` raising `KeyboardInterrupt` (returns 130). In each case it asserts the captured stdout is empty, that every `docker build` or `docker pull` call received `stdout=sys.stderr`, and that the final `docker run` call did not redirect stdout. It fails on today's code.
 - [ ] A Docker test in `TestDockerBuild` (`tests/docker_tests/test_docker_build.py`) runs `[sys.executable, "-m", "taidy", "docker", "--image", IMAGE_TAG, "--json", "unknown.flibble"]` with `cwd` set to a temporary workspace containing `unknown.flibble` and `PYTHONPATH` set to `PROJECT_ROOT`. It asserts exit 0 and that `json.loads(stdout)["not_checked"] == ["unknown.flibble: no adapter for both"]`. It fails on today's code, and the review note quotes `make test-docker` passing.
 - [ ] `make test`, `make typecheck` and `make check` pass.
 
@@ -37,3 +37,5 @@ Out of scope: forwarding `-h`, `--help` or `--version`; changing which image is 
 - 2026-11-22T13:27:52Z jolly-maroon-jay: changed dependencies, description, acceptance criteria
 - 2026-11-22T13:27:52Z jolly-maroon-jay backlog → planning
 - 2026-11-22T13:28:06Z jolly-maroon-jay planning → cold-read
+- 2026-11-22T13:29:02Z jolly-maroon-jay: changed acceptance criteria
+- 2026-11-22T13:29:02Z jolly-maroon-jay cold-read → planning
