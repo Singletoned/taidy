@@ -1,6 +1,6 @@
 ---
 title: Remove TruffleHog
-status: todo
+status: doing
 labels:
   - security
 created: 2026-11-22
@@ -84,3 +84,4 @@ Repurposed 2026-11-22 from pinning a newer TruffleHog to removing it; earlier no
 - 2026-11-22T11:24:31Z jolly-maroon-jay planning → cold-read
 - 2026-11-22T11:25:09Z jolly-maroon-jay: changed description
 - 2026-11-22T11:25:09Z jolly-maroon-jay cold-read → todo
+- 2026-11-22T11:29:09Z witty-lilac-vole todo → doing
