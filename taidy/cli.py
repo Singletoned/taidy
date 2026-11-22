@@ -768,15 +768,35 @@ def discover_files_in_directory(directory_path: str) -> list[str]:
     return sorted(discovered_files)
 
 
+def prettier_ignore_args(root: Path) -> list[str]:
+    return [
+        "--ignore-path",
+        str(root / ".gitignore"),
+        "--ignore-path",
+        str(root / ".prettierignore"),
+    ]
+
+
+def _prettier_ignore_args() -> list[str]:
+    cwd = Path.cwd()
+    return prettier_ignore_args(find_git_root(cwd) or cwd)
+
+
 # Shared command lists to reduce duplication in LINTER_MAP/FORMATTER_MAP
 _prettier_check = [
     LinterCommand(
         available=lambda: is_command_available("prettier"),
-        command=lambda files: ("prettier", ["--check", "--log-level", "error"] + files),
+        command=lambda files: (
+            "prettier",
+            ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
+        ),
     ),
     LinterCommand(
         available=lambda: is_command_available("bunx"),
-        command=lambda files: ("bunx", ["prettier", "--check", "--log-level", "error"] + files),
+        command=lambda files: (
+            "bunx",
+            ["prettier", "--check", "--log-level", "error"] + _prettier_ignore_args() + files,
+        ),
         runner="bunx",
     ),
 ]
@@ -784,12 +804,18 @@ _prettier_check = [
 _prettier_write = [
     LinterCommand(
         available=lambda: is_command_available("prettier"),
-        command=lambda files: ("prettier", ["--write", "--log-level", "error"] + files),
+        command=lambda files: (
+            "prettier",
+            ["--write", "--log-level", "error"] + _prettier_ignore_args() + files,
+        ),
         supports_directories=True,
     ),
     LinterCommand(
         available=lambda: is_command_available("bunx"),
-        command=lambda files: ("bunx", ["prettier", "--write", "--log-level", "error"] + files),
+        command=lambda files: (
+            "bunx",
+            ["prettier", "--write", "--log-level", "error"] + _prettier_ignore_args() + files,
+        ),
         supports_directories=True,
         runner="bunx",
     ),
@@ -842,7 +868,10 @@ _yaml_lint = [
     ),
     LinterCommand(
         available=lambda: is_command_available("prettier"),
-        command=lambda files: ("prettier", ["--check", "--log-level", "error"] + files),
+        command=lambda files: (
+            "prettier",
+            ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
+        ),
     ),
 ]
 
@@ -887,7 +916,7 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("prettier"),
             command=lambda files: (
                 "prettier",
-                ["--check", "--log-level", "error"] + files,
+                ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
             ),
         ),
         LinterCommand(
@@ -904,7 +933,7 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("prettier"),
             command=lambda files: (
                 "prettier",
-                ["--check", "--log-level", "error"] + files,
+                ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
             ),
         ),
     ],
@@ -921,7 +950,7 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("prettier"),
             command=lambda files: (
                 "prettier",
-                ["--check", "--log-level", "error"] + files,
+                ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
             ),
         ),
     ],
@@ -938,7 +967,7 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("prettier"),
             command=lambda files: (
                 "prettier",
-                ["--check", "--log-level", "error"] + files,
+                ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
             ),
         ),
     ],
@@ -1007,7 +1036,7 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("prettier"),
             command=lambda files: (
                 "prettier",
-                ["--check", "--log-level", "error"] + files,
+                ["--check", "--log-level", "error"] + _prettier_ignore_args() + files,
             ),
         ),
     ],
