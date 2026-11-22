@@ -1,6 +1,6 @@
 ---
 title: Say which files fail when a Prettier check fails
-status: planning
+status: cold-read
 labels:
   - bug
 depends_on:
@@ -29,3 +29,4 @@ Out of scope: `--write` commands; the `.pug` command (`TASK-1` reworks it); a ge
 - 2026-11-22T12:49:11Z jolly-maroon-jay → backlog
 - 2026-11-22T13:26:06Z jolly-maroon-jay: changed dependencies, description, acceptance criteria
 - 2026-11-22T13:26:06Z jolly-maroon-jay backlog → planning
+- 2026-11-22T13:26:24Z jolly-maroon-jay planning → cold-read
