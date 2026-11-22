@@ -1,6 +1,6 @@
 ---
 title: Stop passing the unsupported -quiet flag to actionlint
-status: error
+status: review
 labels:
   - reliability
 created: 2026-11-22
@@ -928,6 +928,8 @@ Error output:
 TASK-21 was unchanged; only committed changes are visible to `chitty run`
 ```
 
+Runner error cause (2026-11-22): `agent_command` used the `chitty.ts` pi extension, which starts a ticket only in interactive (TUI) mode, but `chitty run` starts agents with stdin from `/dev/null`, so pi exited at once and nothing changed. Fixed on `main` (`e9491bd`): `agent_command` now uses `pi -p ... {prompt}`.
+
 ## Summary
 
 Removed `-quiet` from the `.github-workflow` actionlint command (`taidy/cli.py:981`); actionlint never had that flag, so the adapter always failed. Added a unit example test pinning `("actionlint", files)` and a Docker test against the real image that first checks actionlint is present and selected. Fixed 4 shellcheck findings in workflows that actionlint now reports. Verified: `make test`, `make check`, `make typecheck` and `make test-docker` (29 tests, OK, including the new Docker test) all pass. Follow-up: `make format` rewrites Chitty ticket files (blank lines before lists), which is the `TASK-11` problem.
@@ -961,3 +963,5 @@ Removed `-quiet` from the `.github-workflow` actionlint command (`taidy/cli.py:9
 - 2026-11-22T13:51:33Z jolly-maroon-jay: changed owner
 - 2026-11-22T13:52:07Z jolly-ochre-raven: changed notes
 - 2026-11-22T13:52:07Z jolly-ochre-raven review → error
+- 2026-11-22T15:36:18Z jolly-maroon-jay: changed notes
+- 2026-11-22T15:36:18Z jolly-maroon-jay error → review
