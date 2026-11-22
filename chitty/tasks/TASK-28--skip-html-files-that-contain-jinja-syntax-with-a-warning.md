@@ -1,6 +1,6 @@
 ---
 title: Skip `.html` files that contain Jinja syntax, with a warning
-status: planning
+status: cold-read
 labels:
   - formatting
 created: 2026-11-22
@@ -56,3 +56,4 @@ Taidy already routes `*.jinja.html` to `djlint` (`JINJA_HTML_SUFFIX`, `taidy/cli
 - 2026-11-22T11:22:21Z jolly-maroon-jay backlog → cold-read
 - 2026-11-22T11:23:55Z jolly-maroon-jay: changed description, acceptance criteria
 - 2026-11-22T11:23:55Z jolly-maroon-jay cold-read → planning
+- 2026-11-22T11:24:32Z jolly-maroon-jay planning → cold-read
