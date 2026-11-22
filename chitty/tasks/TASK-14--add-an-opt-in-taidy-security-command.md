@@ -29,7 +29,12 @@ Children, one scanner each:
 
 Out of scope: checkov, which waits until a repository with containers or infrastructure code needs it. Also out of scope: creating tickets or suggestions from findings, which Chitty does itself.
 
+## Notes
+
+Merged from `TASK-27`, the original Chitty suggestion of 2026-11-11.
+
 ## History
 
 - 2026-11-22T09:58:10Z jolly-maroon-jay → backlog
 - 2026-11-22T09:58:41Z jolly-maroon-jay: changed description
+- 2026-11-22T11:05:55Z jolly-maroon-jay: changed notes
