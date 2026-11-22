@@ -1,6 +1,6 @@
 ---
 title: Remove TruffleHog
-status: planning
+status: cold-read
 labels:
   - security
 created: 2026-11-22
@@ -81,3 +81,4 @@ Repurposed 2026-11-22 from pinning a newer TruffleHog to removing it; earlier no
 - 2026-11-22T11:22:20Z jolly-maroon-jay backlog → cold-read
 - 2026-11-22T11:24:11Z jolly-maroon-jay: changed description, acceptance criteria
 - 2026-11-22T11:24:11Z jolly-maroon-jay cold-read → planning
+- 2026-11-22T11:24:31Z jolly-maroon-jay planning → cold-read
