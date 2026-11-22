@@ -1,6 +1,6 @@
 ---
 title: Add `taidy security` with bandit findings
-status: planning
+status: todo
 labels:
   - security
 depends_on:
@@ -70,3 +70,4 @@ pip-audit, `npm audit`, trivy and checkov (other children of `TASK-14`); bandit 
 - 2026-11-22T10:02:13Z jolly-maroon-jay planning → cold-read
 - 2026-11-22T10:03:37Z jolly-maroon-jay: changed description, acceptance criteria
 - 2026-11-22T10:03:37Z jolly-maroon-jay cold-read → planning
+- 2026-11-22T10:03:47Z jolly-maroon-jay planning → todo
