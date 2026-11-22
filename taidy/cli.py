@@ -60,7 +60,7 @@ DIRECTORY_PROCESSING_TEXT = """Directory Processing:
   __pycache__/ are automatically ignored."""
 
 SUPPORTED_LANGUAGES_TEXT = """Supported file types and linters:
-  Python:       ruff → uvx ruff → black → flake8 → pylint → python -m py_compile
+  Python:       ruff → black → flake8 → pylint → python -m py_compile → uvx ruff
   JavaScript:   eslint → prettier → node --check
   TypeScript:   eslint → tsc --noEmit → prettier
   Go:           gofmt
@@ -866,16 +866,16 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             available=lambda: is_command_available("pylint"),
             command=lambda files: ("pylint", ["--quiet"] + files),
         ),
+        LinterCommand(
+            available=lambda: is_command_available("python"),
+            command=lambda files: ("python", ["-m", "py_compile"] + files),
+        ),
         # Prefer every installed PATH tool over the transient uvx runner.
         LinterCommand(
             available=lambda: is_command_available("uvx"),
             command=lambda files: ("uvx", ["ruff", "check", "--quiet"] + files),
             supports_directories=True,
             runner="uvx",
-        ),
-        LinterCommand(
-            available=lambda: is_command_available("python"),
-            command=lambda files: ("python", ["-m", "py_compile"] + files),
         ),
     ],
     ".js": [

@@ -22,8 +22,8 @@ class TestPythonLint(DockerTestCase):
     def test_lint_with_ruff(self):
         self.assert_python_tool("python311", "lint poorly_formatted.py", "ruff")
 
-    def test_lint_with_uv_fallback(self):
-        self.assert_python_tool("python311-uv", "lint poorly_formatted.py", "uvx")
+    def test_lint_prefers_python_to_uv_fallback(self):
+        self.assert_python_tool("python311-uv", "lint poorly_formatted.py", "python")
 
     def test_lint_with_black_fallback(self):
         self.assert_python_tool("python311-black", "lint poorly_formatted.py", "black")

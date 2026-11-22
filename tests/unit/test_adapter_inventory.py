@@ -46,7 +46,7 @@ class AdapterInventory:
 # - not-suggested: no current installation recommendation exists.
 ADAPTER_INVENTORY: dict[str, AdapterInventory] = {
     ".py": AdapterInventory(
-        ("ruff", "black", "flake8", "pylint", "uvx", "python"),
+        ("ruff", "black", "flake8", "pylint", "python", "uvx"),
         ("ruff", "black", "uvx"),
         "supported",
         "suggestion-only",
@@ -233,6 +233,13 @@ class TestAdapterInventory(unittest.TestCase):
         ):
             result = process_files(["app.py"], Mode.LINT)
         self.assertEqual(result.tools_used, ["black"])
+
+        with patch(
+            "taidy.cli.is_command_available",
+            side_effect=lambda command: command in {"python", "uvx"},
+        ):
+            result = process_files(["app.py"], Mode.LINT)
+        self.assertEqual(result.tools_used, ["python"])
 
         mock_execute.reset_mock()
         with patch("taidy.cli.is_command_available", side_effect=lambda command: command == "uvx"):
