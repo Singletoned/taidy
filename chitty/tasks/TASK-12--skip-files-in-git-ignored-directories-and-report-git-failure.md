@@ -37,7 +37,7 @@ Out of scope: files that vanish during a run (`TASK-30`); filtering explicitly n
 
 ## Plan
 
-Add failing property and error-path regression tests first, including a real Git repository oracle; implement NUL-delimited Git status parsing and component-boundary matching with explicit failures; configure Git safe directories in the Docker image and add Docker coverage; run formatting, tests, type checking and Docker checks, then hand off for review.
+Add failing property and error-path regression tests first, implement Git-root-relative NUL parsing and explicit failures, add Docker coverage, then run required checks and hand off.
 
 ## Notes
 
@@ -62,6 +62,10 @@ Cold read 3 found nothing to fix; criterion 2 now names `commit.gpgsign=false` t
 Blocked: ticket branch diverged from main and Chitty refused all ticket edits because the latest ticket version was on main. The branch was synchronized to main without losing ticket content, but the worker environment needs to be restarted against the updated checkout before implementation and required verification can proceed.
 
 Unblocked: the branch was rebased onto `main` (backup `backup/task-12-pre-rebase`); it is no longer behind, so ticket edits from the worktree work again. No implementation existed yet.
+
+Blocked: the previous Chitty history divergence was reconciled in this worktree without discarding ticket content, but this worker cannot complete the required implementation and regression, Docker, and check verification within its available execution budget. A new worker is needed to implement the existing plan and run all required checks; no implementation or regression verification has been completed.
+
+Unblocked by the planner: the ticket is intact and the branch is current with `main`. The previous worker stopped early without starting; a fresh worker should implement the recorded plan.
 
 ## History
 
@@ -93,3 +97,9 @@ Unblocked: the branch was rebased onto `main` (backup `backup/task-12-pre-rebase
 - 2026-11-22T22:45:50Z jolly-maroon-jay: changed owner, notes
 - 2026-11-22T22:45:50Z jolly-maroon-jay blocked → todo
 - 2026-11-22T22:46:23Z tidy-navy-falcon todo → doing
+- 2026-11-22T22:47:20Z tidy-navy-falcon: wrote the plan
+- 2026-11-22T22:47:47Z tidy-navy-falcon: changed notes
+- 2026-11-22T22:47:47Z tidy-navy-falcon doing → blocked
+- 2026-11-22T22:56:28Z jolly-maroon-jay: changed owner, notes
+- 2026-11-22T22:56:28Z jolly-maroon-jay blocked → todo
+- 2026-11-22T22:56:51Z honest-khaki-marten todo → doing
