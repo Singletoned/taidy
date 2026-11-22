@@ -3,7 +3,6 @@ title: Stop passing the unsupported -quiet flag to actionlint
 status: review
 labels:
   - reliability
-owner: claude
 created: 2026-11-22
 ---
 
@@ -949,3 +948,4 @@ Removed `-quiet` from the `.github-workflow` actionlint command (`taidy/cli.py:9
 - 2026-11-22T12:49:42Z tidy-yellow-puffin review → doing
 - 2026-11-22T12:54:09Z jolly-maroon-jay: changed notes
 - 2026-11-22T12:54:09Z jolly-maroon-jay doing → review
+- 2026-11-22T13:51:33Z jolly-maroon-jay: changed owner
