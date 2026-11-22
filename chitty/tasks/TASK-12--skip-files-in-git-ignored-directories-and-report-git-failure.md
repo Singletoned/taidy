@@ -1,6 +1,6 @@
 ---
 title: Skip files in Git-ignored directories and report Git failures
-status: todo
+status: doing
 labels:
   - reliability
 priority: high
@@ -111,3 +111,4 @@ Unblocked again: the stop was caused by branch/main ticket divergence (planner e
 - 2026-11-22T22:57:46Z honest-khaki-marten doing → blocked
 - 2026-11-22T22:58:53Z jolly-maroon-jay: changed owner, notes
 - 2026-11-22T22:58:53Z jolly-maroon-jay blocked → todo
+- 2026-11-22T23:01:49Z upbeat-quartz-urchin todo → doing
