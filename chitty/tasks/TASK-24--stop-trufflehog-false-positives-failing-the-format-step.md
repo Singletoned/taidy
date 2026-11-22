@@ -1,6 +1,8 @@
 ---
 title: Stop trufflehog false positives failing the format step
 status: backlog
+labels:
+  - security
 created: 2026-11-22
 ---
 
@@ -12,7 +14,10 @@ Seen from `echonomicon` with `taidy` 0.1.2 and `trufflehog` 3.95.9. The `truffle
 
 Suggestion origin: echonomicon
 
+Confirmed 2026-11-22: `_get_trufflehog_command` (`taidy/cli.py:648`) passes no `--no-verification` and no `--results` filter, so trufflehog verifies by default: it sends candidate strings to each detector vendor API (here Lob). Git mode uses `--max-depth=1`, which explains why a checkout only flags lines touched by the latest commit while an extracted archive (filesystem mode) scans everything.
+
 ## History
 
 - 2026-11-22T11:05:03Z jolly-maroon-jay → backlog
 - 2026-11-22T11:05:03Z jolly-maroon-jay: changed notes
+- 2026-11-22T11:06:42Z jolly-maroon-jay: changed labels, notes
