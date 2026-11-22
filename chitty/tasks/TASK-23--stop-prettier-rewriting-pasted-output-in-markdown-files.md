@@ -18,7 +18,12 @@ Option 1 or 2 fixes it for any project. Option 3 relies on every agent writing f
 
 Suggestion origin: echonomicon
 
+## Summary
+
+Duplicate of `TASK-11`; details merged into its notes.
+
 ## History
 
 - 2026-11-22T11:05:03Z jolly-maroon-jay → backlog
 - 2026-11-22T11:05:03Z jolly-maroon-jay: changed notes
+- 2026-11-22T11:06:14Z jolly-maroon-jay: changed summary
