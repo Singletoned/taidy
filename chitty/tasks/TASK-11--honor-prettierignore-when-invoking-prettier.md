@@ -1,6 +1,6 @@
 ---
 title: Honor `.prettierignore` when invoking Prettier
-status: planning
+status: todo
 labels:
   - formatting
 priority: high
@@ -45,3 +45,4 @@ Merged from `TASK-23` (echonomicon suggestion): `prettier` strips leading indent
 - 2026-11-22T13:29:32Z jolly-maroon-jay planning → cold-read
 - 2026-11-22T13:30:31Z jolly-maroon-jay: changed description, acceptance criteria
 - 2026-11-22T13:30:31Z jolly-maroon-jay cold-read → planning
+- 2026-11-22T13:30:31Z jolly-maroon-jay planning → todo
