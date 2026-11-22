@@ -588,6 +588,8 @@ make: *** [check] Error 1
 
 Runner error cause (16:18): the branch predated `TASK-21` landing, so `make check` on it still saw the workflow shellcheck findings. Rebased onto `main` (ticket-file conflicts resolved by keeping this branch's copy); `make check` now exits 0 here.
 
+The PATH python versus uvx regression failed before the fix: expected python but selected uvx.
+
 ## Summary
 
 Handoff: replaced nonexistent setup guidance with `taidy suggest` and regression-tested command dispatch. Strengthened security Docker outcomes for both clean scans and detected secrets; corrected the scan invocation so tests actually run trufflehog. Verification: make format, make check, make typecheck, make test-docker all passed; 28 Docker tests. PATH-first fallback and runner catalogue coverage also pass. Bootstrap/setup policy remains deferred to TASK-8. Commit: 575c557 (Task: TASK-4).
@@ -632,3 +634,4 @@ Handoff: replaced nonexistent setup guidance with `taidy suggest` and regression
 - 2026-11-22T16:20:03Z jolly-maroon-jay error → todo
 - 2026-11-22T16:24:11Z open-silver-badger todo → doing
 - 2026-11-22T16:25:07Z open-silver-badger: wrote the plan
+- 2026-11-22T16:25:34Z open-silver-badger: changed notes
