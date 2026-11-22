@@ -30,7 +30,7 @@ Use the catalogue to distinguish processed, finding, failed, unsupported, and un
 
 ## Plan
 
-1. Update unavailable-coverage guidance to point to the existing `taidy suggest` command, and add a dispatch regression test proving it does not process paths. 2. Correct the security Docker assertions to require successful scan outcomes and verify failures are rejected. 3. Re-run focused regression tests, then make format, check, typecheck, and Docker tests; inspect and commit only ticket implementation changes.
+Regression-test PATH python against uvx before correcting selection, update README guidance, and run required checks.
 
 ## Notes
 
@@ -631,3 +631,4 @@ Handoff: replaced nonexistent setup guidance with `taidy suggest` and regression
 - 2026-11-22T16:20:03Z jolly-maroon-jay: changed owner, notes
 - 2026-11-22T16:20:03Z jolly-maroon-jay error → todo
 - 2026-11-22T16:24:11Z open-silver-badger todo → doing
+- 2026-11-22T16:25:07Z open-silver-badger: wrote the plan
