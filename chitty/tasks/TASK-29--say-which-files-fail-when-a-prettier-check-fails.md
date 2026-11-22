@@ -32,6 +32,10 @@ Add inventory and Docker regression tests, verify failures, update Prettier chec
 
 Both new regression tests failed before the fix: inventory log level mismatch and Docker missing [warn] bad.md.
 
+## Summary
+
+Prettier checks now report warning filenames; write commands remain quiet. Both regression tests failed before the fix. Verified make test, make typecheck, make check and make test-docker (32 tests passed). No follow-ups.
+
 ## History
 
 - 2026-11-22T12:49:11Z jolly-maroon-jay → backlog
@@ -47,3 +51,4 @@ Both new regression tests failed before the fix: inventory log level mismatch an
 - 2026-11-22T16:54:08Z sunny-khaki-jay todo → doing
 - 2026-11-22T16:54:21Z sunny-khaki-jay: wrote the plan
 - 2026-11-22T16:54:51Z sunny-khaki-jay: changed notes
+- 2026-11-22T16:57:21Z sunny-khaki-jay: changed summary
