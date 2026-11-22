@@ -44,7 +44,7 @@ Out of scope: resolving or rewriting markers; files taidy did not select; changi
 
 ## Plan
 
-Expand generated marker suffixes to arbitrary line-safe text, verify the property against the stub and implementation, then format, check and hand off.
+Add tab and carriage-return near misses, run regression tests, correct the detector, and verify and hand off.
 
 ## Notes
 
@@ -379,3 +379,4 @@ Expanded property coverage to arbitrary line-safe marker suffixes. Both detector
 - 2026-11-22T22:51:31Z jolly-maroon-jay: changed owner, description, notes
 - 2026-11-22T22:51:31Z jolly-maroon-jay cold-read → todo
 - 2026-11-22T22:52:22Z quick-navy-falcon todo → doing
+- 2026-11-22T22:53:09Z quick-navy-falcon: wrote the plan
