@@ -32,7 +32,7 @@ Out of scope: a new ignore language; applying `.prettierignore` to other tools; 
 
 ## Plan
 
-Add failing inventory and Docker regression tests, then pass root ignore paths to Prettier commands, document behavior, and run required checks.
+Independently demonstrate the Docker format regression against the original implementation, restore the fix, and rerun required checks before review.
 
 ## Notes
 
@@ -74,3 +74,4 @@ Added root ignore arguments for Prettier and documented their scope. Inventory r
 - 2026-11-22T16:36:41Z friendly-umber-ibis doing → review
 - 2026-11-22T16:39:01Z golden-pearl-vole: changed acceptance criteria, notes
 - 2026-11-22T16:39:01Z golden-pearl-vole review → doing
+- 2026-11-22T16:40:11Z tidy-ebony-quail: wrote the plan
