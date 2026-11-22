@@ -12,7 +12,12 @@ Requested from `echonomicon`, whose `TASK-42` wants `taidy` in its `dev` extra r
 
 Suggestion origin: echonomicon
 
+## Summary
+
+Duplicate of `TASK-13`; details merged into its notes.
+
 ## History
 
 - 2026-11-22T11:05:03Z jolly-maroon-jay → backlog
 - 2026-11-22T11:05:03Z jolly-maroon-jay: changed notes
+- 2026-11-22T11:06:15Z jolly-maroon-jay: changed summary
