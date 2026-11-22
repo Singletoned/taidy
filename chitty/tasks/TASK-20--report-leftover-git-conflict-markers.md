@@ -12,7 +12,12 @@ A merge in Chitty committed a lone `<<<<<<< HEAD` line to `README.md` (`defcbf3`
 
 Suggestion origin: chitty
 
+## Summary
+
+Duplicate of `TASK-10`; details merged into its notes.
+
 ## History
 
 - 2026-11-22T11:05:02Z jolly-maroon-jay → backlog
 - 2026-11-22T11:05:02Z jolly-maroon-jay: changed notes
+- 2026-11-22T11:06:08Z jolly-maroon-jay: changed summary
