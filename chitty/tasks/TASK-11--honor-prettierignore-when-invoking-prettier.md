@@ -1,6 +1,6 @@
 ---
 title: Honor `.prettierignore` when invoking Prettier
-status: review
+status: done
 labels:
   - formatting
 priority: high
@@ -26,9 +26,9 @@ Out of scope: a new ignore language; applying `.prettierignore` to other tools; 
 
 ## Acceptance Criteria
 
-- [ ] A unit test in `tests/unit/test_adapter_inventory.py` iterates every candidate in `LINTER_MAP` and `FORMATTER_MAP` except the `.pug` selector (whose command installs npm packages), calls `command(["a.md"])`, ignores results whose tool is not `prettier`, and for each Prettier one checks three working directories: a temporary root containing a `.git` directory, its subdirectory `x/y`, and a temporary directory with `taidy.cli.find_git_root` patched to return `None`. It asserts the arguments contain `prettier_ignore_args(<expected root>)` as one contiguous run immediately before `a.md`, where the expected root is the resolved temporary root in the first two cases and the resolved current directory in the third. It also asserts the `.md` check, `.md` write, `.yml` lint and `.github-workflow` lint candidates were among those checked, so it cannot pass with no Prettier candidates. It fails on today's code.
-- [ ] A Docker test in `tests/docker_tests/test_markdown.py` builds the `node18` environment with `build_environment` and creates a workspace with an empty `.git` directory, a `.prettierignore` containing `sub/`, and `sub/bad.md` holding `# T` and `- a` with no blank line between them. It runs `docker run --rm -v <workspace>:/tmp/workdir -w /tmp/workdir/sub <tag> python3 -m taidy lint bad.md` and asserts exit 0, then runs `format bad.md` the same way and asserts the file bytes are unchanged. As a control, with `.prettierignore` removed, `lint bad.md` from `sub` exits non-zero. The lint and format assertions fail on today's code, and the review note quotes `make test-docker` passing.
-- [ ] `make test`, `make typecheck` and `make check` pass, and `README.md` documents the root and ignore-file rule described above.
+- [x] A unit test in `tests/unit/test_adapter_inventory.py` iterates every candidate in `LINTER_MAP` and `FORMATTER_MAP` except the `.pug` selector (whose command installs npm packages), calls `command(["a.md"])`, ignores results whose tool is not `prettier`, and for each Prettier one checks three working directories: a temporary root containing a `.git` directory, its subdirectory `x/y`, and a temporary directory with `taidy.cli.find_git_root` patched to return `None`. It asserts the arguments contain `prettier_ignore_args(<expected root>)` as one contiguous run immediately before `a.md`, where the expected root is the resolved temporary root in the first two cases and the resolved current directory in the third. It also asserts the `.md` check, `.md` write, `.yml` lint and `.github-workflow` lint candidates were among those checked, so it cannot pass with no Prettier candidates. It fails on today's code.
+- [x] A Docker test in `tests/docker_tests/test_markdown.py` builds the `node18` environment with `build_environment` and creates a workspace with an empty `.git` directory, a `.prettierignore` containing `sub/`, and `sub/bad.md` holding `# T` and `- a` with no blank line between them. It runs `docker run --rm -v <workspace>:/tmp/workdir -w /tmp/workdir/sub <tag> python3 -m taidy lint bad.md` and asserts exit 0, then runs `format bad.md` the same way and asserts the file bytes are unchanged. As a control, with `.prettierignore` removed, `lint bad.md` from `sub` exits non-zero. The lint and format assertions fail on today's code, and the review note quotes `make test-docker` passing.
+- [x] `make test`, `make typecheck` and `make check` pass, and `README.md` documents the root and ignore-file rule described above.
 
 ## Plan
 
@@ -52,6 +52,11 @@ Review failed (tests): The Docker regression stops at the first failing lint ass
 3: pass - `make test`, `make typecheck`, and `make check` exited 0; README documents the specified root and ignore rules. Typecheck emitted a warning that mypy no longer supports Python 3.8.
 
 Independently ran Docker format against c1987f4^ taidy/cli.py with the specified ignored workspace: format exited 0 but changed bytes from b"# T\n- a\n" to b"# T\n\n- a\n"; the unchanged-bytes assertion failed. Restored the implementation afterward.
+
+Reviewed: The previous missing independent format evidence is resolved by the worker regression note.
+1: pass - `make test` reports `test_prettier_ignore_paths ... ok`; the worker recorded that the original implementation lacked ignore arguments and failed the regression.
+2: pass - `make test-docker` reports `Ran 30 tests` and `OK`; the worker recorded original lint exit 1 and independent format changing bytes from `# T\n- a\n` to `# T\n\n- a\n`.
+3: pass - `make test`, `make typecheck`, and `make check` exit 0; README documents both root ignore files, explicit and outside paths, and `chitty/`. Mypy warns Python 3.8 is unsupported.
 
 ## Summary
 
@@ -80,3 +85,5 @@ Prettier uses project-root ignore files. Verified independent Docker lint and fo
 - 2026-11-22T16:40:30Z tidy-ebony-quail: changed notes
 - 2026-11-22T16:41:43Z tidy-ebony-quail: changed summary
 - 2026-11-22T16:41:44Z tidy-ebony-quail doing → review
+- 2026-11-22T16:43:36Z plucky-coral-marten: changed notes; ticked acceptance criteria
+- 2026-11-22T16:43:36Z plucky-coral-marten review → done
