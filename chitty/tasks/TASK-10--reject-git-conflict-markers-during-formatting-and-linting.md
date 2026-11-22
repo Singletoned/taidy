@@ -1,6 +1,6 @@
 ---
 title: Reject Git conflict markers during formatting and linting
-status: doing
+status: review
 labels:
   - reliability
 priority: high
@@ -384,3 +384,4 @@ Added tab and carriage-return near misses to the generated property. Existing de
 - 2026-11-22T22:53:09Z quick-navy-falcon: wrote the plan
 - 2026-11-22T22:53:35Z quick-navy-falcon: changed notes
 - 2026-11-22T22:53:36Z quick-navy-falcon: changed summary
+- 2026-11-22T22:53:38Z quick-navy-falcon doing → review
