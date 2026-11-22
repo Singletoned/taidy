@@ -1,6 +1,6 @@
 ---
 title: Remove TruffleHog
-status: cold-read
+status: todo
 labels:
   - security
 created: 2026-11-22
@@ -42,7 +42,7 @@ Property testing uses Hypothesis, with `@given` inside `unittest.TestCase` and `
 
 The property matches an old implementation: Taidy behaves the same whether `trufflehog` is available or not.
 - Generate directory trees. Create each one in a fresh `tempfile.TemporaryDirectory()` outside any Git checkout, inside the `@given` body.
-- Draw file names from a mix of supported extensions (such as `.py` and `.md`), unsupported ones (`.txt`, `.xml`, `.sql`, `.tf`), and `.env.local`-style names. The bare name `.env` is already skipped by discovery today. Some examples must hold only unsupported names.
+- Draw file names from a mix of supported extensions (such as `.py` and `.md`), unsupported ones (`.txt`, `.xml`, `.sql`, `.log`), and `.env.local`-style names. The bare name `.env` is already skipped by discovery today. Some examples must hold only unsupported names.
 - Patch `taidy.cli.is_command_available` to return `True` for every command, except that `trufflehog` is present in one run and absent in the other. Do not touch `_command_availability_cache`.
 - Patch `taidy.cli.execute_batched_command` with `return_value=0`.
 - Compare, between the two runs:
@@ -51,7 +51,7 @@ The property matches an old implementation: Taidy behaves the same whether `truf
   - `execute_batched_command.call_args_list`.
 - It fails today: a tree of `a.txt` and `b.xml` is discovered and sent to trufflehog only when it is present.
 
-Add one example test for the path that skips discovery. Patch `discover_files_in_directory` to return `[".env.local", "x.sql", "x.txt"]` for a single directory input, with only `trufflehog` available. Assert that `trufflehog` is not in `tools_used`, that `execute_batched_command` is not called, and that `not_checked` lists the three files. It fails today; `test_security_selector_dispatches_for_a_single_directory` shows today's behaviour.
+Add one example test for the path that skips discovery. Patch `discover_files_in_directory` to return `[".env.local", "x.sql", "x.txt"]` for a single directory input, with `os.path.isdir` and `os.path.exists` patched and only `trufflehog` available, and call `process_files(["fixture-directory"], Mode.LINT)`. Assert that `trufflehog` is not in `tools_used`, that `execute_batched_command` is not called, and that `result.not_checked == [".env.local: no adapter for lint", "x.sql: no adapter for lint", "x.txt: no adapter for lint"]`. It fails today; `test_security_selector_dispatches_for_a_single_directory` shows today's behaviour.
 
 Out of scope: adding another secret scanner (`TASK-18`); `taidy security` (`TASK-14`).
 
@@ -82,3 +82,5 @@ Repurposed 2026-11-22 from pinning a newer TruffleHog to removing it; earlier no
 - 2026-11-22T11:24:11Z jolly-maroon-jay: changed description, acceptance criteria
 - 2026-11-22T11:24:11Z jolly-maroon-jay cold-read → planning
 - 2026-11-22T11:24:31Z jolly-maroon-jay planning → cold-read
+- 2026-11-22T11:25:09Z jolly-maroon-jay: changed description
+- 2026-11-22T11:25:09Z jolly-maroon-jay cold-read → todo
