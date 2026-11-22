@@ -28,8 +28,11 @@ The suggested implementation must first run the new regression tests against the
 
 Found while planning `TASK-15`: `get_git_ignored_files` (`taidy/cli.py:590`) parses `git status --ignored --porcelain=v1`, which reports a wholly ignored directory as one `!! ignored/` line, so `discover_files_in_directory` still returns `ignored/x.py`. It also swallows `OSError` (for example no `git` on `PATH`) at debug level, so ignore rules silently stop applying. `TASK-15` depends on this.
 
+Merged from `TASK-26` (circuitry suggestion, 2026-10-31): `mate format` ran while `mate dev` regenerated gitignored `output/`; `_changed_format_batches` raised `FileNotFoundError: output/2026-11.html` from `Path(file).read_bytes()` (then `cli.py:1358`). Respecting `.gitignore` for whole directories would have avoided it.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
 - 2026-11-22T10:01:28Z jolly-maroon-jay: changed notes
 - 2026-11-22T10:03:38Z jolly-maroon-jay: changed acceptance criteria
+- 2026-11-22T11:05:54Z jolly-maroon-jay: changed notes
