@@ -1,6 +1,6 @@
 ---
 title: Forward `--json` and other global flags through `taidy docker`
-status: review
+status: done
 labels:
   - security
 depends_on:
@@ -45,6 +45,13 @@ The Docker JSON regression failed against the original code with JSONDecodeError
 
 Regression tests failed before the fix: split stub raised NotImplementedError, forwarding and host stdout unit tests failed, and the Docker JSON test raised JSONDecodeError. make test-docker passes 30 tests after the fix. make format also reformatted chitty.toml; that out-of-scope formatting was reverted.
 
+Reviewed: All criteria verified; prior implementation notes record the pre-fix failures.
+1: pass - make test: test_split OK; prior note records NotImplementedError with stub.
+2: pass - make test: test_docker_forwarding OK; prior note records failure before fix.
+3: pass - make test: test_docker_stdout OK in all five cases; prior note records failure before fix.
+4: pass - make test-docker: Ran 31 tests, OK, including test_docker_json_stdout; prior note records JSONDecodeError before fix.
+5: pass - make test, make typecheck and make check exited 0; typecheck printed Success: no issues found, and check printed All checks passed.
+
 ## Summary
 
 Forward global flags into Docker and keep host progress on stderr. Added Hypothesis properties, host-output cases and Docker JSON regression. Verified make test, make typecheck, make check and make test-docker (30 tests). All regressions failed before the fix.
@@ -66,3 +73,5 @@ Forward global flags into Docker and keep host progress on stderr. Added Hypothe
 - 2026-11-22T16:47:20Z kind-amber-newt: changed notes
 - 2026-11-22T16:47:21Z kind-amber-newt: changed summary
 - 2026-11-22T16:47:22Z kind-amber-newt doing → review
+- 2026-11-22T16:49:47Z mellow-white-yellowhammer: changed notes
+- 2026-11-22T16:49:47Z mellow-white-yellowhammer review → done
