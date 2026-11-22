@@ -31,6 +31,10 @@ Out of scope: forwarding `-h`, `--help` or `--version`; changing which image is 
 - [ ] A Docker test in `TestDockerBuild` (`tests/docker_tests/test_docker_build.py`) runs `[sys.executable, "-m", "taidy", "docker", "--image", IMAGE_TAG, "--json", "unknown.flibble"]` with `cwd` set to a temporary workspace containing `unknown.flibble` and `PYTHONPATH` set to `PROJECT_ROOT`. It asserts exit 0 and that `json.loads(stdout)["not_checked"] == ["unknown.flibble: no adapter for both"]`. It fails on today's code, and the review note quotes `make test-docker` passing.
 - [ ] `make test`, `make typecheck` and `make check` pass.
 
+## Plan
+
+Add property and Docker regression coverage, verify failures, then split and forward global flags and route host Docker output to stderr. Run formatting and required checks.
+
 ## History
 
 - 2026-11-22T10:01:29Z jolly-maroon-jay → backlog
@@ -41,3 +45,4 @@ Out of scope: forwarding `-h`, `--help` or `--version`; changing which image is 
 - 2026-11-22T13:29:02Z jolly-maroon-jay cold-read → planning
 - 2026-11-22T13:29:03Z jolly-maroon-jay planning → todo
 - 2026-11-22T16:42:50Z kind-amber-newt todo → doing
+- 2026-11-22T16:43:28Z kind-amber-newt: wrote the plan
