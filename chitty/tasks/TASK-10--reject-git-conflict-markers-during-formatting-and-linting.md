@@ -1,6 +1,6 @@
 ---
 title: Reject Git conflict markers during formatting and linting
-status: planning
+status: cold-read
 labels:
   - reliability
 priority: high
@@ -53,3 +53,4 @@ Decision 2026-11-22 (maintainer): ignore `=======` lines entirely.
 - 2026-11-22T12:48:45Z jolly-maroon-jay: changed description, acceptance criteria, notes
 - 2026-11-22T13:23:07Z jolly-maroon-jay: changed description, acceptance criteria
 - 2026-11-22T13:23:07Z jolly-maroon-jay backlog → planning
+- 2026-11-22T13:23:15Z jolly-maroon-jay planning → cold-read
