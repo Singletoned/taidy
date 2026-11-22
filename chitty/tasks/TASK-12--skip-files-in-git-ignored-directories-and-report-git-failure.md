@@ -1,6 +1,6 @@
 ---
 title: Skip files in Git-ignored directories and report Git failures
-status: planning
+status: cold-read
 labels:
   - reliability
 priority: high
@@ -41,6 +41,8 @@ Found while planning `TASK-15`: `get_git_ignored_files` (`taidy/cli.py:590`) par
 
 Merged from `TASK-26` (circuitry suggestion, 2026-10-31): `mate format` ran while `mate dev` regenerated gitignored `output/`; `_changed_format_batches` raised `FileNotFoundError: output/2026-11.html` from `Path(file).read_bytes()` (then `cli.py:1358`). Respecting `.gitignore` for whole directories would have avoided it.
 
+Split 2026-11-22: the files-vanishing-mid-run half (the `TASK-26` crash in `_changed_format_batches`) moved to `TASK-30`; this ticket keeps Git-ignored directories and Git failures.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -49,3 +51,5 @@ Merged from `TASK-26` (circuitry suggestion, 2026-10-31): `mate format` ran whil
 - 2026-11-22T11:05:54Z jolly-maroon-jay: changed notes
 - 2026-11-22T13:31:09Z jolly-maroon-jay: changed title, dependencies, description, acceptance criteria
 - 2026-11-22T13:31:09Z jolly-maroon-jay backlog → planning
+- 2026-11-22T13:31:26Z jolly-maroon-jay: changed notes
+- 2026-11-22T13:31:26Z jolly-maroon-jay planning → cold-read
