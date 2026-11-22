@@ -1,6 +1,6 @@
 ---
 title: Report run coverage and add reviewed transient fallbacks
-status: review
+status: done
 labels:
   - agent-first
 priority: high
@@ -24,7 +24,7 @@ Use the catalogue to distinguish processed, finding, failed, unsupported, and un
 
 - [x] Default output has a compact final summary of unavailable recognized file groups and one `taidy suggest` installation-guidance hint. The hint must name the existing command, never `taidy setup`; test that command dispatch reaches suggestions rather than path processing.
 - [x] Unavailable recognized files exit zero; tool findings and infrastructure failures retain non-zero exits.
-- [ ] PATH remains preferred over declared transient runners.
+- [x] PATH remains preferred over declared transient runners.
 - [x] Affected Docker tests verify outcomes rather than incidental log text.
 - [x] Catalogue declares each candidate's runner (PATH, `uvx`, `bunx`), moved from `TASK-3`.
 
@@ -590,6 +590,13 @@ Runner error cause (16:18): the branch predated `TASK-21` landing, so `make chec
 
 The PATH python versus uvx regression failed before the fix: expected python but selected uvx.
 
+Reviewed: Previous PATH priority and security test findings are resolved; no new defects found. make check, make typecheck and make test-docker passed (34 unit, 13 integration, 29 Docker tests); mypy warns that its configured Python 3.8 is unsupported.
+1: pass - make check passed summary and suggest dispatch tests; earlier follow-up note records summary test failed before hint change.
+2: pass - make check passed unavailable, finding and infrastructure failure tests.
+3: pass - make check passed PATH versus uvx and bunx selection tests; worker note records python versus uvx regression failed before fix (expected python, selected uvx).
+4: pass - make test-docker passed 29 tests including structured outcomes and secret finding exit 183; earlier follow-up notes old security test did not invoke trufflehog.
+5: pass - make check passed catalogue candidate runner inventory assertions.
+
 ## Summary
 
 PATH python now precedes uvx for linting; README points to taidy suggest. The unit regression failed before the fix and passes afterward. make format, make check, make typecheck and make test-docker passed (29 Docker tests). Mypy reports the existing unsupported Python 3.8 configuration warning. Formatter changes to chitty.toml were reverted as prohibited.
@@ -637,3 +644,5 @@ PATH python now precedes uvx for linting; README points to taidy suggest. The un
 - 2026-11-22T16:25:34Z open-silver-badger: changed notes
 - 2026-11-22T16:27:57Z open-silver-badger: changed summary
 - 2026-11-22T16:28:05Z open-silver-badger doing → review
+- 2026-11-22T16:30:20Z plucky-zinc-zander: changed notes; ticked acceptance criteria
+- 2026-11-22T16:30:20Z plucky-zinc-zander review → done
