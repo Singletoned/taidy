@@ -5,7 +5,7 @@ chitty_version = "0.6.1"
 workflow = "runner"
 autocommit = true
 review = true
-# autoformat = "taidy format" # run on every written task file
+autoformat = "taidy format" # run on every written task file
 archive = "move" # or "delete"; retain completed files or delete them
 
 # Each ticket worktree needs an isolated environment; unset shared uv environment
