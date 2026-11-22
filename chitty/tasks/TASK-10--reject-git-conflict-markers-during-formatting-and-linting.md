@@ -1,6 +1,6 @@
 ---
 title: Reject Git conflict markers during formatting and linting
-status: review
+status: done
 labels:
   - reliability
 priority: high
@@ -339,6 +339,12 @@ Cold read 3 found only a stale claim (Hypothesis is already installed), now corr
 
 The expanded property fails against a splitlines mutant, confirming the lone carriage-return regression coverage. The existing implementation passes without modification. Rebased onto main, retaining the latest main ticket record during task-file conflicts.
 
+Reviewed: Previous suffix coverage and setext requirement findings are resolved.
+1: pass - make check passed both properties; worker recorded both failing with NotImplementedError and the expanded property failing with a splitlines mutant.
+2: pass - make check passed test_preflight; earlier review recorded failure with the detector patched to return an empty list.
+3: pass - make check passed the subprocess integration test; worker recorded failure with preflight removed. The revised setext criterion checks absence of marker findings.
+4: pass - make check passed dry-run and directory tests; worker recorded directory failure with preflight removed. make typecheck passed.
+
 ## Summary
 
 Added tab and carriage-return near misses to the generated property. Existing detector passes; splitlines mutant fails. Ran chitty fix, make format, make check, and make typecheck. No follow-ups.
@@ -385,3 +391,5 @@ Added tab and carriage-return near misses to the generated property. Existing de
 - 2026-11-22T22:53:35Z quick-navy-falcon: changed notes
 - 2026-11-22T22:53:36Z quick-navy-falcon: changed summary
 - 2026-11-22T22:53:38Z quick-navy-falcon doing → review
+- 2026-11-22T22:55:00Z youthful-white-badger: changed notes
+- 2026-11-22T22:55:00Z youthful-white-badger review → done
