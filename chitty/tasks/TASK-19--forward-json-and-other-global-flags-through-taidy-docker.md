@@ -1,6 +1,6 @@
 ---
 title: Forward `--json` and other global flags through `taidy docker`
-status: doing
+status: review
 labels:
   - security
 depends_on:
@@ -65,3 +65,4 @@ Forward global flags into Docker and keep host progress on stderr. Added Hypothe
 - 2026-11-22T16:45:24Z kind-amber-newt: changed notes
 - 2026-11-22T16:47:20Z kind-amber-newt: changed notes
 - 2026-11-22T16:47:21Z kind-amber-newt: changed summary
+- 2026-11-22T16:47:22Z kind-amber-newt doing → review
