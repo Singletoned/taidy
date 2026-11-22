@@ -1,6 +1,6 @@
 ---
 title: Say which files fail when a Prettier check fails
-status: doing
+status: review
 labels:
   - bug
 depends_on:
@@ -52,3 +52,4 @@ Prettier checks now report warning filenames; write commands remain quiet. Both 
 - 2026-11-22T16:54:21Z sunny-khaki-jay: wrote the plan
 - 2026-11-22T16:54:51Z sunny-khaki-jay: changed notes
 - 2026-11-22T16:57:21Z sunny-khaki-jay: changed summary
+- 2026-11-22T16:57:23Z sunny-khaki-jay doing → review
