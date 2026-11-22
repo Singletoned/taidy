@@ -20,6 +20,7 @@ Out of scope: synchronizing with generators or locking files against concurrent 
 - [ ] Property tests prove generated file-state collections preserve the invariants that ignored paths are excluded, deleted paths cannot crash comparison, unchanged paths are omitted, and changed paths are reported at most once.
 - [ ] Integration coverage reproduces a file disappearing after formatting and proves `taidy` completes with an actionable diagnostic rather than a `FileNotFoundError`.
 - [ ] Repository-tree integration coverage proves Git-ignored generated files are excluded while tracked and eligible untracked files remain selectable, and non-Git fallback behavior is covered.
+- [ ] `discover_files_in_directory` omits every file under a directory that Git reports as a single `!! dir/` line, and a Git failure in `get_git_ignored_files` (no `git`, or exit 128 for dubious ownership as in the Docker image over a host mount) is reported, not silently treated as no ignored files.
 
 ## Notes
 
@@ -31,3 +32,4 @@ Found while planning `TASK-15`: `get_git_ignored_files` (`taidy/cli.py:590`) par
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
 - 2026-11-22T10:01:28Z jolly-maroon-jay: changed notes
+- 2026-11-22T10:03:38Z jolly-maroon-jay: changed acceptance criteria
