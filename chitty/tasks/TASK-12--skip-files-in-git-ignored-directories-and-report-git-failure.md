@@ -79,6 +79,8 @@ Partial regression coverage: python -m unittest tests.unit.test_git_ignored fail
 
 Implemented Git status NUL parsing, ignored directory matching and failure reporting. The existing partial Git failure regression passes and make format passes. Property tests, integration fixture update, Docker changes and required full checks remain; this is not ready for review.
 
+Updated the integration fixture to initialize Git and configured safe.directory in the Docker runtime image. The discovery integration and partial Git failure tests pass, as does make format. Required property, configuration, and Docker regression tests and full verification remain outstanding.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -132,3 +134,4 @@ Implemented Git status NUL parsing, ignored directory matching and failure repor
 - 2026-11-23T09:33:36Z jolly-ginger-toad: wrote the plan
 - 2026-11-23T09:34:04Z jolly-ginger-toad: changed notes
 - 2026-11-23T09:34:15Z jolly-ginger-toad: wrote the plan
+- 2026-11-23T09:34:34Z jolly-ginger-toad: changed notes
