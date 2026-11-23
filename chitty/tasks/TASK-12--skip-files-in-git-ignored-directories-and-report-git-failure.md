@@ -77,6 +77,8 @@ Requeued by the planner. The block was not a real obstacle. The worker transcrip
 
 Partial regression coverage: python -m unittest tests.unit.test_git_ignored fails on the original implementation for exit 128, missing git, and timeout; the non-Git guard passes. The exit-code and stderr assertions and all remaining ticket coverage and implementation are still needed. make format passed.
 
+Implemented Git status NUL parsing, ignored directory matching and failure reporting. The existing partial Git failure regression passes and make format passes. Property tests, integration fixture update, Docker changes and required full checks remain; this is not ready for review.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -128,3 +130,4 @@ Partial regression coverage: python -m unittest tests.unit.test_git_ignored fail
 - 2026-11-23T09:33:05Z jolly-ginger-toad: wrote the plan
 - 2026-11-23T09:33:23Z jolly-ginger-toad: changed notes
 - 2026-11-23T09:33:36Z jolly-ginger-toad: wrote the plan
+- 2026-11-23T09:34:04Z jolly-ginger-toad: changed notes
