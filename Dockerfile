@@ -78,10 +78,6 @@ RUN mkdir -p /opt/bin && \
     (curl -L -o actionlint.tar.gz "https://github.com/rhysd/actionlint/releases/download/v1.6.26/actionlint_1.6.26_linux_${ARCH}.tar.gz" && \
      tar -xzf actionlint.tar.gz -C /opt/bin && rm actionlint.tar.gz) || \
     (echo "Warning: actionlint not available for ${ARCH}, skipping") && \
-    # Install trufflehog (with error handling)
-    (curl -sSfL "https://github.com/trufflesecurity/trufflehog/releases/download/v3.63.7/trufflehog_3.63.7_linux_${ARCH}.tar.gz" | \
-     tar -xz -C /opt/bin trufflehog) || \
-    (echo "Warning: trufflehog not available for ${ARCH}, skipping") && \
     # Install Terraform
     curl -L -o terraform.zip "https://releases.hashicorp.com/terraform/1.6.6/terraform_1.6.6_linux_${ARCH}.zip" && \
     unzip terraform.zip -d /opt/bin && \

@@ -30,7 +30,6 @@ Each test environment is defined in `base.py` as a Dockerfile template:
 - **python311**: Python 3.11 + ruff
 - **python311-uv**: Python 3.11 + uv (no ruff)
 - **python311-black**: Python 3.11 + black (no ruff, no uv)
-- **python311-trufflehog**: Python 3.11 + ruff + trufflehog
 - **node18**: Node 18 + prettier + Python 3
 - **shell-tools**: Ubuntu 22.04 + shellcheck + shfmt + beautysh + Python 3
 - **minimal**: Alpine + Python 3 (no linter tools)
@@ -56,4 +55,3 @@ just test-all   # Everything including Docker tests
 - `poorly_formatted.py` — Python file for lint/format testing
 - `poorly_formatted.sh` / `.bash` / `.zsh` — Shell files
 - `poorly_formatted.md` — Markdown file
-- `with_secret.py` — Python file with fake secrets for trufflehog testing

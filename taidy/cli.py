@@ -75,7 +75,7 @@ SUPPORTED_LANGUAGES_TEXT = """Supported file types and linters:
   GitHub Actions: actionlint → yamllint → prettier (.github/workflows/*.yml)
 
 Curated support is limited to the file types above. Other adapters, including Terraform, Makefile,
-Justfile, Pug, and security scanning, are best-effort compatibility features and are not
+Justfile and Pug, are best-effort compatibility features and are not
 part of the release guarantee.
 
 Taidy automatically detects available tools and uses the first suitable candidate. A missing adapter
@@ -88,35 +88,6 @@ logger = logging.getLogger(__name__)
 JUSTFILE_NAMES: set[str] = {"justfile", "justfile.just"}
 MAKEFILE_NAMES: set[str] = {"makefile", "gnumakefile"}
 JINJA_HTML_SUFFIX = ".jinja.html"
-
-# Extensions eligible for security scanning (trufflehog)
-SECURITY_EXTENSIONS: set[str] = {
-    ".py",
-    ".js",
-    ".jsx",
-    ".ts",
-    ".tsx",
-    ".go",
-    ".rs",
-    ".rb",
-    ".php",
-    ".sh",
-    ".bash",
-    ".zsh",
-    ".yaml",
-    ".yml",
-    ".json",
-    ".toml",
-    ".tf",
-    ".tfvars",
-    ".env",
-    ".txt",
-    ".md",
-    ".sql",
-    ".xml",
-    ".html",
-    ".css",
-}
 
 # Extensions that are inherently unlintable/unformattable (binary/opaque assets)
 ALWAYS_UNFORMATTABLE_EXTENSIONS: set[str] = {
@@ -626,60 +597,6 @@ def _get_logger_level() -> int:
     return logging.WARNING
 
 
-def _get_trufflehog_log_level() -> str:
-    """Choose log level for trufflehog, keeping default runs quiet."""
-    if _get_logger_level() <= logging.INFO:
-        return "0"
-    return "-1"
-
-
-def _strip_trufflehog_banner(output: str) -> str:
-    """Remove the banner line from trufflehog output."""
-    if not output:
-        return output
-
-    banner_text = "TruffleHog. Unearth your secrets."
-    filtered_lines = [line for line in output.splitlines() if banner_text not in line]
-
-    if not filtered_lines:
-        return ""
-
-    joined = "\n".join(filtered_lines)
-    if output.endswith("\n"):
-        return joined + "\n"
-    return joined
-
-
-def _get_trufflehog_command(files: list[str]) -> tuple[str, list[str]]:
-    """Get the appropriate trufflehog command based on git repository status."""
-    log_level = _get_trufflehog_log_level()
-    log_level_arg = f"--log-level={log_level}"
-
-    # Check if we're in a git repository
-    current_dir = Path.cwd()
-    if is_git_repository(current_dir):
-        # Use git mode with max-depth=1 to scan current state while respecting gitignore
-        # Use file:// URI for local git repository
-        git_uri = current_dir.resolve().as_uri()
-        return (
-            "trufflehog",
-            [
-                "git",
-                "--max-depth=1",
-                "--no-update",
-                "--fail",
-                log_level_arg,
-                git_uri,
-            ],
-        )
-    else:
-        # Use filesystem mode for non-git directories
-        return (
-            "trufflehog",
-            ["filesystem", "--no-update", "--fail", log_level_arg] + files,
-        )
-
-
 def discover_files_in_directory(directory_path: str) -> list[str]:
     """Discover all supported files in a directory recursively"""
     supported_extensions = set(ADAPTER_CATALOGUE)
@@ -748,14 +665,6 @@ def discover_files_in_directory(directory_path: str) -> list[str]:
             not is_supported
             and file_path.suffix.lower() in [".yml", ".yaml"]
             and ".github/workflows" in str(file_path)
-        ):
-            is_supported = True
-
-        # Special case: Security scanning - include all files if trufflehog is available
-        if (
-            not is_supported
-            and is_command_available("trufflehog")
-            and (ext in SECURITY_EXTENSIONS or file_path.name.startswith(".env"))
         ):
             is_supported = True
 
@@ -1032,13 +941,6 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
             ),
         ),
     ],
-    ".security": [
-        LinterCommand(
-            available=lambda: is_command_available("trufflehog"),
-            command=lambda files: _get_trufflehog_command(files),
-            supports_directories=True,
-        ),
-    ],
 }
 
 # FormatterConfig maps file extensions to sequences of formatter commands to try in order
@@ -1166,7 +1068,6 @@ _ADAPTER_MANIFEST_ENTRIES = (
     (".tfvars", ("terraform", "tflint"), "supported", "compatibility"),
     ("makefile", ("mbake",), "unavailable", "compatibility"),
     ("justfile", ("just",), "supported", "compatibility"),
-    (".security", ("trufflehog",), "conditional", "compatibility"),
 )
 ADAPTER_MANIFEST = {
     selector: AdapterManifestEntry(selector, suggestion_tools, docker_status, support_level)
@@ -1272,9 +1173,6 @@ def execute_batched_command(cmd_signature: CommandSignature, file_list: list[str
     if cmd == "just" and "--fmt" in base_args:
         # just --fmt operates on the justfile in the current directory
         args = list(base_args)
-    elif cmd == "trufflehog" and "git" in base_args:
-        # trufflehog git mode scans the repository, doesn't take file arguments
-        args = list(base_args)
     else:
         # Build final command with files
         args = list(base_args) + unique_files
@@ -1290,24 +1188,15 @@ def execute_batched_command(cmd_signature: CommandSignature, file_list: list[str
 
         result = subprocess.run([cmd] + args, capture_output=True, text=True, env=env, check=False)
 
-        suppress_output = (
-            cmd == "trufflehog" and result.returncode == 0 and _get_logger_level() > logging.INFO
-        )
-
         stdout = result.stdout
         stderr = result.stderr
 
-        if cmd == "trufflehog" and not suppress_output and _get_logger_level() > logging.INFO:
-            stdout = _strip_trufflehog_banner(stdout)
-            stderr = _strip_trufflehog_banner(stderr)
-
         # Print output atomically to avoid mixing
-        if not suppress_output:
-            with output_lock:
-                if stdout:
-                    print(stdout, end="", flush=True)
-                if stderr:
-                    print(stderr, end="", file=sys.stderr, flush=True)
+        with output_lock:
+            if stdout:
+                print(stdout, end="", flush=True)
+            if stderr:
+                print(stderr, end="", file=sys.stderr, flush=True)
 
         return result.returncode
     except FileNotFoundError:
@@ -1342,7 +1231,7 @@ def _add_command_batch(
 def _render_command(cmd_signature: CommandSignature, file_list: list[str]) -> str:
     cmd, base_args = cmd_signature
     unique_files = list(dict.fromkeys(file_list))
-    if cmd == "just" and "--fmt" in base_args or cmd == "trufflehog" and "git" in base_args:
+    if cmd == "just" and "--fmt" in base_args:
         args = list(base_args)
     else:
         args = list(base_args) + unique_files
@@ -1466,13 +1355,6 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
     not_checked: list[str] = []
     unavailable: list[str] = []
 
-    # Track actual directory inputs for the security scanner.
-    input_directories = [
-        file
-        for file in files
-        if not os.path.islink(file) and os.path.isdir(file) and os.path.exists(file)
-    ]
-
     # Expand directories to files
     expanded_files = []
     for file_or_dir in files:
@@ -1538,16 +1420,6 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
         if ext in [".yml", ".yaml"] and ".github/workflows" in str(file_path):
             mapped_ext = ".github-workflow"
 
-        # Security-only files have a valid lint adapter when a single directory
-        # is scanned, even though they have no formatter adapter.
-        use_security_adapter = (
-            mode in [Mode.LINT, Mode.BOTH]
-            and is_command_available("trufflehog")
-            and len(input_directories) == 1
-            and len(files) == 1
-            and (ext in SECURITY_EXTENSIONS or file_path.name.startswith(".env"))
-        )
-
         # Check if we have configuration for this extension based on mode.
         has_config = False
         if mode == Mode.LINT:
@@ -1561,7 +1433,7 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
             if mapped_ext not in file_groups:
                 file_groups[mapped_ext] = []
             file_groups[mapped_ext].append(file)
-        elif not use_security_adapter:
+        else:
             not_checked.append(f"{file}: no adapter for {mode.value}")
             # Only warn once per extension, and skip known unformattable types
             if (
@@ -1573,11 +1445,6 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
                     "This file was not checked."
                 )
                 warned_extensions.add(mapped_ext)
-
-        if use_security_adapter:
-            if ".security" not in file_groups:
-                file_groups[".security"] = []
-            file_groups[".security"].append(file)
 
     # Check if any files will be processed
     if not file_groups:
@@ -1767,7 +1634,6 @@ def get_install_commands(platform_info: dict[str, Any]) -> dict[str, str]:
         "mbake": "pip install mbake",
         "taplo": "cargo install taplo-cli",
         "just": "cargo install just",
-        "trufflehog": "go install github.com/trufflesecurity/trufflehog/v3@latest",
     }
 
     # Platform-specific commands
@@ -1782,7 +1648,6 @@ def get_install_commands(platform_info: dict[str, Any]) -> dict[str, str]:
                 "tflint": "brew install tflint",
                 "actionlint": "brew install actionlint",
                 "just": "brew install just",
-                "trufflehog": "brew install trufflehog",
             }
         )
     elif system == "linux" and distribution:

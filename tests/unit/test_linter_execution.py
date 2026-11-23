@@ -1,7 +1,6 @@
 """Unit tests for linter execution logic."""
 
 import io
-import logging
 import os
 import sys
 import tempfile
@@ -16,7 +15,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from taidy.cli import (
     Mode,
     ProcessingResult,
-    _get_trufflehog_command,
     execute_batched_command,
     main,
     process_files,
@@ -162,73 +160,6 @@ class TestExecuteBatchedCommand(unittest.TestCase):
 
     @patch("subprocess.run")
     @patch("taidy.cli.logger")
-    def test_execute_batched_command_trufflehog_git_special(self, mock_logger, mock_subprocess):
-        """Test special handling for 'trufflehog git' command."""
-        mock_result = MagicMock()
-        mock_result.returncode = 0
-        mock_result.stdout = ""
-        mock_result.stderr = ""
-        mock_subprocess.return_value = mock_result
-
-        # Test trufflehog git command (doesn't take file arguments)
-        cmd_signature = ("trufflehog", ("git", "--no-update", "file://"))
-        file_list = ["file1.py", "file2.js"]
-
-        execute_batched_command(cmd_signature, file_list)
-
-        # Should call without file arguments
-        mock_subprocess.assert_called_once_with(
-            ["trufflehog", "git", "--no-update", "file://"],
-            capture_output=True,
-            text=True,
-            env=os.environ,
-            check=False,
-        )
-
-    @patch("builtins.print")
-    @patch("subprocess.run")
-    @patch("taidy.cli.logger")
-    def test_execute_batched_command_trufflehog_quiet_on_success(
-        self, mock_logger, mock_subprocess, mock_print
-    ):
-        """Trufflehog should be quiet on clean scans by default."""
-        mock_result = MagicMock()
-        mock_result.returncode = 0
-        mock_result.stdout = "banner output\n"
-        mock_result.stderr = ""
-        mock_subprocess.return_value = mock_result
-        mock_logger.getEffectiveLevel.return_value = logging.WARNING
-
-        cmd_signature = ("trufflehog", ("filesystem", "--no-update", "--fail", "--log-level=-1"))
-        file_list = ["file1.py"]
-
-        execute_batched_command(cmd_signature, file_list)
-
-        mock_print.assert_not_called()
-
-    @patch("builtins.print")
-    @patch("subprocess.run")
-    @patch("taidy.cli.logger")
-    def test_execute_batched_command_trufflehog_strips_banner_on_findings(
-        self, mock_logger, mock_subprocess, mock_print
-    ):
-        """Trufflehog banner should be removed while keeping findings."""
-        mock_result = MagicMock()
-        mock_result.returncode = 183
-        mock_result.stdout = "🐷🔑🐷  TruffleHog. Unearth your secrets. 🐷🔑🐷\nFinding line\n"
-        mock_result.stderr = ""
-        mock_subprocess.return_value = mock_result
-        mock_logger.getEffectiveLevel.return_value = logging.WARNING
-
-        cmd_signature = ("trufflehog", ("filesystem", "--no-update", "--fail", "--log-level=-1"))
-        file_list = ["file1.py"]
-
-        execute_batched_command(cmd_signature, file_list)
-
-        mock_print.assert_any_call("Finding line\n", end="", flush=True)
-
-    @patch("subprocess.run")
-    @patch("taidy.cli.logger")
     def test_execute_batched_command_taplo_environment(self, mock_logger, mock_subprocess):
         """Test special environment variable for taplo command."""
         mock_result = MagicMock()
@@ -253,44 +184,6 @@ class TestExecuteBatchedCommand(unittest.TestCase):
             env=expected_env,
             check=False,
         )
-
-
-class TestTrufflehogCommand(unittest.TestCase):
-    """Test trufflehog command construction."""
-
-    @patch("taidy.cli.is_git_repository", return_value=False)
-    @patch("taidy.cli.logger")
-    def test_trufflehog_quiet_log_level_by_default(self, mock_logger, mock_is_git_repository):
-        """Default runs should use quiet trufflehog logging."""
-        mock_logger.getEffectiveLevel.return_value = logging.WARNING
-
-        cmd, args = _get_trufflehog_command(["sample.py"])
-
-        self.assertEqual(cmd, "trufflehog")
-        self.assertIn("--log-level=-1", args)
-
-    @patch("taidy.cli.is_git_repository", return_value=False)
-    @patch("taidy.cli.logger")
-    def test_trufflehog_respects_verbose_logging(self, mock_logger, mock_is_git_repository):
-        """Verbose runs should allow more chatty trufflehog logs."""
-        mock_logger.getEffectiveLevel.return_value = logging.INFO
-
-        _, args = _get_trufflehog_command(["sample.py"])
-
-        self.assertIn("--log-level=0", args)
-
-    @patch("taidy.cli.Path.cwd", return_value=Path("/path/with space/repo"))
-    @patch("taidy.cli.is_git_repository", return_value=True)
-    @patch("taidy.cli.logger")
-    def test_trufflehog_git_uses_encoded_uri(self, mock_logger, mock_is_git_repository, mock_cwd):
-        """Git mode should use a properly encoded file URI even with spaces."""
-        mock_logger.getEffectiveLevel.return_value = logging.WARNING
-
-        cmd, args = _get_trufflehog_command(["sample.py"])
-
-        self.assertEqual(cmd, "trufflehog")
-        self.assertEqual(args[0], "git")
-        self.assertEqual(args[-1], Path("/path/with space/repo").resolve().as_uri())
 
 
 class TestProcessFilesOrchestration(unittest.TestCase):

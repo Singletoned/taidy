@@ -100,7 +100,6 @@ ADAPTER_INVENTORY: dict[str, AdapterInventory] = {
     ),
     "makefile": AdapterInventory((), ("mbake",), "unavailable", "suggestion-only"),
     "justfile": AdapterInventory((), ("just",), "supported", "suggestion-only"),
-    ".security": AdapterInventory(("trufflehog",), (), "conditional", "suggestion-only"),
 }
 
 SELECTOR_PATHS = {
@@ -198,13 +197,11 @@ class TestAdapterInventory(unittest.TestCase):
     @patch("taidy.cli.os.path.isdir", return_value=False)
     @patch("taidy.cli.os.path.exists", return_value=True)
     @patch("taidy.cli.is_command_available", return_value=True)
-    def test_every_non_security_selector_dispatches_to_its_first_candidate(
+    def test_every_selector_dispatches_to_its_first_candidate(
         self, mock_available, mock_exists, mock_isdir, mock_execute
     ):
         del mock_available, mock_exists, mock_isdir
         for selector, inventory in ADAPTER_INVENTORY.items():
-            if selector == ".security":
-                continue
             file_path = SELECTOR_PATHS.get(selector, f"fixture{selector}")
             mode = Mode.LINT if inventory.linters else Mode.FORMAT
             expected_command = (inventory.linters or inventory.formatters)[0]
@@ -232,25 +229,6 @@ class TestAdapterInventory(unittest.TestCase):
             [suggestion.split(":", 1)[0] for suggestion in suggestions[".py"]],
             list(ADAPTER_MANIFEST[".py"].suggestion_tools),
         )
-
-    @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
-    @patch("taidy.cli.execute_batched_command", return_value=0)
-    @patch("taidy.cli.discover_files_in_directory", return_value=[".env", "schema.sql"])
-    @patch("taidy.cli.os.path.isdir", return_value=True)
-    @patch("taidy.cli.os.path.exists", return_value=True)
-    @patch("taidy.cli.is_command_available", side_effect=lambda command: command == "trufflehog")
-    @patch("taidy.cli.logger")
-    def test_security_selector_dispatches_for_a_single_directory(
-        self, mock_logger, mock_available, mock_exists, mock_isdir, mock_discover, mock_execute
-    ):
-        del mock_available, mock_exists, mock_isdir, mock_discover
-        result = process_files(["fixture-directory"], Mode.LINT)
-
-        self.assertEqual(result.exit_code, 0)
-        self.assertEqual(result.tools_used, ["trufflehog"])
-        self.assertEqual(result.not_checked, [])
-        mock_logger.warning.assert_not_called()
-        self.assertTrue(mock_execute.called)
 
     @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
     @patch("taidy.cli.os.path.isdir", return_value=False)

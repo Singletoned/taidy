@@ -130,8 +130,6 @@ taidy .
 # TypeScript project
 taidy src/
 
-# Security scanning (if trufflehog is available)
-taidy lint .  # Will include security scanning for all files
 
 # Analyze what tools are missing for your project
 taidy suggest

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- Removed TruffleHog because its default verification sends suspected secrets to external vendor APIs.
+
 ### Added
 
 - CLI package structure supporting both `taidy filename` and `python -m taidy filename` execution

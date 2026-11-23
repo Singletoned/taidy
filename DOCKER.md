@@ -63,5 +63,4 @@ The Docker image currently includes:
 | TOML           | taplo                         |
 | Terraform      | terraform, tflint             |
 | Justfile       | just                          |
-| Security       | trufflehog                    |
 | GitHub Actions | actionlint (best effort only) |

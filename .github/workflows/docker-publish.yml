@@ -86,7 +86,6 @@ jobs:
             gofmt -h >/dev/null 2>&1 && echo "✓ gofmt" || echo "✗ gofmt"
             shfmt --version 2>/dev/null && echo "✓ shfmt" || echo "✗ shfmt"
             actionlint --version 2>/dev/null && echo "✓ actionlint" || echo "✗ actionlint"
-            trufflehog --version 2>/dev/null && echo "✓ trufflehog" || echo "✗ trufflehog"
             rustfmt --version 2>/dev/null && echo "✓ rustfmt" || echo "✗ rustfmt"
             taplo --version 2>/dev/null && echo "✓ taplo" || echo "✗ taplo"
             just --version 2>/dev/null && echo "✓ just" || echo "✗ just"
