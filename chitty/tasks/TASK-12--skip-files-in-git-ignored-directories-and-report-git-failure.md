@@ -1,6 +1,6 @@
 ---
 title: Skip files in Git-ignored directories and report Git failures
-status: doing
+status: review
 labels:
   - reliability
 priority: high
@@ -168,3 +168,4 @@ Implemented Git ignored directory discovery and explicit Git failure reporting, 
 - 2026-11-23T10:18:57Z rosy-violet-zander: changed notes
 - 2026-11-23T10:21:50Z rosy-violet-zander: changed notes
 - 2026-11-23T10:22:34Z rosy-violet-zander: changed notes, summary
+- 2026-11-23T10:22:42Z rosy-violet-zander doing → review
