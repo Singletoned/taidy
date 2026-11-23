@@ -1,6 +1,6 @@
 ---
 title: Remove TruffleHog
-status: todo
+status: doing
 labels:
   - security
 depends_on:
@@ -581,3 +581,4 @@ Requeued by the planner. The block was not a real obstacle. The worker transcrip
 - 2026-11-22T23:00:46Z vivid-khaki-ibis doing → error
 - 2026-11-23T08:13:17Z jolly-maroon-jay: changed owner, notes
 - 2026-11-23T08:13:17Z jolly-maroon-jay error → todo
+- 2026-11-23T08:13:59Z quick-white-newt todo → doing
