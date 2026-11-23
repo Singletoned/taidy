@@ -37,7 +37,7 @@ Out of scope: files that vanish during a run (`TASK-30`); filtering explicitly n
 
 ## Plan
 
-Complete remaining regression coverage and Docker tests, verify against original behavior, then run required checks and commit.
+Strengthen Git failure tests to assert the complete invoked command, verify regression behavior and run required checks.
 
 ## Notes
 
@@ -179,3 +179,4 @@ Implemented Git ignored directory discovery and explicit Git failure reporting, 
 - 2026-11-23T10:22:42Z rosy-violet-zander doing → review
 - 2026-11-23T10:24:39Z intrepid-zinc-stoat: changed acceptance criteria, notes
 - 2026-11-23T10:24:39Z intrepid-zinc-stoat review → doing
+- 2026-11-23T10:25:08Z vivid-indigo-kestrel: wrote the plan
