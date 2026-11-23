@@ -1313,7 +1313,9 @@ def _snapshot_file_contents(
     return contents
 
 
-def _changed_format_batches(command_batches, before_contents):
+def _changed_format_batches(
+    command_batches: dict[CommandSignature, list[str]], before_contents: dict[str, bytes | None]
+) -> tuple[dict[CommandSignature, list[str]], set[str]]:
     changed, vanished = compare_snapshots(before_contents, _snapshot_file_contents(command_batches))
     return (
         {
@@ -1325,7 +1327,9 @@ def _changed_format_batches(command_batches, before_contents):
     )
 
 
-def _execute_format_phase(command_batches):
+def _execute_format_phase(
+    command_batches: dict[CommandSignature, list[str]],
+) -> tuple[int, list[str], set[str]]:
     current_batches = command_batches
     vanished: set[str] = set()
     for pass_number in range(1, MAX_FORMAT_PASSES + 1):
@@ -1374,7 +1378,7 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
     unavailable: list[str] = []
     vanished: set[str] = set()
 
-    def report_vanished():
+    def report_vanished() -> None:
         for file in sorted(vanished):
             logger.warning(f"{file} disappeared during the run; it was not checked")
             not_checked.append(f"{file}: disappeared during the run")
@@ -1401,7 +1405,7 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
             expanded_files.append(file_or_dir)
 
     if not dry_run:
-        findings = []
+        findings: list[str] = []
         surviving = []
         for file in expanded_files:
             try:
@@ -1579,9 +1583,9 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
     vanished.update(dropped)
     errors.extend(format_errors)
     if exit_code == 0:
-        for signature, files in lint_batches.items():
-            survivors = [file for file in files if os.path.exists(file)]
-            vanished.update(set(files) - set(survivors))
+        for signature, batch_files in lint_batches.items():
+            survivors = [file for file in batch_files if os.path.exists(file)]
+            vanished.update(set(batch_files) - set(survivors))
             lint_batches[signature] = survivors
         lint_batches = {signature: files for signature, files in lint_batches.items() if files}
         lint_exit_code, lint_errors, dropped = _execute_command_phase(lint_batches, "lint")
