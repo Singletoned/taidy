@@ -37,7 +37,7 @@ Out of scope: files that vanish during a run (`TASK-30`); filtering explicitly n
 
 ## Plan
 
-Add and run failing regression tests, implement Git ignore handling, add Docker coverage, and run the required checks.
+Complete regression coverage, implement Git ignore handling, add Docker coverage, and run required checks.
 
 ## Notes
 
@@ -127,3 +127,4 @@ Partial regression coverage: python -m unittest tests.unit.test_git_ignored fail
 - 2026-11-23T09:32:46Z jolly-ginger-toad: wrote the plan
 - 2026-11-23T09:33:05Z jolly-ginger-toad: wrote the plan
 - 2026-11-23T09:33:23Z jolly-ginger-toad: changed notes
+- 2026-11-23T09:33:36Z jolly-ginger-toad: wrote the plan
