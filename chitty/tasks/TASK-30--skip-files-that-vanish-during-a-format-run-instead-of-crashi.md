@@ -1,6 +1,6 @@
 ---
 title: Skip files that vanish during a format run instead of crashing
-status: blocked
+status: todo
 labels:
   - reliability
 depends_on:
@@ -54,6 +54,8 @@ Cold read found the scope line contradicted the new scan bullet, and the conflic
 
 Implementation has not started and no verification has run. The ticket branch was fast-forwarded to main to restore Chitty access, and the implementation plan was recorded. A replacement worker is needed to implement and test the ticket.
 
+Requeued by the planner. The block was not a real obstacle. The worker transcript shows it ended its first turn after about 12 thousand tokens without trying any implementation, then cited an execution budget that does not exist. Separately, Chitty 0.6.1 claims on `main` without bringing the existing branch up to date, so the worker's first ticket edit was refused. The ticket is unchanged and correct; a worker should implement the recorded plan.
+
 ## History
 
 - 2026-11-22T13:30:37Z jolly-maroon-jay → backlog
@@ -85,3 +87,5 @@ Implementation has not started and no verification has run. The ticket branch wa
 - 2026-11-22T23:04:00Z lively-navy-raven: wrote the plan
 - 2026-11-22T23:04:06Z lively-navy-raven: changed notes
 - 2026-11-22T23:04:06Z lively-navy-raven doing → blocked
+- 2026-11-23T08:13:15Z jolly-maroon-jay: changed owner, notes
+- 2026-11-23T08:13:15Z jolly-maroon-jay blocked → todo
