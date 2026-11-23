@@ -2,6 +2,7 @@
 
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -28,9 +29,10 @@ class TestDiscoveryIntegration(unittest.TestCase):
 
     def test_file_discovery_with_default_ignores(self):
         """Test that file discovery applies default ignore directories."""
+        subprocess.run(["git", "init", str(self.test_dir)], check=True, capture_output=True)
         ignored_dirs = ["node_modules", "__pycache__", ".git", "dist", "build"]
         for dir_name in ignored_dirs:
-            (self.test_dir / dir_name).mkdir()
+            (self.test_dir / dir_name).mkdir(exist_ok=True)
             (self.test_dir / dir_name / "file.py").touch()
 
         (self.test_dir / "src").mkdir()

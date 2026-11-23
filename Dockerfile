@@ -168,6 +168,8 @@ ENV PATH="/opt/python-tools/bin:/usr/local/bundle/bin:/usr/local/bin:/root/.comp
 
 
 # Create lightweight entrypoint script
+RUN git config --system --add safe.directory '*'
+
 RUN printf '#!/bin/sh\ncd /workspace 2>/dev/null || true\nexec python3 -m taidy "$@"\n' > /usr/local/bin/entrypoint.sh && \
     chmod +x /usr/local/bin/entrypoint.sh
 
