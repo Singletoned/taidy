@@ -56,6 +56,8 @@ Implementation has not started and no verification has run. The ticket branch wa
 
 Requeued by the planner. The block was not a real obstacle. The worker transcript shows it ended its first turn after about 12 thousand tokens without trying any implementation, then cited an execution budget that does not exist. Separately, Chitty 0.6.1 claims on `main` without bringing the existing branch up to date, so the worker's first ticket edit was refused. The ticket is unchanged and correct; a worker should implement the recorded plan.
 
+Snapshot comparison property test failed with the required NotImplementedError stub and passed after implementation. Remaining disappearance handling and regression coverage are unfinished.
+
 ## History
 
 - 2026-11-22T13:30:37Z jolly-maroon-jay → backlog
@@ -90,3 +92,4 @@ Requeued by the planner. The block was not a real obstacle. The worker transcrip
 - 2026-11-23T08:13:15Z jolly-maroon-jay: changed owner, notes
 - 2026-11-23T08:13:15Z jolly-maroon-jay blocked → todo
 - 2026-11-23T09:40:59Z quick-amber-heron todo → doing
+- 2026-11-23T09:42:14Z quick-amber-heron: changed notes
