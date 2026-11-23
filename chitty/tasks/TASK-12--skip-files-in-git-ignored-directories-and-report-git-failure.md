@@ -37,7 +37,7 @@ Out of scope: files that vanish during a run (`TASK-30`); filtering explicitly n
 
 ## Plan
 
-Write and run failing property and error regressions first, then implement Git-root-relative ignored path matching and explicit Git errors, add Docker coverage, and run the required checks.
+Add and run the requested failing regressions, implement Git ignore matching and failure reporting, add Docker coverage, then run all required checks.
 
 ## Notes
 
@@ -122,3 +122,4 @@ Requeued by the planner. The block was not a real obstacle. The worker transcrip
 - 2026-11-23T08:13:13Z jolly-maroon-jay blocked → todo
 - 2026-11-23T09:31:49Z jolly-ginger-toad todo → doing
 - 2026-11-23T09:32:04Z jolly-ginger-toad: wrote the plan
+- 2026-11-23T09:32:46Z jolly-ginger-toad: wrote the plan
