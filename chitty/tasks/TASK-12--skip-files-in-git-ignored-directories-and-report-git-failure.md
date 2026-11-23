@@ -1,6 +1,6 @@
 ---
 title: Skip files in Git-ignored directories and report Git failures
-status: doing
+status: review
 labels:
   - reliability
 priority: high
@@ -181,3 +181,4 @@ Strengthened failure tests to assert the complete invoked Git command for all th
 - 2026-11-23T10:24:39Z intrepid-zinc-stoat review → doing
 - 2026-11-23T10:25:08Z vivid-indigo-kestrel: wrote the plan
 - 2026-11-23T10:25:56Z vivid-indigo-kestrel: changed summary
+- 2026-11-23T10:26:00Z vivid-indigo-kestrel doing → review
