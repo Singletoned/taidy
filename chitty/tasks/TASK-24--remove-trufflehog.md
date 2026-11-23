@@ -1,6 +1,6 @@
 ---
 title: Remove TruffleHog
-status: doing
+status: error
 labels:
   - security
 depends_on:
@@ -531,6 +531,16 @@ Implementation has not started and none of the required verification has run. Th
 
 Unblocked by the planner: the ticket is intact and the branch is current with `main`. The previous worker stopped early without starting; a fresh worker should implement the recorded plan.
 
+Runner error (agent): TASK-24 was unchanged; only committed changes are visible to `chitty run`
+
+Worktree: `/Users/singletoned/src/singletoned/taidy/.worktrees/task-24`
+
+Error output:
+
+```text
+TASK-24 was unchanged; only committed changes are visible to `chitty run`
+```
+
 ## History
 
 - 2026-11-22T11:05:03Z jolly-maroon-jay → backlog
@@ -565,3 +575,5 @@ Unblocked by the planner: the ticket is intact and the branch is current with `m
 - 2026-11-22T22:56:30Z jolly-maroon-jay: changed owner, notes
 - 2026-11-22T22:56:30Z jolly-maroon-jay blocked → todo
 - 2026-11-22T22:58:52Z vivid-khaki-ibis todo → doing
+- 2026-11-22T23:00:46Z vivid-khaki-ibis: changed notes
+- 2026-11-22T23:00:46Z vivid-khaki-ibis doing → error

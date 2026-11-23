@@ -1,6 +1,6 @@
 ---
 title: Skip files that vanish during a format run instead of crashing
-status: doing
+status: blocked
 labels:
   - reliability
 depends_on:
@@ -34,7 +34,7 @@ Out of scope: Git-ignored directories (`TASK-12`); locking files against concurr
 
 ## Plan
 
-Add snapshot comparison and regression tests first; track vanished inputs through retries, format passes and lint, then run required checks.
+Add failing property and retry regressions, then track vanished files through scans, retries and format/lint phases; run formatting and required checks.
 
 ## Notes
 
@@ -51,6 +51,8 @@ Planning needed: after TASK-10 landed, process_files reads every discovered file
 Planner decision on the note above: the conflict-marker scan also records a missing file as vanished and drops it, so criterion 4(e) holds (its `b.md` is now caught by the scan). Scope line updated.
 
 Cold read found the scope line contradicted the new scan bullet, and the conflict-marker early return did not say it carries vanished entries; both fixed with the reader's wording. Ready.
+
+Implementation has not started and no verification has run. The ticket branch was fast-forwarded to main to restore Chitty access, and the implementation plan was recorded. A replacement worker is needed to implement and test the ticket.
 
 ## History
 
@@ -80,3 +82,6 @@ Cold read found the scope line contradicted the new scan bullet, and the conflic
 - 2026-11-22T22:57:58Z jolly-maroon-jay: changed owner, description, notes
 - 2026-11-22T22:57:58Z jolly-maroon-jay cold-read → todo
 - 2026-11-22T23:03:28Z lively-navy-raven todo → doing
+- 2026-11-22T23:04:00Z lively-navy-raven: wrote the plan
+- 2026-11-22T23:04:06Z lively-navy-raven: changed notes
+- 2026-11-22T23:04:06Z lively-navy-raven doing → blocked

@@ -1,6 +1,6 @@
 ---
 title: Skip files in Git-ignored directories and report Git failures
-status: doing
+status: blocked
 labels:
   - reliability
 priority: high
@@ -71,6 +71,8 @@ Blocked: this worker has insufficient execution budget to implement and verify t
 
 Unblocked again: the stop was caused by branch/main ticket divergence (planner edits were on the branch while the claim wrote on main), not by the ticket. The ticket now lives on `main` and the branch equals `main`.
 
+Blocked: this session has insufficient execution capacity to implement and verify the required property tests, Docker test, and checks. A worker with sufficient execution capacity is needed. No code or regression verification was completed.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -112,3 +114,5 @@ Unblocked again: the stop was caused by branch/main ticket divergence (planner e
 - 2026-11-22T22:58:53Z jolly-maroon-jay: changed owner, notes
 - 2026-11-22T22:58:53Z jolly-maroon-jay blocked → todo
 - 2026-11-22T23:01:49Z upbeat-quartz-urchin todo → doing
+- 2026-11-22T23:02:22Z upbeat-quartz-urchin: changed notes
+- 2026-11-22T23:02:22Z upbeat-quartz-urchin doing → blocked
