@@ -563,30 +563,27 @@ def find_git_root(directory: Path) -> Path | None:
     return None
 
 
-def get_git_ignored_files(git_root: Path) -> set[Path]:
-    """Get set of files ignored by git using git status --ignored"""
-    ignored_files = set()
-
+def get_git_ignored_files(git_root: Path) -> frozenset[str]:
+    """Get ignored paths relative to the Git root."""
+    command = ["git", "status", "--ignored", "--porcelain=v1", "-z", "--untracked-files=normal"]
     try:
         result = subprocess.run(
-            ["git", "status", "--ignored", "--porcelain=v1"],
-            cwd=git_root,
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=False,
+            command, cwd=git_root, capture_output=True, text=True, timeout=10, check=False
         )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise RuntimeError(f"{' '.join(command)} failed: {error}") from error
+    if result.returncode:
+        raise RuntimeError(
+            f"{' '.join(command)} failed with exit code {result.returncode}: {result.stderr}"
+        )
+    return frozenset(entry[3:] for entry in result.stdout.split("\0") if entry.startswith("!! "))
 
-        if result.returncode == 0:
-            for line in result.stdout.splitlines():
-                if line.startswith("!!"):
-                    # Remove the '!! ' prefix and get the file path
-                    file_path = line[3:]
-                    ignored_files.add(git_root / file_path)
-    except OSError as error:
-        logger.debug(f"Failed to get git ignored files: {error}")
 
-    return ignored_files
+def is_git_ignored(relative_path: str, ignored_entries: frozenset[str]) -> bool:
+    """Match ignored files and directories at component boundaries."""
+    return relative_path in ignored_entries or any(
+        entry.endswith("/") and relative_path.startswith(entry) for entry in ignored_entries
+    )
 
 
 def _get_logger_level() -> int:
@@ -623,11 +620,8 @@ def discover_files_in_directory(directory_path: str) -> list[str]:
     directory = Path(directory_path)
 
     # Check if directory is in a git repository and get ignored files
-    git_ignored_files = set()
-    if is_git_repository(directory):
-        git_root = find_git_root(directory)
-        if git_root:
-            git_ignored_files = get_git_ignored_files(git_root)
+    git_root = find_git_root(directory)
+    git_ignored_files = get_git_ignored_files(git_root) if git_root else frozenset()
 
     for file_path in directory.rglob("*"):
         # Do not follow links: a target can be outside the requested directory,
@@ -645,7 +639,9 @@ def discover_files_in_directory(directory_path: str) -> list[str]:
             continue
 
         # Skip if file should be ignored by git (only if we're in a git repo)
-        if file_path.resolve() in git_ignored_files:
+        if git_root and is_git_ignored(
+            file_path.resolve().relative_to(git_root).as_posix(), git_ignored_files
+        ):
             continue
 
         # Check if extension is supported
