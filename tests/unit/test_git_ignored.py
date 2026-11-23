@@ -7,10 +7,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from hypothesis import example, given, settings, strategies as st
+from hypothesis import example, given, settings
+from hypothesis import strategies as st
 
 from taidy.cli import discover_files_in_directory, is_git_ignored
-
 
 components = st.sampled_from(["a", "b", "out", "output", "x y"])
 paths = st.tuples(st.lists(components, min_size=0, max_size=2), components).map(
@@ -118,18 +118,20 @@ class TestGitFailures(unittest.TestCase):
                 subprocess.TimeoutExpired("git", 10),
             ]
             for failure in failures:
-                with self.subTest(failure=failure):
-                    with patch("taidy.cli.subprocess.run") as run:
-                        if isinstance(failure, Exception):
-                            run.side_effect = failure
-                        else:
-                            run.return_value = failure
-                        with self.assertRaisesRegex(RuntimeError, "git status --ignored"):
-                            discover_files_in_directory(directory)
+                with self.subTest(failure=failure), patch("taidy.cli.subprocess.run") as run:
+                    if isinstance(failure, Exception):
+                        run.side_effect = failure
+                    else:
+                        run.return_value = failure
+                    with self.assertRaisesRegex(RuntimeError, "git status --ignored") as error:
+                        discover_files_in_directory(directory)
+                    if not isinstance(failure, Exception):
+                        self.assertIn("128", str(error.exception))
+                        self.assertIn("fatal: detected dubious ownership", str(error.exception))
 
     def test_non_git_directory_does_not_run_git(self):
-        with tempfile.TemporaryDirectory() as directory:
-            with patch("taidy.cli.find_git_root", return_value=None):
-                with patch("taidy.cli.subprocess.run") as run:
-                    discover_files_in_directory(directory)
-                    run.assert_not_called()
+        with tempfile.TemporaryDirectory() as directory, patch(
+            "taidy.cli.find_git_root", return_value=None
+        ), patch("taidy.cli.subprocess.run") as run:
+            discover_files_in_directory(directory)
+            run.assert_not_called()
