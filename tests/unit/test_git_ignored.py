@@ -1,5 +1,6 @@
 """Regression tests for Git ignore discovery."""
 
+import os
 import subprocess
 import tempfile
 import unittest
@@ -7,6 +8,20 @@ from pathlib import Path
 from unittest.mock import patch
 
 from taidy.cli import discover_files_in_directory
+
+
+class TestGitConfiguration(unittest.TestCase):
+    def test_untracked_files_configuration_does_not_hide_ignored_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", str(root)], check=True, capture_output=True)
+            (root / "out").mkdir()
+            (root / "out" / "a.py").write_text("pass\n")
+            (root / ".gitignore").write_text("out/\n")
+            config = root / "global-config"
+            config.write_text("[status]\n    showUntrackedFiles = no\n")
+            with patch.dict(os.environ, {"GIT_CONFIG_GLOBAL": str(config)}):
+                self.assertNotIn(str(root / "out" / "a.py"), discover_files_in_directory(directory))
 
 
 class TestGitFailures(unittest.TestCase):
