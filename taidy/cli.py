@@ -1348,6 +1348,10 @@ def find_conflict_marker_lines(content: bytes) -> list[int]:
     return result
 
 
+def has_template_syntax(content: bytes) -> bool:
+    return b"{%" in content or b"{{" in content
+
+
 def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> ProcessingResult:
     """Process files according to the specified mode"""
     tools_used: list[str] = []
@@ -1409,6 +1413,12 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
         # Special case: Jinja HTML files have no adapter; keep them away from Prettier
         if file_path.name.lower().endswith(JINJA_HTML_SUFFIX):
             mapped_ext = JINJA_HTML_SUFFIX
+
+        if mapped_ext == ".html" and has_template_syntax(file_path.read_bytes()):
+            warning = f"{file}: template syntax in .html; rename to .jinja.html or .j2"
+            not_checked.append(warning)
+            logger.warning(warning)
+            continue
 
         # Special case: Justfile files
         if file_path.name.lower() in JUSTFILE_NAMES:
