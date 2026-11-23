@@ -97,6 +97,12 @@ Docker regression fails without the safe.directory Dockerfile line and passes wi
 
 Repository property test passes; its pinned examples have not yet been run against the original implementation. make test, make typecheck, make check and make test-docker passed; failure detail assertions were added afterward and need verification.
 
+All three pinned repository examples failed against the original Git status parser and exact-path lookup, then passed after restoration. The final Git failure assertions pass. make test, make typecheck, make check and make test-docker passed; make typecheck reported the installed mypy no longer supports configured Python 3.8 but exited successfully.
+
+## Summary
+
+Implemented Git ignored directory discovery and explicit Git failure reporting, configured Docker safe.directory, and added property, integration and Docker regression coverage.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -161,3 +167,4 @@ Repository property test passes; its pinned examples have not yet been run again
 - 2026-11-23T10:18:11Z rosy-violet-zander: changed notes
 - 2026-11-23T10:18:57Z rosy-violet-zander: changed notes
 - 2026-11-23T10:21:50Z rosy-violet-zander: changed notes
+- 2026-11-23T10:22:34Z rosy-violet-zander: changed notes, summary
