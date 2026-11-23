@@ -60,6 +60,12 @@ Snapshot comparison property test failed with the required NotImplementedError s
 
 Implemented initial disappearance tracking and ran make test successfully. Required process_files property and retry regression tests remain to be written and verified against the original behavior; implementation requires review against those tests.
 
+Process property and retry regressions failed against commit 5490685 before the disappearance handling and pass with the implementation. make test, make typecheck and make check pass.
+
+## Summary
+
+Track disappeared inputs through scanning, format retries and linting; property and retry regressions added. make test, make typecheck and make check pass.
+
 ## History
 
 - 2026-11-22T13:30:37Z jolly-maroon-jay → backlog
@@ -96,3 +102,4 @@ Implemented initial disappearance tracking and ran make test successfully. Requi
 - 2026-11-23T09:40:59Z quick-amber-heron todo → doing
 - 2026-11-23T09:42:14Z quick-amber-heron: changed notes
 - 2026-11-23T09:42:58Z quick-amber-heron: changed notes
+- 2026-11-23T09:44:26Z quick-amber-heron: changed notes, summary
