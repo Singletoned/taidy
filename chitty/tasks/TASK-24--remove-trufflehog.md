@@ -72,7 +72,7 @@ Out of scope: adding another secret scanner (`TASK-18`); `taidy security` (`TASK
 
 ## Plan
 
-Add regression tests and demonstrate failures before removing the adapter, then remove related references and run the required checks including Docker.
+Add the specified regression tests and confirm both fail; remove TruffleHog integration and references, then format and run all required checks including Docker.
 
 ## Notes
 
@@ -582,3 +582,4 @@ Requeued by the planner. The block was not a real obstacle. The worker transcrip
 - 2026-11-23T08:13:17Z jolly-maroon-jay: changed owner, notes
 - 2026-11-23T08:13:17Z jolly-maroon-jay error → todo
 - 2026-11-23T08:13:59Z quick-white-newt todo → doing
+- 2026-11-23T08:14:17Z quick-white-newt: wrote the plan
