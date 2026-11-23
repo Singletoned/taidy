@@ -1,6 +1,6 @@
 ---
 title: Skip files that vanish during a format run instead of crashing
-status: todo
+status: doing
 labels:
   - reliability
 depends_on:
@@ -89,3 +89,4 @@ Requeued by the planner. The block was not a real obstacle. The worker transcrip
 - 2026-11-22T23:04:06Z lively-navy-raven doing → blocked
 - 2026-11-23T08:13:15Z jolly-maroon-jay: changed owner, notes
 - 2026-11-23T08:13:15Z jolly-maroon-jay blocked → todo
+- 2026-11-23T09:40:59Z quick-amber-heron todo → doing
