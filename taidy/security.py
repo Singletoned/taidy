@@ -38,7 +38,21 @@ def report_to_json(findings: list[Finding], errors: list[ScanError]) -> str:
 
 
 def format_summary(findings: list[Finding], errors: list[ScanError]) -> str:
-    raise NotImplementedError
+    def clean(value: str) -> str:
+        return "".join(
+            " " if char in "\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029" else char for char in value
+        )
+
+    lines = []
+    for item in findings:
+        location = clean(item.file) + (f":{item.line}" if item.line is not None else "")
+        lines.append(f"{location}: {clean(item.tool)} {clean(item.rule)} {clean(item.message)}")
+    for item in errors:
+        lines.append(
+            f"{clean(item.file)}: {clean(item.tool)} could not scan: {clean(item.message)}"
+        )
+    lines.append(f"{len(findings)} findings, {len(errors)} errors")
+    return "\n".join(lines)
 
 
 def run_security(path: str) -> tuple[list[Finding], list[ScanError]]:
