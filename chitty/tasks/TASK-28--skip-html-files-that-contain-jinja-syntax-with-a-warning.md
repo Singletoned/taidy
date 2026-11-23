@@ -1,6 +1,6 @@
 ---
 title: Skip `.html` files that contain Jinja syntax, with a warning
-status: doing
+status: review
 labels:
   - formatting
 depends_on:
@@ -547,3 +547,4 @@ Skip plain HTML containing template markers, warn per file, and cover byte prope
 - 2026-11-23T09:37:57Z brisk-dusky-marten: changed notes
 - 2026-11-23T09:39:50Z brisk-dusky-marten: changed notes
 - 2026-11-23T09:39:50Z brisk-dusky-marten: changed summary
+- 2026-11-23T09:39:53Z brisk-dusky-marten doing → review
