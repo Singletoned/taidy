@@ -1,6 +1,6 @@
 ---
 title: Skip files in Git-ignored directories and report Git failures
-status: todo
+status: doing
 labels:
   - reliability
 priority: high
@@ -120,3 +120,4 @@ Requeued by the planner. The block was not a real obstacle. The worker transcrip
 - 2026-11-22T23:02:22Z upbeat-quartz-urchin doing → blocked
 - 2026-11-23T08:13:13Z jolly-maroon-jay: changed owner, notes
 - 2026-11-23T08:13:13Z jolly-maroon-jay blocked → todo
+- 2026-11-23T09:31:49Z jolly-ginger-toad todo → doing
