@@ -1,6 +1,6 @@
 ---
 title: Skip files in Git-ignored directories and report Git failures
-status: review
+status: doing
 labels:
   - reliability
 priority: high
@@ -99,6 +99,14 @@ Repository property test passes; its pinned examples have not yet been run again
 
 All three pinned repository examples failed against the original Git status parser and exact-path lookup, then passed after restoration. The final Git failure assertions pass. make test, make typecheck, make check and make test-docker passed; make typecheck reported the installed mypy no longer supports configured Python 3.8 but exited successfully.
 
+Review failed (tests): Newly discovered missing assertion; require the complete joined command in each failure message, not just its prefix.
+1: pass - make test: OK; worker note records NotImplementedError stub failure.
+2: pass - make test: OK; worker note records all three pinned examples failing against original parser and passing after restoration.
+3: fail - make test: OK, but test_git_failures_are_reported asserts only `git status --ignored`, not the complete space-joined command required by the criterion. Assert the entire invoked command for all three failures. Worker note records original failure of these regressions.
+4: pass - make test-docker: Ran 31 tests, OK; worker note records Docker regression failing without safe.directory and passing after restoration.
+5: pass - make test, make typecheck and make check exited 0; mypy warns its installed version does not support configured Python 3.8.
+6: pass - make test: OK; worker note records failure when --untracked-files=normal was removed and success after restoration.
+
 ## Summary
 
 Implemented Git ignored directory discovery and explicit Git failure reporting, configured Docker safe.directory, and added property, integration and Docker regression coverage.
@@ -169,3 +177,5 @@ Implemented Git ignored directory discovery and explicit Git failure reporting, 
 - 2026-11-23T10:21:50Z rosy-violet-zander: changed notes
 - 2026-11-23T10:22:34Z rosy-violet-zander: changed notes, summary
 - 2026-11-23T10:22:42Z rosy-violet-zander doing → review
+- 2026-11-23T10:24:39Z intrepid-zinc-stoat: changed acceptance criteria, notes
+- 2026-11-23T10:24:39Z intrepid-zinc-stoat review → doing
