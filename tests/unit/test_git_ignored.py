@@ -125,6 +125,8 @@ class TestGitFailures(unittest.TestCase):
                         run.return_value = failure
                     with self.assertRaisesRegex(RuntimeError, "git status --ignored") as error:
                         discover_files_in_directory(directory)
+                    command = run.call_args.args[0]
+                    self.assertIn(" ".join(command), str(error.exception))
                     if not isinstance(failure, Exception):
                         self.assertIn("128", str(error.exception))
                         self.assertIn("fatal: detected dubious ownership", str(error.exception))
