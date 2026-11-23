@@ -1,6 +1,6 @@
 ---
 title: Skip files in Git-ignored directories and report Git failures
-status: error
+status: doing
 labels:
   - reliability
 priority: high
@@ -85,6 +85,8 @@ Runner error (agent): TASK-12 was unchanged; only committed changes are visible 
 
 Worktree: `/Users/singletoned/src/singletoned/taidy/.worktrees/task-12`
 
+Requeued by the planner: the runner error was its continuation cap (5), not a fault. The worker was making steady progress, committing `d7da20d`, `d6dbb02` and `d5176a3`, but ended each turn after one step. Resume from the branch: the property tests, the `status.showUntrackedFiles` configuration test, the Docker test and the full checks remain, as listed in the notes above.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -141,3 +143,5 @@ Worktree: `/Users/singletoned/src/singletoned/taidy/.worktrees/task-12`
 - 2026-11-23T09:34:34Z jolly-ginger-toad: changed notes
 - 2026-11-23T09:34:42Z jolly-ginger-toad: changed notes
 - 2026-11-23T09:34:42Z jolly-ginger-toad doing → error
+- 2026-11-23T10:15:43Z jolly-maroon-jay: changed owner, notes
+- 2026-11-23T10:15:43Z jolly-maroon-jay error → doing
