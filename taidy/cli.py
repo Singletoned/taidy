@@ -1241,12 +1241,13 @@ def _render_command(cmd_signature: CommandSignature, file_list: list[str]) -> st
 def _execute_command_phase(
     command_batches: dict[CommandSignature, list[str]],
     phase_name: str,
-) -> tuple[int, list[str]]:
+) -> tuple[int, list[str], set[str]]:
     if not command_batches:
-        return 0, []
+        return 0, [], set()
 
     errors = []
     exit_code = 0
+    vanished: set[str] = set()
 
     logger.info(f"Starting {phase_name} phase")
     with ThreadPoolExecutor(max_workers=min(len(command_batches), os.cpu_count() or 1)) as executor:
@@ -1272,14 +1273,19 @@ def _execute_command_phase(
                 failed_batches.append(cmd_signature)
 
     for cmd_signature in failed_batches:
-        rendered_command = _render_command(cmd_signature, command_batches[cmd_signature])
+        files = command_batches[cmd_signature]
+        survivors = [file for file in files if os.path.exists(file)]
+        vanished.update(set(files) - set(survivors))
+        if not survivors:
+            continue
+        rendered_command = _render_command(cmd_signature, survivors)
         logger.info(f"Rerunning failed {phase_name} command: {rendered_command}")
-        result = execute_batched_command(cmd_signature, command_batches[cmd_signature])
+        result = execute_batched_command(cmd_signature, survivors)
         if result != 0:
             exit_code = result
             errors.append(f"{cmd_signature[0]} failed with exit code {result}")
 
-    return exit_code, errors
+    return exit_code, errors, vanished
 
 
 def compare_snapshots(
@@ -1294,56 +1300,52 @@ def compare_snapshots(
     return changed, vanished
 
 
-def _snapshot_file_contents(command_batches: dict[CommandSignature, list[str]]) -> dict[str, bytes]:
-    """Return the current contents of every file passed to a formatter."""
-    return {
-        file: Path(file).read_bytes()
-        for file_list in command_batches.values()
-        for file in file_list
-    }
-
-
-def _changed_format_batches(
+def _snapshot_file_contents(
     command_batches: dict[CommandSignature, list[str]],
-    before_contents: dict[str, bytes],
-) -> dict[CommandSignature, list[str]]:
-    """Return formatter batches containing only files changed since the snapshot."""
-    changed_files = {
-        file for file, contents in before_contents.items() if Path(file).read_bytes() != contents
-    }
-    return {
-        cmd_signature: [file for file in file_list if file in changed_files]
-        for cmd_signature, file_list in command_batches.items()
-        if any(file in changed_files for file in file_list)
-    }
+) -> dict[str, bytes | None]:
+    contents: dict[str, bytes | None] = {}
+    for file_list in command_batches.values():
+        for file in file_list:
+            try:
+                contents[file] = Path(file).read_bytes()
+            except FileNotFoundError:
+                contents[file] = None
+    return contents
 
 
-def _execute_format_phase(
-    command_batches: dict[CommandSignature, list[str]],
-) -> tuple[int, list[str]]:
-    """Run formatters until their output stops changing, within a fixed bound."""
+def _changed_format_batches(command_batches, before_contents):
+    changed, vanished = compare_snapshots(before_contents, _snapshot_file_contents(command_batches))
+    return (
+        {
+            signature: [file for file in files if file in changed]
+            for signature, files in command_batches.items()
+            if any(file in changed for file in files)
+        },
+        vanished,
+    )
+
+
+def _execute_format_phase(command_batches):
     current_batches = command_batches
+    vanished: set[str] = set()
     for pass_number in range(1, MAX_FORMAT_PASSES + 1):
         before_contents = _snapshot_file_contents(current_batches)
-        exit_code, errors = _execute_command_phase(current_batches, "format")
+        exit_code, errors, dropped = _execute_command_phase(current_batches, "format")
+        vanished.update(dropped)
+        current_batches, missing = _changed_format_batches(current_batches, before_contents)
+        vanished.update(missing)
         if exit_code != 0:
-            return exit_code, errors
-
-        current_batches = _changed_format_batches(current_batches, before_contents)
+            return exit_code, errors, vanished
         if not current_batches:
-            return 0, []
-
+            return 0, [], vanished
         if pass_number == MAX_FORMAT_PASSES:
-            unstable_files = sorted(
-                file for file_list in current_batches.values() for file in file_list
-            )
+            unstable_files = sorted(file for files in current_batches.values() for file in files)
             error = (
                 f"Formatters did not stabilise after {MAX_FORMAT_PASSES} passes: "
                 f"{', '.join(unstable_files)}"
             )
             logger.error(error)
-            return 1, [error]
-
+            return 1, [error], vanished
     raise AssertionError("format stabilization loop exceeded its pass bound")
 
 
@@ -1370,6 +1372,12 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
     errors: list[str] = []
     not_checked: list[str] = []
     unavailable: list[str] = []
+    vanished: set[str] = set()
+
+    def report_vanished():
+        for file in sorted(vanished):
+            logger.warning(f"{file} disappeared during the run; it was not checked")
+            not_checked.append(f"{file}: disappeared during the run")
 
     # Expand directories to files
     expanded_files = []
@@ -1393,12 +1401,21 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
             expanded_files.append(file_or_dir)
 
     if not dry_run:
-        findings = [
-            f"{file}:{line}: conflict marker"
-            for file in expanded_files
-            for line in find_conflict_marker_lines(Path(file).read_bytes())
-        ]
+        findings = []
+        surviving = []
+        for file in expanded_files:
+            try:
+                content = Path(file).read_bytes()
+            except FileNotFoundError:
+                vanished.add(file)
+                continue
+            surviving.append(file)
+            findings.extend(
+                f"{file}:{line}: conflict marker" for line in find_conflict_marker_lines(content)
+            )
+        expanded_files = surviving
         if findings:
+            report_vanished()
             for finding in findings:
                 print(finding, file=sys.stderr)
             return ProcessingResult(
@@ -1406,7 +1423,7 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
                 exit_code=1,
                 tools_used=[],
                 errors=findings,
-                not_checked=[],
+                not_checked=not_checked,
                 unavailable=[],
             )
 
@@ -1470,6 +1487,7 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
 
     # Check if any files will be processed
     if not file_groups:
+        report_vanished()
         logger.info("No supported files provided, no files were checked")
         return ProcessingResult(
             files_processed=0,
@@ -1557,13 +1575,21 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
             unavailable=unavailable,
         )
 
-    exit_code, format_errors = _execute_format_phase(format_batches)
+    exit_code, format_errors, dropped = _execute_format_phase(format_batches)
+    vanished.update(dropped)
     errors.extend(format_errors)
     if exit_code == 0:
-        lint_exit_code, lint_errors = _execute_command_phase(lint_batches, "lint")
+        for signature, files in lint_batches.items():
+            survivors = [file for file in files if os.path.exists(file)]
+            vanished.update(set(files) - set(survivors))
+            lint_batches[signature] = survivors
+        lint_batches = {signature: files for signature, files in lint_batches.items() if files}
+        lint_exit_code, lint_errors, dropped = _execute_command_phase(lint_batches, "lint")
+        vanished.update(dropped)
         exit_code = lint_exit_code
         errors.extend(lint_errors)
 
+    report_vanished()
     return ProcessingResult(
         files_processed=files_processed,
         exit_code=exit_code,
