@@ -508,6 +508,8 @@ Cold read 4 found only that criterion 2 said `logger.warning` is called exactly 
 
 Partial implementation: property test initially failed with ImportError for missing helper; now passes. Formatting passes. Orchestration and Docker regression tests and full verification remain to be completed.
 
+Regression evidence: removing the grouping skip makes all six unit dispatch subtests fail because Prettier receives base.html. The Docker test without the skip fails because Prettier joins the extends and block lines; with the fix, make test-docker reports Ran 30 tests in 31.323s, OK. make test, make typecheck, make check and make format pass; mypy warns its installed version does not support the configured Python 3.8 target.
+
 ## History
 
 - 2026-11-22T11:05:04Z jolly-maroon-jay → backlog
@@ -539,3 +541,4 @@ Partial implementation: property test initially failed with ImportError for miss
 - 2026-11-23T09:35:43Z brisk-dusky-marten todo → doing
 - 2026-11-23T09:35:58Z brisk-dusky-marten: wrote the plan
 - 2026-11-23T09:37:57Z brisk-dusky-marten: changed notes
+- 2026-11-23T09:39:50Z brisk-dusky-marten: changed notes
