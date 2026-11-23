@@ -1,6 +1,6 @@
 ---
 title: Remove TruffleHog
-status: review
+status: done
 labels:
   - security
 depends_on:
@@ -545,6 +545,12 @@ Requeued by the planner. The block was not a real obstacle. The worker transcrip
 
 Regression tests committed in 1da6d54. Running uv run python -m unittest discover -s tests/unit -p test_trufflehog_removal.py before removal failed both tests: the property found a.py causes trufflehog dispatch, and the directory example found trufflehog in tools_used. make format passed. Removal and required validation remain unfinished.
 
+Reviewed: removal and regression coverage verified.
+1: pass - make test reports both regression tests OK; worker note records both failing at pre-removal commit 1da6d54, with dispatch and tools_used failures.
+2: pass - specified git grep printed nothing; inspected help, README and changelog in complete diff.
+3: pass - make test, make typecheck and make check exited 0; typecheck printed Success: no issues found in 3 source files (with a Python 3.8 support warning).
+4: pass - make test-docker printed "Ran 29 tests in 39.188s" and "OK".
+
 ## Summary
 
 Removed the TruffleHog adapter, discovery and execution special cases, Docker installation, documentation and obsolete tests. Both new regression tests failed before removal and pass after it. make format, make test, make typecheck, make check and make test-docker passed; Docker ran 29 tests.
@@ -592,3 +598,5 @@ Removed the TruffleHog adapter, discovery and execution special cases, Docker in
 - 2026-11-23T08:14:59Z quick-white-newt: changed notes
 - 2026-11-23T08:19:36Z quick-white-newt: changed summary
 - 2026-11-23T08:19:39Z quick-white-newt doing → review
+- 2026-11-23T09:33:02Z open-indigo-otter: changed notes
+- 2026-11-23T09:33:02Z open-indigo-otter review → done
