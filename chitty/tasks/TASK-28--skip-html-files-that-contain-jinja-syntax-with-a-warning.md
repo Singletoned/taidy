@@ -1,6 +1,6 @@
 ---
 title: Skip `.html` files that contain Jinja syntax, with a warning
-status: review
+status: done
 labels:
   - formatting
 depends_on:
@@ -510,6 +510,11 @@ Partial implementation: property test initially failed with ImportError for miss
 
 Regression evidence: removing the grouping skip makes all six unit dispatch subtests fail because Prettier receives base.html. The Docker test without the skip fails because Prettier joins the extends and block lines; with the fix, make test-docker reports Ran 30 tests in 31.323s, OK. make test, make typecheck, make check and make format pass; mypy warns its installed version does not support the configured Python 3.8 target.
 
+Reviewed: Complete diff inspected; no defects found.
+1: pass - `make test` reports all property and fixed-example tests ok; worker regression evidence records missing helper ImportError before implementation.
+2: pass - `make test` reports `test_html_templates_are_skipped ... ok`; worker regression evidence records all six subtests failing without the grouping skip.
+3: pass - `make test-docker` reports `test_jinja_html_is_unchanged ... ok`, `Ran 30 tests in 25.798s`, `OK`; worker regression evidence records Prettier joining the lines without the skip.
+
 ## Summary
 
 Skip plain HTML containing template markers, warn per file, and cover byte properties, all dispatch modes and Docker Prettier behavior. Regression failures verified before the fix; format, test, Docker, typecheck and check pass.
@@ -548,3 +553,5 @@ Skip plain HTML containing template markers, warn per file, and cover byte prope
 - 2026-11-23T09:39:50Z brisk-dusky-marten: changed notes
 - 2026-11-23T09:39:50Z brisk-dusky-marten: changed summary
 - 2026-11-23T09:39:53Z brisk-dusky-marten doing → review
+- 2026-11-23T09:41:03Z honest-dusky-dormouse: changed notes
+- 2026-11-23T09:41:03Z honest-dusky-dormouse review → done
