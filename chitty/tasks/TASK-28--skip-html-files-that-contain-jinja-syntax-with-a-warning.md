@@ -1,6 +1,6 @@
 ---
 title: Skip `.html` files that contain Jinja syntax, with a warning
-status: todo
+status: doing
 labels:
   - formatting
 depends_on:
@@ -530,3 +530,4 @@ Cold read 4 found only that criterion 2 said `logger.warning` is called exactly 
 - 2026-11-22T22:53:12Z jolly-maroon-jay: changed description, acceptance criteria, notes
 - 2026-11-22T22:54:30Z jolly-maroon-jay: changed owner, acceptance criteria, notes
 - 2026-11-22T22:54:30Z jolly-maroon-jay cold-read → todo
+- 2026-11-23T09:35:43Z brisk-dusky-marten todo → doing
