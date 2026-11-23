@@ -7,7 +7,34 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from taidy.cli import discover_files_in_directory
+from hypothesis import example, given, strategies as st
+
+from taidy.cli import discover_files_in_directory, is_git_ignored
+
+
+components = st.sampled_from(["a", "b", "out", "output", "x y"])
+paths = st.tuples(st.lists(components, min_size=0, max_size=2), components).map(
+    lambda parts: "/".join(parts[0] + [parts[1] + ".py"])
+)
+entries = st.one_of(
+    paths,
+    paths.flatmap(
+        lambda path: st.sampled_from(
+            [path[: index + 1] for index, char in enumerate(path) if char == "/"] or ["a/"]
+        )
+    ),
+)
+
+
+class TestIgnoredMatching(unittest.TestCase):
+    @given(paths, st.frozensets(entries))
+    @example("output/a.py", frozenset({"out/"}))
+    @example("a/out/a.py", frozenset({"out/"}))
+    @example("out/a.py", frozenset({"out"}))
+    @example("a/out/a.py", frozenset({"a/"}))
+    def test_matching(self, path, ignored):
+        prefixes = {path[: index + 1] for index, char in enumerate(path) if char == "/"}
+        self.assertEqual(is_git_ignored(path, ignored), path in ignored or bool(prefixes & ignored))
 
 
 class TestGitConfiguration(unittest.TestCase):
