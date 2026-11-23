@@ -510,6 +510,10 @@ Partial implementation: property test initially failed with ImportError for miss
 
 Regression evidence: removing the grouping skip makes all six unit dispatch subtests fail because Prettier receives base.html. The Docker test without the skip fails because Prettier joins the extends and block lines; with the fix, make test-docker reports Ran 30 tests in 31.323s, OK. make test, make typecheck, make check and make format pass; mypy warns its installed version does not support the configured Python 3.8 target.
 
+## Summary
+
+Skip plain HTML containing template markers, warn per file, and cover byte properties, all dispatch modes and Docker Prettier behavior. Regression failures verified before the fix; format, test, Docker, typecheck and check pass.
+
 ## History
 
 - 2026-11-22T11:05:04Z jolly-maroon-jay → backlog
@@ -542,3 +546,4 @@ Regression evidence: removing the grouping skip makes all six unit dispatch subt
 - 2026-11-23T09:35:58Z brisk-dusky-marten: wrote the plan
 - 2026-11-23T09:37:57Z brisk-dusky-marten: changed notes
 - 2026-11-23T09:39:50Z brisk-dusky-marten: changed notes
+- 2026-11-23T09:39:50Z brisk-dusky-marten: changed summary
