@@ -37,7 +37,7 @@ Out of scope: files that vanish during a run (`TASK-30`); filtering explicitly n
 
 ## Plan
 
-Complete missing regression tests, Docker and integration changes, then run the required checks.
+Complete remaining regression coverage and Docker tests, verify against original behavior, then run required checks and commit.
 
 ## Notes
 
@@ -148,3 +148,4 @@ Check failed before this session: check exited with status 2; output in `.chitty
 - 2026-11-23T10:15:43Z jolly-maroon-jay: changed owner, notes
 - 2026-11-23T10:15:43Z jolly-maroon-jay error → doing
 - 2026-11-23T10:15:58Z rosy-violet-zander: changed notes
+- 2026-11-23T10:16:08Z rosy-violet-zander: wrote the plan
