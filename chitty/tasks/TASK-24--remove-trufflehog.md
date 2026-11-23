@@ -1,6 +1,6 @@
 ---
 title: Remove TruffleHog
-status: error
+status: todo
 labels:
   - security
 depends_on:
@@ -541,6 +541,8 @@ Error output:
 TASK-24 was unchanged; only committed changes are visible to `chitty run`
 ```
 
+Requeued by the planner. The block was not a real obstacle. The worker transcript shows it ended its first turn after about 12 thousand tokens without trying any implementation, then cited an execution budget that does not exist. Separately, Chitty 0.6.1 claims on `main` without bringing the existing branch up to date, so the worker's first ticket edit was refused. The ticket is unchanged and correct; a worker should implement the recorded plan.
+
 ## History
 
 - 2026-11-22T11:05:03Z jolly-maroon-jay → backlog
@@ -577,3 +579,5 @@ TASK-24 was unchanged; only committed changes are visible to `chitty run`
 - 2026-11-22T22:58:52Z vivid-khaki-ibis todo → doing
 - 2026-11-22T23:00:46Z vivid-khaki-ibis: changed notes
 - 2026-11-22T23:00:46Z vivid-khaki-ibis doing → error
+- 2026-11-23T08:13:17Z jolly-maroon-jay: changed owner, notes
+- 2026-11-23T08:13:17Z jolly-maroon-jay error → todo
