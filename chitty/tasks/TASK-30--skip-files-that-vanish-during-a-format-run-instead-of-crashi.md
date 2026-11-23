@@ -1,6 +1,6 @@
 ---
 title: Skip files that vanish during a format run instead of crashing
-status: doing
+status: review
 labels:
   - reliability
 depends_on:
@@ -103,3 +103,4 @@ Track disappeared inputs through scanning, format retries and linting; property 
 - 2026-11-23T09:42:14Z quick-amber-heron: changed notes
 - 2026-11-23T09:42:58Z quick-amber-heron: changed notes
 - 2026-11-23T09:44:26Z quick-amber-heron: changed notes, summary
+- 2026-11-23T09:44:29Z quick-amber-heron doing → review
