@@ -37,7 +37,7 @@ Out of scope: files that vanish during a run (`TASK-30`); filtering explicitly n
 
 ## Plan
 
-Complete regression coverage, implement Git ignore handling, add Docker coverage, and run required checks.
+Complete missing regression tests, Docker and integration changes, then run the required checks.
 
 ## Notes
 
@@ -131,3 +131,4 @@ Implemented Git status NUL parsing, ignored directory matching and failure repor
 - 2026-11-23T09:33:23Z jolly-ginger-toad: changed notes
 - 2026-11-23T09:33:36Z jolly-ginger-toad: wrote the plan
 - 2026-11-23T09:34:04Z jolly-ginger-toad: changed notes
+- 2026-11-23T09:34:15Z jolly-ginger-toad: wrote the plan
