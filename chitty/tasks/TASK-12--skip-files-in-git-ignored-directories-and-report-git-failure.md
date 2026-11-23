@@ -87,6 +87,8 @@ Worktree: `/Users/singletoned/src/singletoned/taidy/.worktrees/task-12`
 
 Requeued by the planner: the runner error was its continuation cap (5), not a fault. The worker was making steady progress, committing `d7da20d`, `d6dbb02` and `d5176a3`, but ended each turn after one step. Resume from the branch: the property tests, the `status.showUntrackedFiles` configuration test, the Docker test and the full checks remain, as listed in the notes above.
 
+Check failed before this session: check exited with status 2; output in `.chitty/check.log`
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -145,3 +147,4 @@ Requeued by the planner: the runner error was its continuation cap (5), not a fa
 - 2026-11-23T09:34:42Z jolly-ginger-toad doing → error
 - 2026-11-23T10:15:43Z jolly-maroon-jay: changed owner, notes
 - 2026-11-23T10:15:43Z jolly-maroon-jay error → doing
+- 2026-11-23T10:15:58Z rosy-violet-zander: changed notes
