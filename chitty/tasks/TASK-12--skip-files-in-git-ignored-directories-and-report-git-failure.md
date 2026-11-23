@@ -109,7 +109,7 @@ Review failed (tests): Newly discovered missing assertion; require the complete 
 
 ## Summary
 
-Implemented Git ignored directory discovery and explicit Git failure reporting, configured Docker safe.directory, and added property, integration and Docker regression coverage.
+Strengthened failure tests to assert the complete invoked Git command for all three failure modes. make test, make typecheck, make check and make test-docker pass; mypy warns that its installed version does not support configured Python 3.8.
 
 ## History
 
@@ -180,3 +180,4 @@ Implemented Git ignored directory discovery and explicit Git failure reporting, 
 - 2026-11-23T10:24:39Z intrepid-zinc-stoat: changed acceptance criteria, notes
 - 2026-11-23T10:24:39Z intrepid-zinc-stoat review → doing
 - 2026-11-23T10:25:08Z vivid-indigo-kestrel: wrote the plan
+- 2026-11-23T10:25:56Z vivid-indigo-kestrel: changed summary
