@@ -1,6 +1,6 @@
 ---
 title: Skip files that vanish during a format run instead of crashing
-status: review
+status: done
 labels:
   - reliability
 depends_on:
@@ -62,6 +62,12 @@ Implemented initial disappearance tracking and ran make test successfully. Requi
 
 Process property and retry regressions failed against commit 5490685 before the disappearance handling and pass with the implementation. make test, make typecheck and make check pass.
 
+Reviewed: No defects found in the complete diff.
+1: pass - `make test` passed; replacing `compare_snapshots` with a NotImplementedError stub at runtime produced one test error.
+2: pass - `make test` passed the process property; running the new tests against commit `5490685` produced failures and errors.
+3: pass - `make test`, `make typecheck`, and `make check` exited 0; mypy warned that its configured Python 3.8 target is unsupported by the installed version.
+4: pass - `make test` passed the five retry and scan cases; running them against `5490685` produced failures and errors.
+
 ## Summary
 
 Track disappeared inputs through scanning, format retries and linting; property and retry regressions added. make test, make typecheck and make check pass.
@@ -104,3 +110,5 @@ Track disappeared inputs through scanning, format retries and linting; property 
 - 2026-11-23T09:42:58Z quick-amber-heron: changed notes
 - 2026-11-23T09:44:26Z quick-amber-heron: changed notes, summary
 - 2026-11-23T09:44:29Z quick-amber-heron doing → review
+- 2026-11-23T09:45:42Z able-coral-zander: changed notes
+- 2026-11-23T09:45:42Z able-coral-zander review → done
