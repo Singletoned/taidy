@@ -91,6 +91,8 @@ Check failed before this session: check exited with status 2; output in `.chitty
 
 Criterion 6 regression failed when the untracked-files flag was removed and passed after restoration. make format passed. Property and Docker tests and full checks remain.
 
+Criterion 1 property test fails against a NotImplementedError stub and passes against the implementation. make format passed. Existing make test-docker passes, but the required new Docker regression and repository property test remain.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -152,3 +154,4 @@ Criterion 6 regression failed when the untracked-files flag was removed and pass
 - 2026-11-23T10:15:58Z rosy-violet-zander: changed notes
 - 2026-11-23T10:16:08Z rosy-violet-zander: wrote the plan
 - 2026-11-23T10:16:36Z rosy-violet-zander: changed notes
+- 2026-11-23T10:18:11Z rosy-violet-zander: changed notes
