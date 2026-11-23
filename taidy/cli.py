@@ -1282,6 +1282,18 @@ def _execute_command_phase(
     return exit_code, errors
 
 
+def compare_snapshots(
+    before: dict[str, bytes | None], after: dict[str, bytes | None]
+) -> tuple[set[str], set[str]]:
+    vanished = {file for file, contents in after.items() if contents is None}
+    changed = {
+        file
+        for file, contents in after.items()
+        if contents is not None and contents != before[file]
+    }
+    return changed, vanished
+
+
 def _snapshot_file_contents(command_batches: dict[CommandSignature, list[str]]) -> dict[str, bytes]:
     """Return the current contents of every file passed to a formatter."""
     return {
