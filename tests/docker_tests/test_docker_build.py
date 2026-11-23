@@ -32,6 +32,73 @@ class TestDockerBuild(unittest.TestCase):
         if result.returncode:
             raise RuntimeError(f"Docker build failed:\n{result.stderr}")
 
+    def test_git_ignored_directory_on_mounted_workspace(self):
+        config = subprocess.run(
+            [
+                "docker",
+                "run",
+                "--rm",
+                "--entrypoint",
+                "git",
+                IMAGE_TAG,
+                "config",
+                "--system",
+                "--get-all",
+                "safe.directory",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn("*", config.stdout.splitlines())
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            subprocess.run(["git", "init", workspace], check=True, capture_output=True)
+            (root / "src").mkdir()
+            (root / "src" / "c.py").write_text("print('hello')\n")
+            (root / "output").mkdir()
+            (root / "output" / "a.py").write_text("pass\n")
+            (root / ".gitignore").write_text("output/\n")
+            subprocess.run(["git", "add", "src/c.py"], cwd=root, check=True)
+            subprocess.run(
+                [
+                    "git",
+                    "-c",
+                    "user.name=t",
+                    "-c",
+                    "user.email=t@t",
+                    "-c",
+                    "commit.gpgsign=false",
+                    "commit",
+                    "-m",
+                    "test",
+                ],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            result = subprocess.run(
+                [
+                    "docker",
+                    "run",
+                    "--rm",
+                    "-v",
+                    f"{workspace}:/workspace",
+                    "-w",
+                    "/workspace",
+                    IMAGE_TAG,
+                    "--dry-run",
+                    "lint",
+                    ".",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("src/c.py", result.stdout)
+            self.assertNotIn("output/a.py", result.stdout)
+
     def test_docker_json_stdout(self):
         with tempfile.TemporaryDirectory() as workspace:
             Path(workspace, "unknown.flibble").touch()
