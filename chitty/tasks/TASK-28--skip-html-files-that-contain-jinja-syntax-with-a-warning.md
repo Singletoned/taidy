@@ -506,6 +506,8 @@ Cold read 3 found: the warning text was unspecified, but criterion 3 greps the p
 
 Cold read 4 found only that criterion 2 said `logger.warning` is called exactly once, which is false in the directory case; it now counts matching calls (the reader's own wording). No other findings, so the ticket moves to todo.
 
+Partial implementation: property test initially failed with ImportError for missing helper; now passes. Formatting passes. Orchestration and Docker regression tests and full verification remain to be completed.
+
 ## History
 
 - 2026-11-22T11:05:04Z jolly-maroon-jay → backlog
@@ -536,3 +538,4 @@ Cold read 4 found only that criterion 2 said `logger.warning` is called exactly 
 - 2026-11-22T22:54:30Z jolly-maroon-jay cold-read → todo
 - 2026-11-23T09:35:43Z brisk-dusky-marten todo → doing
 - 2026-11-23T09:35:58Z brisk-dusky-marten: wrote the plan
+- 2026-11-23T09:37:57Z brisk-dusky-marten: changed notes
