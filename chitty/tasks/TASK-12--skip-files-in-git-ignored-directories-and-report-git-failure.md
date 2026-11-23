@@ -95,6 +95,8 @@ Criterion 1 property test fails against a NotImplementedError stub and passes ag
 
 Docker regression fails without the safe.directory Dockerfile line and passes with it restored. make format passed. Real-repository property test and full checks remain.
 
+Repository property test passes; its pinned examples have not yet been run against the original implementation. make test, make typecheck, make check and make test-docker passed; failure detail assertions were added afterward and need verification.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -158,3 +160,4 @@ Docker regression fails without the safe.directory Dockerfile line and passes wi
 - 2026-11-23T10:16:36Z rosy-violet-zander: changed notes
 - 2026-11-23T10:18:11Z rosy-violet-zander: changed notes
 - 2026-11-23T10:18:57Z rosy-violet-zander: changed notes
+- 2026-11-23T10:21:50Z rosy-violet-zander: changed notes
