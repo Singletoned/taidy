@@ -1,6 +1,6 @@
 ---
 title: Skip files in Git-ignored directories and report Git failures
-status: review
+status: done
 labels:
   - reliability
 priority: high
@@ -107,6 +107,14 @@ Review failed (tests): Newly discovered missing assertion; require the complete 
 5: pass - make test, make typecheck and make check exited 0; mypy warns its installed version does not support configured Python 3.8.
 6: pass - make test: OK; worker note records failure when --untracked-files=normal was removed and success after restoration.
 
+Reviewed: Previous missing full-command assertion is resolved; all checks passed.
+1: pass - make test: OK; worker recorded failure against NotImplementedError stub.
+2: pass - make test: OK; worker recorded all three pinned examples failing against original code.
+3: pass - make test: OK; complete invoked command asserted for each failure; worker recorded original regression failures.
+4: pass - make test-docker: Ran 31 tests, OK; worker recorded failure without safe.directory.
+5: pass - make test, make typecheck and make check exited 0; mypy warns configured Python 3.8 is unsupported by installed version.
+6: pass - make test: OK; worker recorded failure without untracked-files flag.
+
 ## Summary
 
 Strengthened failure tests to assert the complete invoked Git command for all three failure modes. make test, make typecheck, make check and make test-docker pass; mypy warns that its installed version does not support configured Python 3.8.
@@ -182,3 +190,5 @@ Strengthened failure tests to assert the complete invoked Git command for all th
 - 2026-11-23T10:25:08Z vivid-indigo-kestrel: wrote the plan
 - 2026-11-23T10:25:56Z vivid-indigo-kestrel: changed summary
 - 2026-11-23T10:26:00Z vivid-indigo-kestrel doing → review
+- 2026-11-23T10:27:37Z upbeat-teal-jay: changed notes
+- 2026-11-23T10:27:37Z upbeat-teal-jay review → done
