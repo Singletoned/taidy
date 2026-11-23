@@ -93,6 +93,8 @@ Criterion 6 regression failed when the untracked-files flag was removed and pass
 
 Criterion 1 property test fails against a NotImplementedError stub and passes against the implementation. make format passed. Existing make test-docker passes, but the required new Docker regression and repository property test remain.
 
+Docker regression fails without the safe.directory Dockerfile line and passes with it restored. make format passed. Real-repository property test and full checks remain.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -155,3 +157,4 @@ Criterion 1 property test fails against a NotImplementedError stub and passes ag
 - 2026-11-23T10:16:08Z rosy-violet-zander: wrote the plan
 - 2026-11-23T10:16:36Z rosy-violet-zander: changed notes
 - 2026-11-23T10:18:11Z rosy-violet-zander: changed notes
+- 2026-11-23T10:18:57Z rosy-violet-zander: changed notes
