@@ -545,6 +545,10 @@ Requeued by the planner. The block was not a real obstacle. The worker transcrip
 
 Regression tests committed in 1da6d54. Running uv run python -m unittest discover -s tests/unit -p test_trufflehog_removal.py before removal failed both tests: the property found a.py causes trufflehog dispatch, and the directory example found trufflehog in tools_used. make format passed. Removal and required validation remain unfinished.
 
+## Summary
+
+Removed the TruffleHog adapter, discovery and execution special cases, Docker installation, documentation and obsolete tests. Both new regression tests failed before removal and pass after it. make format, make test, make typecheck, make check and make test-docker passed; Docker ran 29 tests.
+
 ## History
 
 - 2026-11-22T11:05:03Z jolly-maroon-jay → backlog
@@ -586,3 +590,4 @@ Regression tests committed in 1da6d54. Running uv run python -m unittest discove
 - 2026-11-23T08:13:59Z quick-white-newt todo → doing
 - 2026-11-23T08:14:17Z quick-white-newt: wrote the plan
 - 2026-11-23T08:14:59Z quick-white-newt: changed notes
+- 2026-11-23T08:19:36Z quick-white-newt: changed summary
