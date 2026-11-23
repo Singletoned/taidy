@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+from dataclasses import asdict, dataclass
 
 
 @dataclass(frozen=True)
@@ -28,7 +29,12 @@ def parse_bandit_report(report: dict) -> tuple[list[Finding], list[ScanError]]:
 
 
 def report_to_json(findings: list[Finding], errors: list[ScanError]) -> str:
-    raise NotImplementedError
+    return json.dumps(
+        {
+            "findings": [asdict(item) for item in findings],
+            "errors": [asdict(item) for item in errors],
+        }
+    )
 
 
 def format_summary(findings: list[Finding], errors: list[ScanError]) -> str:
