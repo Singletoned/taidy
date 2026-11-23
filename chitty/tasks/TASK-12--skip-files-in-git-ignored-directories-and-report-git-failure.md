@@ -1,6 +1,6 @@
 ---
 title: Skip files in Git-ignored directories and report Git failures
-status: doing
+status: error
 labels:
   - reliability
 priority: high
@@ -81,6 +81,10 @@ Implemented Git status NUL parsing, ignored directory matching and failure repor
 
 Updated the integration fixture to initialize Git and configured safe.directory in the Docker runtime image. The discovery integration and partial Git failure tests pass, as does make format. Required property, configuration, and Docker regression tests and full verification remain outstanding.
 
+Runner error (agent): TASK-12 was unchanged; only committed changes are visible to `chitty run`
+
+Worktree: `/Users/singletoned/src/singletoned/taidy/.worktrees/task-12`
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -135,3 +139,5 @@ Updated the integration fixture to initialize Git and configured safe.directory 
 - 2026-11-23T09:34:04Z jolly-ginger-toad: changed notes
 - 2026-11-23T09:34:15Z jolly-ginger-toad: wrote the plan
 - 2026-11-23T09:34:34Z jolly-ginger-toad: changed notes
+- 2026-11-23T09:34:42Z jolly-ginger-toad: changed notes
+- 2026-11-23T09:34:42Z jolly-ginger-toad doing → error
