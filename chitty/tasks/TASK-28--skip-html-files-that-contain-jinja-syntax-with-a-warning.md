@@ -45,6 +45,10 @@ Formatting templates (`*.jinja.html` has no adapter); `.htm`, `.vue`, `.svelte` 
 - [ ] A unit test builds a real temporary directory holding `page.html` (plain HTML), `base.html` (`{% extends "x.html" %}{% block a %}{% endblock %}`) , `BASE2.HTML` (containing `{{ x }}`) and `t.jinja.html` (containing `{%`). It patches `taidy.cli.is_command_available` to `True` and `taidy.cli.execute_batched_command` with `return_value=0`. For each of `Mode.FORMAT`, `Mode.LINT` and `Mode.BOTH` (`subTest`), and for both the directory and `base.html` passed explicitly: no Prettier call receives `base.html` or `t.jinja.html`, a Prettier call receives `page.html` (directory case), `not_checked` has the `base.html` entry, plus `t.jinja.html: no adapter for <mode>` in the directory case only, and nothing for `page.html`, exactly one `logger.warning` call has the text `<base.html path>: template syntax in .html; rename to .jinja.html or .j2` (count matching calls; in the directory case other warnings, including the `BASE2.HTML` one and the `.jinja.html` no-adapter warning, are also expected), and the exit code is 0. It fails today. In the directory case `BASE2.HTML` is skipped like `base.html`, with its own `not_checked` entry and warning, so the suffix check must ignore case.
 - [ ] A Docker test in `tests/docker_tests/test_html.py`, in the `node18` environment (which has Prettier), runs `taidy format` on a Jinja `.html` file that Prettier would rewrite (`{% extends %}`, `{% block %}` and `{% endblock %}` on separate lines). It asserts the file is byte-for-byte unchanged, exit 0, and `template syntax in .html` in stdout or stderr. It fails today, and the review note quotes `make test-docker` showing it passing.
 
+## Plan
+
+Add byte-level template detection and skip HTML templates during grouping; add property, orchestration and Docker regression tests, verify failures before the fix, then run formatting and checks.
+
 ## Notes
 
 Suggestion origin: /Users/singletoned/src/singletoned/injustice-league
@@ -531,3 +535,4 @@ Cold read 4 found only that criterion 2 said `logger.warning` is called exactly 
 - 2026-11-22T22:54:30Z jolly-maroon-jay: changed owner, acceptance criteria, notes
 - 2026-11-22T22:54:30Z jolly-maroon-jay cold-read → todo
 - 2026-11-23T09:35:43Z brisk-dusky-marten todo → doing
+- 2026-11-23T09:35:58Z brisk-dusky-marten: wrote the plan
