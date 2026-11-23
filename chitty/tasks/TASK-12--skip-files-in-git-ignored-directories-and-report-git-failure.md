@@ -89,6 +89,8 @@ Requeued by the planner: the runner error was its continuation cap (5), not a fa
 
 Check failed before this session: check exited with status 2; output in `.chitty/check.log`
 
+Criterion 6 regression failed when the untracked-files flag was removed and passed after restoration. make format passed. Property and Docker tests and full checks remain.
+
 ## History
 
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
@@ -149,3 +151,4 @@ Check failed before this session: check exited with status 2; output in `.chitty
 - 2026-11-23T10:15:43Z jolly-maroon-jay error → doing
 - 2026-11-23T10:15:58Z rosy-violet-zander: changed notes
 - 2026-11-23T10:16:08Z rosy-violet-zander: wrote the plan
+- 2026-11-23T10:16:36Z rosy-violet-zander: changed notes
