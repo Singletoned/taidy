@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from hypothesis import example, given, strategies as st
+from hypothesis import example, given, settings, strategies as st
 
 from taidy.cli import discover_files_in_directory, is_git_ignored
 
@@ -35,6 +35,63 @@ class TestIgnoredMatching(unittest.TestCase):
     def test_matching(self, path, ignored):
         prefixes = {path[: index + 1] for index, char in enumerate(path) if char == "/"}
         self.assertEqual(is_git_ignored(path, ignored), path in ignored or bool(prefixes & ignored))
+
+
+class TestGitRepository(unittest.TestCase):
+    @settings(max_examples=25, deadline=None)
+    @given(
+        st.sets(paths, max_size=8),
+        st.sets(paths, max_size=8),
+        st.sets(st.sampled_from(["out/", "a/out/", "a/b/", "x y/", "a.py", "b/*.py"])),
+    )
+    @example({"out/a.py"}, set(), {"out/"})
+    @example({"x y/a.py"}, set(), {"x y/"})
+    @example({"a/out/a.py"}, set(), {"a/out/"})
+    def test_discovery_matches_git(self, files, committed, patterns):
+        tracked = files & committed
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", directory], check=True, capture_output=True)
+            for name in files:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("pass\n")
+            for name in tracked:
+                subprocess.run(["git", "add", "--", name], cwd=root, check=True)
+            subprocess.run(
+                [
+                    "git",
+                    "-c",
+                    "user.name=t",
+                    "-c",
+                    "user.email=t@t",
+                    "-c",
+                    "commit.gpgsign=false",
+                    "commit",
+                    "--allow-empty",
+                    "-m",
+                    "test",
+                ],
+                cwd=root,
+                check=True,
+                capture_output=True,
+            )
+            (root / ".gitignore").write_text("\n".join(sorted(patterns)) + "\n")
+            status = subprocess.run(
+                ["git", "status", "--ignored", "--porcelain=v1", "-z", "--untracked-files=all"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout
+            ignored = {entry[3:] for entry in status.split("\0") if entry.startswith("!! ")}
+            expected = sorted(str(root / name) for name in files if name not in ignored)
+            self.assertEqual(sorted(discover_files_in_directory(directory)), expected)
+            if (root / "a").is_dir():
+                self.assertEqual(
+                    sorted(discover_files_in_directory(str(root / "a"))),
+                    [name for name in expected if name.startswith(str(root / "a") + "/")],
+                )
 
 
 class TestGitConfiguration(unittest.TestCase):
