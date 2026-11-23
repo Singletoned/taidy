@@ -543,6 +543,8 @@ TASK-24 was unchanged; only committed changes are visible to `chitty run`
 
 Requeued by the planner. The block was not a real obstacle. The worker transcript shows it ended its first turn after about 12 thousand tokens without trying any implementation, then cited an execution budget that does not exist. Separately, Chitty 0.6.1 claims on `main` without bringing the existing branch up to date, so the worker's first ticket edit was refused. The ticket is unchanged and correct; a worker should implement the recorded plan.
 
+Regression tests committed in 1da6d54. Running uv run python -m unittest discover -s tests/unit -p test_trufflehog_removal.py before removal failed both tests: the property found a.py causes trufflehog dispatch, and the directory example found trufflehog in tools_used. make format passed. Removal and required validation remain unfinished.
+
 ## History
 
 - 2026-11-22T11:05:03Z jolly-maroon-jay → backlog
@@ -583,3 +585,4 @@ Requeued by the planner. The block was not a real obstacle. The worker transcrip
 - 2026-11-23T08:13:17Z jolly-maroon-jay error → todo
 - 2026-11-23T08:13:59Z quick-white-newt todo → doing
 - 2026-11-23T08:14:17Z quick-white-newt: wrote the plan
+- 2026-11-23T08:14:59Z quick-white-newt: changed notes
