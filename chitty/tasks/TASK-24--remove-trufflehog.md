@@ -1,6 +1,6 @@
 ---
 title: Remove TruffleHog
-status: doing
+status: review
 labels:
   - security
 depends_on:
@@ -591,3 +591,4 @@ Removed the TruffleHog adapter, discovery and execution special cases, Docker in
 - 2026-11-23T08:14:17Z quick-white-newt: wrote the plan
 - 2026-11-23T08:14:59Z quick-white-newt: changed notes
 - 2026-11-23T08:19:36Z quick-white-newt: changed summary
+- 2026-11-23T08:19:39Z quick-white-newt doing → review
