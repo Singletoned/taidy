@@ -60,7 +60,7 @@ The Docker image currently includes:
 | PHP            | php-cs-fixer                  |
 | Shell          | shellcheck, shfmt, beautysh   |
 | YAML           | yamllint, prettier            |
-| TOML           | taplo                         |
+| TOML           | tombi                         |
 | Terraform      | terraform, tflint             |
 | Justfile       | just                          |
 | GitHub Actions | actionlint (best effort only) |

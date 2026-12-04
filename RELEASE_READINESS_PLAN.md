@@ -18,7 +18,7 @@ Prepare Taidy for external users by making its support contract, release gates, 
 
 The first public release is a reliable, curated tool rather than a broad best-effort beta.
 
-- **Guaranteed locally:** Ruff (Python); ESLint and Prettier (JavaScript and TypeScript); Prettier (JSON, CSS, SCSS, HTML, and Markdown); gofmt; rustfmt; RuboCop; PHP CS Fixer; ShellCheck and shfmt; yamllint and Prettier (YAML); Taplo; and actionlint and Prettier (GitHub Actions workflows).
+- **Guaranteed locally:** Ruff (Python); ESLint and Prettier (JavaScript and TypeScript); Prettier (JSON, CSS, SCSS, HTML, and Markdown); gofmt; rustfmt; RuboCop; PHP CS Fixer; ShellCheck and shfmt; yamllint and Prettier (YAML); Tombi; and actionlint and Prettier (GitHub Actions workflows).
 - **Guaranteed in Docker:** the same set except GitHub Actions workflows, which remain local-only until the production image installs and tests actionlint reliably on every supported platform.
 - **Compatibility adapters:** Other existing adapters and fallback candidates remain best-effort and are not release guarantees until they are explicitly added to the manifest.
 - **Missing adapters or tools:** report the affected input as `not_checked` and exit zero. Exit zero means every selected available tool completed successfully; it does not mean every input was checked.

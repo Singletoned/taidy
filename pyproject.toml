@@ -1,31 +1,26 @@
-[build-system]
-requires = ["setuptools>=45", "wheel"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "taidy"
 version = "0.1.2"
 description = "Smart linter/formatter with automatic tool detection"
 readme = "README.md"
 requires-python = ">=3.8"
-dependencies = []
 license = "MIT"
 authors = [{ name = "singletoned" }]
 keywords = [
-  "linter",
-  "formatter",
-  "python",
-  "javascript",
-  "typescript",
-  "go",
-  "rust",
-  "ruby",
-  "php",
-  "shell",
   "css",
-  "json",
+  "formatter",
+  "go",
   "html",
+  "javascript",
+  "json",
+  "linter",
   "markdown",
+  "php",
+  "python",
+  "ruby",
+  "rust",
+  "shell",
+  "typescript",
 ]
 classifiers = [
   "Development Status :: 4 - Beta",
@@ -38,16 +33,17 @@ classifiers = [
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
-  "Topic :: Software Development :: Quality Assurance",
   "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Software Development :: Quality Assurance",
   "Topic :: Utilities",
 ]
+dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/singletoned/taidy"
-Repository = "https://github.com/singletoned/taidy"
 "Bug Reports" = "https://github.com/singletoned/taidy/issues"
 Changelog = "https://github.com/singletoned/taidy/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/singletoned/taidy"
+Repository = "https://github.com/singletoned/taidy"
 
 [project.scripts]
 taidy = "taidy.cli:main"
@@ -55,8 +51,12 @@ taidy = "taidy.cli:main"
 [project.optional-dependencies]
 dev = ["ruff==0.16.1"]
 
-[tool.setuptools.packages.find]
-include = ["taidy*"]
+[dependency-groups]
+dev = ["hypothesis>=6.113.0", "ty>=0.0.70"]
+
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
 
 [tool.ruff]
 fix = true
@@ -70,13 +70,13 @@ extend-select = ["E", "F", "I", "ANN"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["ANN"]
 
+[tool.ruff.lint.isort]
+known-first-party = ["taidy"]
+
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
 line-ending = "lf"
 
-[dependency-groups]
-dev = ["hypothesis>=6.113.0", "ty>=0.0.70"]
-
-[tool.ruff.lint.isort]
-known-first-party = ["taidy"]
+[tool.setuptools.packages.find]
+include = ["taidy*"]

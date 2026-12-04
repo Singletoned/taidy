@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Replaced Taplo with Tombi for TOML linting and formatting, with a uvx fallback.
 - Converted from standalone script to proper Python package structure
 - Tests now use `python -m taidy` in Docker containers
 - Build system validates package structure instead of single script

@@ -27,6 +27,13 @@ COPY taidy /app/taidy
 ENV PYTHONPATH=/app
 WORKDIR /tmp
 """,
+    "python311-tombi": """\
+FROM python:3.11-slim
+RUN pip install tombi
+COPY taidy /app/taidy
+ENV PYTHONPATH=/app
+WORKDIR /tmp
+""",
     "python311-uv": """\
 FROM python:3.11-slim
 RUN pip install uv

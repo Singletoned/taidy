@@ -58,6 +58,7 @@ RUN pip3 install --no-cache-dir --target=/opt/python-tools \
     flake8 \
     pylint \
     yamllint \
+    tombi \
     beautysh
 
 # Install Node.js tools globally
@@ -90,8 +91,7 @@ RUN mkdir -p /opt/bin && \
     find /opt/bin -type f -exec chmod +x {} + 2>/dev/null || true
 
 # Install Rust tools (to /root/.cargo/bin)
-RUN cargo install taplo-cli --locked && \
-    cargo install just --locked
+RUN cargo install just --locked
 
 # Install Ruby tools into a known location
 ENV GEM_HOME=/usr/local/bundle
@@ -134,7 +134,6 @@ COPY --from=builder /usr/local/go/bin/gofmt /usr/local/bin/
 
 # Copy Rust runtime
 COPY --from=builder /root/.cargo/bin/rustfmt /usr/local/bin/
-COPY --from=builder /root/.cargo/bin/taplo /usr/local/bin/
 COPY --from=builder /root/.cargo/bin/just /usr/local/bin/
 
 # Copy Go tools from builder

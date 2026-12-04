@@ -71,7 +71,7 @@ SUPPORTED_LANGUAGES_TEXT = """Supported file types and linters:
   JSON/CSS:     prettier
   HTML:         prettier
   YAML:         yamllint → prettier
-  TOML:         taplo check → taplo format
+  TOML:         tombi lint → tombi format
   GitHub Actions: actionlint → yamllint → prettier (.github/workflows/*.yml)
 
 Curated support is limited to the file types above. Other adapters, including Terraform, Makefile,
@@ -914,8 +914,13 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
     ".yml": _yaml_lint,
     ".toml": [
         LinterCommand(
-            available=lambda: is_command_available("taplo"),
-            command=lambda files: ("taplo", ["check"] + files),
+            available=lambda: is_command_available("tombi"),
+            command=lambda files: ("tombi", ["lint"] + files),
+        ),
+        LinterCommand(
+            available=lambda: is_command_available("uvx"),
+            command=lambda files: ("uvx", ["tombi", "lint"] + files),
+            runner="uvx",
         ),
     ],
     ".tf": _terraform_lint,
@@ -1011,8 +1016,13 @@ FORMATTER_MAP: dict[str, list[LinterCommand]] = {
     ".yml": _prettier_write,
     ".toml": [
         LinterCommand(
-            available=lambda: is_command_available("taplo"),
-            command=lambda files: ("taplo", ["format"] + files),
+            available=lambda: is_command_available("tombi"),
+            command=lambda files: ("tombi", ["format"] + files),
+        ),
+        LinterCommand(
+            available=lambda: is_command_available("uvx"),
+            command=lambda files: ("uvx", ["tombi", "format"] + files),
+            runner="uvx",
         ),
     ],
     ".tf": _terraform_format,
@@ -1057,7 +1067,7 @@ _ADAPTER_MANIFEST_ENTRIES = (
     (".zsh", ("shellcheck", "shfmt"), "supported", "curated"),
     (".yaml", ("yamllint", "prettier"), "supported", "curated"),
     (".yml", ("yamllint", "prettier"), "supported", "curated"),
-    (".toml", ("taplo",), "supported", "curated"),
+    (".toml", ("tombi",), "supported", "curated"),
     (".github-workflow", ("actionlint", "yamllint", "prettier"), "conditional", "curated"),
     (".pug", (), "unavailable", "compatibility"),
     (".tf", ("terraform", "tflint"), "supported", "compatibility"),
@@ -1177,12 +1187,9 @@ def execute_batched_command(cmd_signature: CommandSignature, file_list: list[str
         logger.info(f"Running: {cmd} {' '.join(args)}")
 
     try:
-        # Set environment for taplo to suppress info messages
-        env = os.environ.copy()
-        if cmd == "taplo":
-            env["RUST_LOG"] = "warn"
-
-        result = subprocess.run([cmd] + args, capture_output=True, text=True, env=env, check=False)
+        result = subprocess.run(
+            [cmd] + args, capture_output=True, text=True, env=os.environ, check=False
+        )
 
         stdout = result.stdout
         stderr = result.stderr
@@ -1680,7 +1687,7 @@ def get_install_commands(platform_info: dict[str, Any]) -> dict[str, str]:
         "php-cs-fixer": "composer global require friendsofphp/php-cs-fixer",
         "yamllint": "pip install yamllint",
         "mbake": "pip install mbake",
-        "taplo": "cargo install taplo-cli",
+        "tombi": "pip install tombi",
         "just": "cargo install just",
     }
 

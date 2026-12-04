@@ -88,7 +88,7 @@ ADAPTER_INVENTORY: dict[str, AdapterInventory] = {
     ".yml": AdapterInventory(
         ("yamllint", "prettier"), ("prettier",), "supported", "suggestion-only"
     ),
-    ".toml": AdapterInventory(("taplo",), ("taplo",), "supported", "suggestion-only"),
+    ".toml": AdapterInventory(("tombi", "uvx"), ("tombi", "uvx"), "supported", "suggestion-only"),
     ".tf": AdapterInventory(
         ("terraform", "tflint"), ("terraform",), "supported", "suggestion-only"
     ),
@@ -298,6 +298,25 @@ class TestAdapterInventory(unittest.TestCase):
         ):
             result = process_files(["app.py"], Mode.FORMAT)
         self.assertEqual(result.tools_used, ["black"])
+
+    @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
+    @patch("taidy.cli.os.path.isdir", return_value=False)
+    @patch("taidy.cli.os.path.exists", return_value=True)
+    @patch("taidy.cli.execute_batched_command", return_value=0)
+    def test_toml_prefers_path_then_uses_uvx(self, mock_execute, mock_exists, mock_isdir):
+        del mock_exists, mock_isdir
+        for mode, action in ((Mode.LINT, "lint"), (Mode.FORMAT, "format")):
+            with self.subTest(mode=mode):
+                with patch(
+                    "taidy.cli.is_command_available", side_effect=lambda c: c in {"tombi", "uvx"}
+                ):
+                    result = process_files(["config.toml"], mode)
+                self.assertEqual(result.tools_used, ["tombi"])
+                self.assertEqual(mock_execute.call_args.args[0], ("tombi", (action,)))
+                with patch("taidy.cli.is_command_available", side_effect=lambda c: c == "uvx"):
+                    result = process_files(["config.toml"], mode)
+                self.assertEqual(result.tools_used, ["uvx"])
+                self.assertEqual(mock_execute.call_args.args[0], ("uvx", ("tombi", action)))
 
     def test_manifest_covers_command_maps_and_drives_adapter_policy(self):
         valid_docker_statuses = {"supported", "conditional", "unavailable"}

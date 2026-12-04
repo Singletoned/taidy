@@ -87,7 +87,7 @@ jobs:
             shfmt --version 2>/dev/null && echo "✓ shfmt" || echo "✗ shfmt"
             actionlint --version 2>/dev/null && echo "✓ actionlint" || echo "✗ actionlint"
             rustfmt --version 2>/dev/null && echo "✓ rustfmt" || echo "✗ rustfmt"
-            taplo --version 2>/dev/null && echo "✓ taplo" || echo "✗ taplo"
+            tombi --version 2>/dev/null && echo "✓ tombi" || echo "✗ tombi"
             just --version 2>/dev/null && echo "✓ just" || echo "✗ just"
             rubocop --version 2>/dev/null && echo "✓ rubocop" || echo "✗ rubocop"
             php-cs-fixer --version 2>/dev/null && echo "✓ php-cs-fixer" || echo "✗ php-cs-fixer"

@@ -158,33 +158,6 @@ class TestExecuteBatchedCommand(unittest.TestCase):
             check=False,
         )
 
-    @patch("subprocess.run")
-    @patch("taidy.cli.logger")
-    def test_execute_batched_command_taplo_environment(self, mock_logger, mock_subprocess):
-        """Test special environment variable for taplo command."""
-        mock_result = MagicMock()
-        mock_result.returncode = 0
-        mock_result.stdout = ""
-        mock_result.stderr = ""
-        mock_subprocess.return_value = mock_result
-
-        cmd_signature = ("taplo", ("format",))
-        file_list = ["config.toml"]
-
-        execute_batched_command(cmd_signature, file_list)
-
-        # Should set RUST_LOG environment variable
-        expected_env = os.environ.copy()
-        expected_env["RUST_LOG"] = "warn"
-
-        mock_subprocess.assert_called_once_with(
-            ["taplo", "format", "config.toml"],
-            capture_output=True,
-            text=True,
-            env=expected_env,
-            check=False,
-        )
-
 
 class TestProcessFilesOrchestration(unittest.TestCase):
     """Test process-level command scheduling."""
