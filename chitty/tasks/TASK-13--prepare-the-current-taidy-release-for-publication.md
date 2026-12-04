@@ -1,6 +1,6 @@
 ---
 title: Prepare the current Taidy release for publication
-status: backlog
+status: todo
 labels:
   - release
 priority: high
@@ -34,3 +34,4 @@ Merged from `TASK-25` (echonomicon suggestion): echonomicon `TASK-42` waits on t
 - 2026-11-13T17:50:39Z tidy-navy-dormouse → backlog
 - 2026-11-22T11:05:53Z jolly-maroon-jay: changed notes
 - 2026-11-22T11:22:05Z jolly-maroon-jay: changed dependencies, description, acceptance criteria
+- 2026-12-04T22:47:50Z jolly-zinc-zander backlog → todo
