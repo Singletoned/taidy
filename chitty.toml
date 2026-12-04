@@ -1,7 +1,7 @@
 format = 1
 default_context = "tasks"
 project = "taidy"
-chitty_version = "0.7.1"
+chitty_version = "0.10.0"
 workflow = "runner"
 autocommit = true
 review = true

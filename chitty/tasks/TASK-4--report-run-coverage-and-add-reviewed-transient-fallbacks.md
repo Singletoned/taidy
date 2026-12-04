@@ -3,11 +3,11 @@ title: Report run coverage and add reviewed transient fallbacks
 status: done
 labels:
   - agent-first
+  - epic:TASK-1
 priority: high
 depends_on:
   - TASK-3
   - TASK-21
-parent: TASK-1
 created: 2026-08-04
 ---
 

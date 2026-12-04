@@ -3,9 +3,9 @@ title: Add trivy to `taidy security`
 status: backlog
 labels:
   - security
+  - epic:TASK-14
 depends_on:
   - TASK-15
-parent: TASK-14
 created: 2026-11-22
 ---
 

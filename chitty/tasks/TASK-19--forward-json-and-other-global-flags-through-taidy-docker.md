@@ -3,9 +3,9 @@ title: Forward `--json` and other global flags through `taidy docker`
 status: done
 labels:
   - security
+  - epic:TASK-14
 depends_on:
   - TASK-21
-parent: TASK-14
 created: 2026-11-22
 ---
 

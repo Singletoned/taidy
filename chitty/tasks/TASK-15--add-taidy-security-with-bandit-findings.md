@@ -3,9 +3,9 @@ title: Add `taidy security` with bandit findings
 status: todo
 labels:
   - security
+  - epic:TASK-14
 depends_on:
   - TASK-12
-parent: TASK-14
 created: 2026-11-22
 ---
 

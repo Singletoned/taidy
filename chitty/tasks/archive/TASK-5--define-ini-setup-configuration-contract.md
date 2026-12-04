@@ -4,10 +4,10 @@ status: backlog
 labels:
   - agent-first
   - setup
+  - epic:TASK-1
 priority: high
 depends_on:
   - TASK-4
-parent: TASK-1
 created: 2026-08-04
 ---
 
