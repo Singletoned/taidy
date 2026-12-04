@@ -1,6 +1,6 @@
 ---
 title: "Prettier: skip outside .editorconfig in worktrees"
-status: todo
+status: done
 labels:
   - formatting
 created: 2026-12-04
@@ -22,8 +22,32 @@ Property testing: none; the input is a small fixed set of 5 cases, all listed in
 
 ## Acceptance Criteria
 
-- [ ] New test `tests/unit/test_adapter_inventory.py::TestAdapterInventory::test_prettier_editorconfig_args` covers `prettier_editorconfig_args` for: `None`; a `.git` directory with and without `.editorconfig`; a `.git` file with `.editorconfig` (all `[]`); and a `.git` file without `.editorconfig` (`["--no-editorconfig"]`).
-- [ ] New test `tests/unit/test_adapter_inventory.py::TestAdapterInventory::test_prettier_commands_skip_editorconfig_in_worktree` builds a temporary root with a `.git` file and no `.editorconfig`, changes into it, and asserts every Prettier command in `LINTER_MAP` and `FORMATTER_MAP` contains `--no-editorconfig`: the `prettier` and `bunx` candidates, and the `.pug` command (patch `_ensure_prettier_pug_install` as other tests in that file do). Regression tests: `tests/unit/test_adapter_inventory.py::TestAdapterInventory::test_prettier_ignore_paths` and `test_prettier_prefers_path_then_uses_bunx`.
+- [x] New test `tests/unit/test_adapter_inventory.py::TestAdapterInventory::test_prettier_editorconfig_args` covers `prettier_editorconfig_args` for: `None`; a `.git` directory with and without `.editorconfig`; a `.git` file with `.editorconfig` (all `[]`); and a `.git` file without `.editorconfig` (`["--no-editorconfig"]`).
+- [x] New test `tests/unit/test_adapter_inventory.py::TestAdapterInventory::test_prettier_commands_skip_editorconfig_in_worktree` builds a temporary root with a `.git` file and no `.editorconfig`, changes into it, and asserts every Prettier command in `LINTER_MAP` and `FORMATTER_MAP` contains `--no-editorconfig`: the `prettier` and `bunx` candidates, and the `.pug` command (patch `_ensure_prettier_pug_install` as other tests in that file do). Regression tests: `tests/unit/test_adapter_inventory.py::TestAdapterInventory::test_prettier_ignore_paths` and `test_prettier_prefers_path_then_uses_bunx`.
+
+## Plan
+
+Add failing unit coverage for the five root cases and all Prettier command variants, then implement root-sensitive arguments for normal and Pug commands. Run formatting, tests and type checking, commit, and hand off for review.
+
+## Notes
+
+### 2026-12-04T23:26:54Z quick-teal-urchin
+
+Before the fix, both new tests failed: the helper was absent and 42 Prettier command variants lacked the flag.
+
+### 2026-12-04T23:28:28Z quick-teal-urchin
+
+The review check normalized a test import during linting; committed its mechanical change before rerunning the check.
+
+### 2026-12-04T23:30:58Z kind-pearl-quail
+
+Reviewed: implementation and complete diff inspected; make test and make typecheck pass.
+1: pass - test_prettier_editorconfig_args passes for all five cases; running it with the branch test on the merge base fails with AttributeError because the helper is absent.
+2: pass - test_prettier_commands_skip_editorconfig_in_worktree and both named regression tests pass; running the new command test with the branch test on the merge base fails with 42 missing-flag assertions, including Pug.
+
+## Summary
+
+Prettier and Pug commands skip external editorconfig when the Git root is a file-based worktree without a root config. Added five-case and command inventory coverage; make test and make typecheck pass.
 
 ## History
 
@@ -38,3 +62,12 @@ Property testing: none; the input is a small fixed set of 5 cases, all listed in
 - 2026-12-04T22:56:21Z jolly-zinc-zander cold-read → planning
 - 2026-12-04T22:56:22Z jolly-zinc-zander planning → todo
 - 2026-12-04T22:58:24Z jolly-zinc-zander: renumbered from TASK-SKRR7P
+- 2026-12-04T23:26:14Z quick-teal-urchin todo → doing
+- 2026-12-04T23:26:27Z quick-teal-urchin: wrote the plan
+- 2026-12-04T23:26:54Z quick-teal-urchin: changed notes
+- 2026-12-04T23:27:48Z quick-teal-urchin: changed summary
+- 2026-12-04T23:28:28Z quick-teal-urchin: changed notes
+- 2026-12-04T23:29:05Z quick-teal-urchin: changed owner
+- 2026-12-04T23:29:05Z quick-teal-urchin doing → review
+- 2026-12-04T23:30:58Z kind-pearl-quail: changed notes; ticked acceptance criteria
+- 2026-12-04T23:30:58Z kind-pearl-quail review → done
