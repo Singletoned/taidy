@@ -14,19 +14,22 @@ A conservative linter/formatter for AI-agent and developer workflows. Taidy sele
 
 Taidy guarantees the following well-established tools when they are installed. Docker support is a separate promise because its image must contain and be tested with the tool.
 
-| Files                               | Linter       | Formatter    | Local | Docker             |
-| ----------------------------------- | ------------ | ------------ | ----- | ------------------ |
-| Python                              | Ruff         | Ruff         | Yes   | Yes                |
-| JavaScript and TypeScript           | ESLint       | Prettier     | Yes   | Yes                |
-| JSON, CSS, SCSS, HTML, and Markdown | Prettier     | Prettier     | Yes   | Yes                |
-| Go                                  | gofmt        | gofmt        | Yes   | Yes                |
-| Rust                                | rustfmt      | rustfmt      | Yes   | Yes                |
-| Ruby                                | RuboCop      | RuboCop      | Yes   | Yes                |
-| PHP                                 | PHP CS Fixer | PHP CS Fixer | Yes   | Yes                |
-| Shell                               | ShellCheck   | shfmt        | Yes   | Yes                |
-| YAML                                | yamllint     | Prettier     | Yes   | Yes                |
-| TOML                                | Tombi        | Tombi        | Yes   | Yes                |
-| GitHub Actions workflows            | actionlint   | Prettier     | Yes   | Not yet guaranteed |
+| Files                     | Linter       | Formatter    | Local | Docker             |
+| ------------------------- | ------------ | ------------ | ----- | ------------------ |
+| Python                    | Ruff         | Ruff         | Yes   | Yes                |
+| JavaScript and TypeScript | ESLint       | Prettier     | Yes   | Yes                |
+| JSON, CSS, SCSS, HTML     | Prettier     | Prettier     | Yes   | Yes                |
+| Markdown                  | mdformat     | mdformat     | Yes   | Pending            |
+| Go                        | gofmt        | gofmt        | Yes   | Yes                |
+| Rust                      | rustfmt      | rustfmt      | Yes   | Yes                |
+| Ruby                      | RuboCop      | RuboCop      | Yes   | Yes                |
+| PHP                       | PHP CS Fixer | PHP CS Fixer | Yes   | Yes                |
+| Shell                     | ShellCheck   | shfmt        | Yes   | Yes                |
+| YAML                      | yamllint     | Prettier     | Yes   | Yes                |
+| TOML                      | Tombi        | Tombi        | Yes   | Yes                |
+| GitHub Actions workflows  | actionlint   | Prettier     | Yes   | Not yet guaranteed |
+
+Markdown uses mdformat with the GFM and frontmatter plugins and preserves ordered list numbers. Install them with `uv tool install mdformat --with mdformat-gfm --with mdformat-frontmatter`, or use the automatic uvx fallback. Prettier is not used for Markdown.
 
 Taidy retains compatibility adapters and fallback candidates for some additional file types, but they are best-effort only and are not a release guarantee. The adapter manifest in `taidy/cli.py` is the canonical policy for command selection, tool suggestions, support tier, and Docker availability.
 

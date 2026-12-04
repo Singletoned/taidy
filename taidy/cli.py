@@ -17,6 +17,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from enum import Enum
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Tuple
 
@@ -76,6 +77,7 @@ SUPPORTED_LANGUAGES_TEXT = """Supported file types and linters:
   Shell:        shellcheck → beautysh (linting), shfmt → beautysh (formatting)
   JSON/CSS:     prettier
   HTML:         prettier
+  Markdown:     mdformat (GFM and frontmatter plugins) → uvx mdformat
   YAML:         yamllint → prettier
   TOML:         tombi lint → tombi format
   GitHub Actions: actionlint → yamllint → prettier (.github/workflows/*.yml)
@@ -242,6 +244,19 @@ def is_command_available(cmd: str) -> bool:
     if cmd not in _command_availability_cache:
         _command_availability_cache[cmd] = shutil.which(cmd) is not None
     return _command_availability_cache[cmd]
+
+
+def mdformat_has_plugins(version_output: str) -> bool:
+    names = {name.replace("_", "-") for name in re.findall(r"[\w-]+", version_output)}
+    return {"mdformat-gfm", "mdformat-frontmatter"} <= names
+
+
+@lru_cache(maxsize=1)
+def _mdformat_on_path_has_plugins() -> bool:
+    if not is_command_available("mdformat"):
+        return False
+    result = subprocess.run(["mdformat", "--version"], check=True, capture_output=True, text=True)
+    return mdformat_has_plugins(result.stdout)
 
 
 def _taidy_cache_dir() -> Path:
@@ -784,6 +799,27 @@ def _prettier_ignore_args() -> list[str]:
 
 
 # Shared command lists to reduce duplication in LINTER_MAP/FORMATTER_MAP
+def _mdformat_candidates(check: bool) -> list[LinterCommand]:
+    args = (["--check"] if check else []) + ["--number"]
+    return [
+        LinterCommand(
+            available=lambda: _mdformat_on_path_has_plugins(),
+            command=lambda files: ("mdformat", args + files),
+        ),
+        LinterCommand(
+            available=lambda: is_command_available("uvx"),
+            command=lambda files: (
+                "uvx",
+                ["--with", "mdformat-gfm", "--with", "mdformat-frontmatter", "mdformat"]
+                + args
+                + files,
+            ),
+            runner="uvx",
+            candidate_tool="mdformat",
+        ),
+    ]
+
+
 _prettier_check = [
     LinterCommand(
         available=lambda: is_command_available("prettier"),
@@ -976,7 +1012,7 @@ LINTER_MAP: dict[str, list[LinterCommand]] = {
     ".css": _prettier_check,
     ".scss": _prettier_check,
     ".html": _prettier_check,
-    ".md": _prettier_check,
+    ".md": _mdformat_candidates(check=True),
     ".go": [
         LinterCommand(
             available=lambda: is_command_available("gofmt"),
@@ -1070,7 +1106,7 @@ FORMATTER_MAP: dict[str, list[LinterCommand]] = {
     ".css": _prettier_write,
     ".scss": _prettier_write,
     ".html": _prettier_write,
-    ".md": _prettier_write,
+    ".md": _mdformat_candidates(check=False),
     ".pug": [
         LinterCommand(
             available=lambda: is_command_available("node") and is_command_available("npm"),
@@ -1154,7 +1190,7 @@ _ADAPTER_MANIFEST_ENTRIES = (
     (".css", ("prettier",), "supported", "curated"),
     (".scss", ("prettier",), "supported", "curated"),
     (".html", ("prettier",), "supported", "curated"),
-    (".md", ("prettier",), "supported", "curated"),
+    (".md", ("mdformat",), "supported", "curated"),
     (".go", ("gofmt",), "supported", "curated"),
     (".rs", ("rustfmt",), "supported", "curated"),
     (".rb", ("rubocop",), "supported", "curated"),
@@ -1878,6 +1914,7 @@ def get_install_commands(platform_info: dict[str, Any]) -> dict[str, str]:
         "black": "pip install black",
         "eslint": "npm install -g eslint",
         "prettier": "npm install -g prettier",
+        "mdformat": "uv tool install mdformat --with mdformat-gfm --with mdformat-frontmatter",
         "tsc": "npm install -g typescript",
         "rubocop": "gem install rubocop",
         "php-cs-fixer": "composer global require friendsofphp/php-cs-fixer",

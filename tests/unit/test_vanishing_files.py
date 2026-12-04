@@ -39,7 +39,7 @@ class VanishingTests(unittest.TestCase):
         from taidy.cli import Mode, process_files
 
         with tempfile.TemporaryDirectory() as directory:
-            files = [str(Path(directory) / f"{i}.md") for i in range(count)]
+            files = [str(Path(directory) / f"{i}.yml") for i in range(count)]
             for file in files:
                 Path(file).write_bytes(b"original")
             rewritten = {files[i] for i in rewrite if i < count}
@@ -86,7 +86,7 @@ class VanishingTests(unittest.TestCase):
             with self.subTest(
                 mode=mode, only_one=only_one, fail_always=fail_always, missing_scan=missing_scan
             ), tempfile.TemporaryDirectory() as directory:
-                a, b = (str(Path(directory) / name) for name in ("a.md", "b.md"))
+                a, b = (str(Path(directory) / name) for name in ("a.yml", "b.yml"))
                 Path(a).write_text("a")
                 if not missing_scan and not only_one:
                     Path(b).write_text("b")

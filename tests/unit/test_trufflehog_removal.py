@@ -30,7 +30,9 @@ class TestTrufflehogRemoval(unittest.TestCase):
                 with patch(
                     "taidy.cli.is_command_available",
                     side_effect=lambda cmd: present if cmd == "trufflehog" else True,
-                ), patch("taidy.cli.execute_batched_command", return_value=0) as execute:
+                ), patch("taidy.cli._mdformat_on_path_has_plugins", return_value=True), patch(
+                    "taidy.cli.execute_batched_command", return_value=0
+                ) as execute:
                     discovered = discover_files_in_directory(directory)
                     results = [
                         process_files([directory], mode).to_dict()

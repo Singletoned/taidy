@@ -15,6 +15,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from unittest.mock import patch
 
+from hypothesis import given
+from hypothesis import strategies as st
+
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 from taidy import cli
@@ -25,6 +28,7 @@ from taidy.cli import (
     LINTER_MAP,
     Mode,
     get_tool_suggestions,
+    mdformat_has_plugins,
     prettier_ignore_args,
     process_files,
 )
@@ -68,7 +72,9 @@ ADAPTER_INVENTORY: dict[str, AdapterInventory] = {
     ".css": AdapterInventory(("prettier",), ("prettier",), "supported", "suggestion-only"),
     ".scss": AdapterInventory(("prettier",), ("prettier",), "supported", "suggestion-only"),
     ".html": AdapterInventory(("prettier",), ("prettier",), "supported", "suggestion-only"),
-    ".md": AdapterInventory(("prettier",), ("prettier",), "supported", "suggestion-only"),
+    ".md": AdapterInventory(
+        ("mdformat", "uvx"), ("mdformat", "uvx"), "supported", "suggestion-only"
+    ),
     ".pug": AdapterInventory((), ("node",), "unavailable", "not-suggested"),
     ".go": AdapterInventory(("gofmt",), ("gofmt",), "supported", "suggestion-only"),
     ".rs": AdapterInventory(("rustfmt",), ("rustfmt",), "supported", "suggestion-only"),
@@ -169,17 +175,57 @@ class TestAdapterInventory(unittest.TestCase):
         finally:
             os.chdir(original)
 
+    @given(
+        st.booleans(),
+        st.booleans(),
+        st.sampled_from(["-", "_"]),
+        st.sampled_from(["-", "_"]),
+        st.integers(min_value=0),
+        st.booleans(),
+    )
+    def test_mdformat_has_plugins(self, gfm, frontmatter, sep1, sep2, version, reverse):
+        entries = [f"mdformat-gfm-alerts {version}.0", f"mdformat_frontmatter2 {version}.0"]
+        if gfm:
+            entries.append(f"mdformat{sep1}gfm {version}.1")
+        if frontmatter:
+            entries.append(f"mdformat{sep2}frontmatter {version}.2")
+        if reverse:
+            entries.reverse()
+        output = f"mdformat {version}.0 (" + ", ".join(entries) + ")"
+        self.assertEqual(mdformat_has_plugins(output), gfm and frontmatter)
+
+    def test_mdformat_path_plugin_probe(self):
+        from taidy.cli import _mdformat_on_path_has_plugins
+
+        _mdformat_on_path_has_plugins.cache_clear()
+        self.addCleanup(_mdformat_on_path_has_plugins.cache_clear)
+        with patch("taidy.cli.is_command_available", return_value=False), patch(
+            "taidy.cli.subprocess.run"
+        ) as run:
+            self.assertFalse(_mdformat_on_path_has_plugins())
+            run.assert_not_called()
+        _mdformat_on_path_has_plugins.cache_clear()
+        with patch("taidy.cli.is_command_available", return_value=True), patch(
+            "taidy.cli.subprocess.run"
+        ) as run:
+            run.return_value.stdout = "mdformat 1.0 (mdformat-gfm 1.0, mdformat_frontmatter 2.2)"
+            self.assertTrue(_mdformat_on_path_has_plugins())
+            self.assertTrue(_mdformat_on_path_has_plugins())
+            run.assert_called_once_with(
+                ["mdformat", "--version"], check=True, capture_output=True, text=True
+            )
+
     def test_prettier_checks_report_warnings(self):
         found = set()
         for selector, candidates in LINTER_MAP.items():
             for candidate in candidates:
-                tool, args = candidate.command(["a.md"])
+                tool, args = candidate.command(["a.yml"])
                 if tool == "prettier" and "--check" in args:
                     found.add(selector)
                     with self.subTest(selector=selector):
                         self.assertEqual(args[args.index("--log-level") + 1], "warn")
                         self.assertNotIn("error", args)
-        self.assertTrue({".md", ".ts", ".yml"} <= found)
+        self.assertTrue({".json", ".ts", ".yml"} <= found)
 
     def test_prettier_ignore_paths(self):
         original = Path.cwd()
@@ -209,18 +255,18 @@ class TestAdapterInventory(unittest.TestCase):
                             if selector == ".pug":
                                 continue
                             for candidate in candidates:
-                                tool, args = candidate.command(["a.md"])
+                                tool, args = candidate.command(["a.yml"])
                                 if tool == "prettier":
                                     checked.add((name, selector))
                                     self.assertEqual(
                                         args[-5:],
-                                        prettier_ignore_args(expected) + ["a.md"],
+                                        prettier_ignore_args(expected) + ["a.yml"],
                                     )
                     lookup.stop()
                 self.assertTrue(
                     {
-                        ("lint", ".md"),
-                        ("format", ".md"),
+                        ("lint", ".json"),
+                        ("format", ".yml"),
                         ("lint", ".yml"),
                         ("lint", ".github-workflow"),
                     }
@@ -255,11 +301,12 @@ class TestAdapterInventory(unittest.TestCase):
     @patch("taidy.cli.execute_batched_command", return_value=0)
     @patch("taidy.cli.os.path.isdir", return_value=False)
     @patch("taidy.cli.os.path.exists", return_value=True)
+    @patch("taidy.cli._mdformat_on_path_has_plugins", return_value=True)
     @patch("taidy.cli.is_command_available", return_value=True)
     def test_every_selector_dispatches_to_its_first_candidate(
-        self, mock_available, mock_exists, mock_isdir, mock_execute
+        self, mock_available, mock_plugins, mock_exists, mock_isdir, mock_execute
     ):
-        del mock_available, mock_exists, mock_isdir
+        del mock_available, mock_plugins, mock_exists, mock_isdir
         for selector, inventory in ADAPTER_INVENTORY.items():
             file_path = SELECTOR_PATHS.get(selector, f"fixture{selector}")
             mode = Mode.LINT if inventory.linters else Mode.FORMAT
@@ -299,13 +346,13 @@ class TestAdapterInventory(unittest.TestCase):
             "taidy.cli.is_command_available",
             side_effect=lambda command: command in {"prettier", "bunx"},
         ):
-            result = process_files(["README.md"], Mode.FORMAT)
+            result = process_files(["example.yml"], Mode.FORMAT)
         self.assertEqual(result.tools_used, ["prettier"])
         self.assertEqual(mock_execute.call_args.args[0][0], "prettier")
 
         mock_execute.reset_mock()
         with patch("taidy.cli.is_command_available", side_effect=lambda command: command == "bunx"):
-            result = process_files(["README.md"], Mode.FORMAT)
+            result = process_files(["example.yml"], Mode.FORMAT)
         self.assertEqual(result.tools_used, ["bunx"])
         self.assertEqual(
             mock_execute.call_args.args[0],
@@ -318,6 +365,39 @@ class TestAdapterInventory(unittest.TestCase):
                 ),
             ),
         )
+
+    @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
+    @patch("taidy.cli.os.path.isdir", return_value=False)
+    @patch("taidy.cli.os.path.exists", return_value=True)
+    @patch("taidy.cli.execute_batched_command", return_value=0)
+    def test_markdown_prefers_mdformat_then_uvx(self, execute, exists, isdir):
+        del exists, isdir
+        for mode in (Mode.LINT, Mode.FORMAT):
+            args = (["--check"] if mode == Mode.LINT else []) + ["--number"]
+            for plugins, available, tool, prefix in (
+                (True, {"mdformat", "uvx"}, "mdformat", []),
+                (
+                    False,
+                    {"mdformat", "uvx"},
+                    "uvx",
+                    ["--with", "mdformat-gfm", "--with", "mdformat-frontmatter", "mdformat"],
+                ),
+            ):
+                with self.subTest(mode=mode, tool=tool), patch(
+                    "taidy.cli._mdformat_on_path_has_plugins", return_value=plugins
+                ), patch(
+                    "taidy.cli.is_command_available",
+                    side_effect=lambda cmd, available=available: cmd in available,
+                ):
+                    result = process_files(["doc.md"], mode)
+                self.assertEqual(result.tools_used, [tool])
+                self.assertEqual(execute.call_args.args[0], (tool, tuple(prefix + args)))
+            with patch("taidy.cli._mdformat_on_path_has_plugins", return_value=False), patch(
+                "taidy.cli.is_command_available", side_effect=lambda cmd: cmd == "prettier"
+            ):
+                result = process_files(["doc.md"], mode)
+            self.assertFalse(result.tools_used)
+            self.assertTrue(result.unavailable)
 
     @patch("taidy.cli.Path.read_bytes", new=lambda _: b"")
     @patch("taidy.cli.os.path.isdir", return_value=False)
@@ -387,8 +467,8 @@ class TestAdapterInventory(unittest.TestCase):
         self.assertEqual(set(ADAPTER_CATALOGUE), set(ADAPTER_MANIFEST))
         self.assertIn(("ruff", "PATH"), ADAPTER_CATALOGUE[".py"].candidates)
         self.assertIn(("ruff", "uvx"), ADAPTER_CATALOGUE[".py"].candidates)
-        self.assertIn(("prettier", "PATH"), ADAPTER_CATALOGUE[".md"].candidates)
-        self.assertIn(("prettier", "bunx"), ADAPTER_CATALOGUE[".md"].candidates)
+        self.assertIn(("prettier", "PATH"), ADAPTER_CATALOGUE[".yml"].candidates)
+        self.assertIn(("prettier", "bunx"), ADAPTER_CATALOGUE[".yml"].candidates)
         for selector, inventory in ADAPTER_INVENTORY.items():
             adapter = ADAPTER_CATALOGUE[selector]
             manifest = ADAPTER_MANIFEST[selector]
