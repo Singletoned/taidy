@@ -17,7 +17,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-import taidy.cli as cli
+from taidy import cli
 from taidy.cli import (
     ADAPTER_CATALOGUE,
     ADAPTER_MANIFEST,
