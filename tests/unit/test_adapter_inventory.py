@@ -17,6 +17,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
+import taidy.cli as cli
 from taidy.cli import (
     ADAPTER_CATALOGUE,
     ADAPTER_MANIFEST,
@@ -110,6 +111,64 @@ SELECTOR_PATHS = {
 
 
 class TestAdapterInventory(unittest.TestCase):
+    def test_prettier_editorconfig_args(self):
+        self.assertEqual(cli.prettier_editorconfig_args(None), [])
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            git = root / ".git"
+            config = root / ".editorconfig"
+            for git_file in (False, True):
+                if git_file:
+                    git.write_text("gitdir: elsewhere\n")
+                else:
+                    git.mkdir()
+                for has_config in (False, True):
+                    if has_config:
+                        config.touch()
+                    with self.subTest(git_file=git_file, has_config=has_config):
+                        expected = ["--no-editorconfig"] if git_file and not has_config else []
+                        self.assertEqual(cli.prettier_editorconfig_args(root), expected)
+                    if has_config:
+                        config.unlink()
+                git.unlink() if git_file else git.rmdir()
+
+    def test_prettier_commands_skip_editorconfig_in_worktree(self):
+        original = Path.cwd()
+        found = set()
+        try:
+            with tempfile.TemporaryDirectory() as temp:
+                root = Path(temp).resolve()
+                (root / ".git").write_text("gitdir: elsewhere\n")
+                os.chdir(root)
+                with patch(
+                    "taidy.cli._ensure_prettier_pug_install",
+                    return_value=(Path("/tmp/prettier.cjs"), Path("/tmp/plugin-pug.js")),
+                ):
+                    for name, mapping in (("lint", LINTER_MAP), ("format", FORMATTER_MAP)):
+                        for selector, candidates in mapping.items():
+                            for candidate in candidates:
+                                tool, args = candidate.command(["a.md"])
+                                if (
+                                    tool == "prettier"
+                                    or (tool == "bunx" and args[0] == "prettier")
+                                    or selector == ".pug"
+                                ):
+                                    found.add((name, tool))
+                                    with self.subTest(name=name, selector=selector, tool=tool):
+                                        self.assertIn("--no-editorconfig", args)
+                self.assertEqual(
+                    found,
+                    {
+                        ("lint", "prettier"),
+                        ("lint", "bunx"),
+                        ("format", "prettier"),
+                        ("format", "bunx"),
+                        ("format", "node"),
+                    },
+                )
+        finally:
+            os.chdir(original)
+
     def test_prettier_checks_report_warnings(self):
         found = set()
         for selector, candidates in LINTER_MAP.items():
@@ -254,6 +313,7 @@ class TestAdapterInventory(unittest.TestCase):
                 "bunx",
                 tuple(
                     ["prettier", "--write", "--log-level", "error"]
+                    + cli.prettier_editorconfig_args(cli.find_git_root(Path.cwd()))
                     + prettier_ignore_args(Path.cwd())
                 ),
             ),

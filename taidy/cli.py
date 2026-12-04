@@ -462,6 +462,7 @@ def _pug_prettier_command(files: list[str]) -> tuple[str, list[str]]:
             "--plugin",
             str(plugin_file),
         ]
+        + prettier_editorconfig_args(find_git_root(Path.cwd()))
         + files,
     )
 
@@ -681,9 +682,16 @@ def prettier_ignore_args(root: Path) -> list[str]:
     ]
 
 
+def prettier_editorconfig_args(root: Path | None) -> list[str]:
+    if root is not None and (root / ".git").is_file() and not (root / ".editorconfig").exists():
+        return ["--no-editorconfig"]
+    return []
+
+
 def _prettier_ignore_args() -> list[str]:
     cwd = Path.cwd()
-    return prettier_ignore_args(find_git_root(cwd) or cwd)
+    root = find_git_root(cwd)
+    return prettier_editorconfig_args(root) + prettier_ignore_args(root or cwd)
 
 
 # Shared command lists to reduce duplication in LINTER_MAP/FORMATTER_MAP
