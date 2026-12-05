@@ -615,7 +615,8 @@ def get_taidy_ignored_files(git_root: Path, paths: list[str]) -> frozenset[str]:
                 raise RuntimeError(f"{' '.join(command)} failed: {error}") from error
             if result.returncode not in ((0, 1) if "--stdin" in command else (0,)):
                 raise RuntimeError(
-                    f"{' '.join(command)} failed with exit code {result.returncode}: {result.stderr}"
+                    f"{' '.join(command)} failed with exit code {result.returncode}: "
+                    f"{result.stderr}"
                 )
     return frozenset(result.stdout.split("\0")) - {""}
 
