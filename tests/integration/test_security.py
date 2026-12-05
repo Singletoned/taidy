@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from taidy.security import Finding, ScanError, format_summary
+
 
 class SecurityIntegration(unittest.TestCase):
     def setUp(self):
@@ -45,9 +47,11 @@ class SecurityIntegration(unittest.TestCase):
         self.assertTrue(report["errors"][0]["file"].endswith("broken.py"))
         result = self.run_cli(".")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("1 findings, 1 errors", result.stdout)
-        self.assertIn("bandit B307", result.stdout)
-        self.assertIn("bandit could not scan:", result.stdout)
+        expected = format_summary(
+            [Finding(**item) for item in report["findings"]],
+            [ScanError(**item) for item in report["errors"]],
+        )
+        self.assertEqual(result.stdout, expected + "\n")
 
     def isolated_env(self, script=None):
         fake = self.root / "bin"
@@ -58,7 +62,7 @@ class SecurityIntegration(unittest.TestCase):
             (gitbin / "git").symlink_to(shutil.which("git"))
         if script is not None:
             bandit = fake / "bandit"
-            bandit.write_text("#!/bin/sh\n" + script)
+            bandit.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\" > marker\n" + script)
             bandit.chmod(0o755)
         cache = self.root / "cache"
         cache.mkdir(exist_ok=True)
@@ -96,16 +100,16 @@ class SecurityIntegration(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("uv tool install bandit", result.stderr)
         for script, expected in (
-            ("echo out; echo err >&2; exit 2\n", "exit code 2"),
-            ("echo invalid; exit 1\n", "invalid"),
+            ("echo out; echo err >&2; exit 2\n", ("exit code 2", "out", "err")),
+            ("echo invalid; exit 1\n", ("exit code 1", "invalid")),
         ):
             env = self.isolated_env(script)
             result = self.run_cli("src", env=env)
             self.assertEqual(result.returncode, 1)
-            self.assertIn(expected, result.stderr)
-        env = self.isolated_env(
-            'printf \'%s\\n\' "$@" > marker\necho \'{"results":[],"errors":[]}\'\nexit 1\n'
-        )
+            for text in expected:
+                self.assertIn(text, result.stderr)
+            self.assertTrue((self.root / "marker").exists())
+        env = self.isolated_env('echo \'{"results":[],"errors":[]}\'\nexit 1\n')
         result = self.run_cli("--json", "src", env=env)
         self.assertEqual(result.returncode, 0, result.stderr)
         args = (self.root / "marker").read_text().splitlines()
