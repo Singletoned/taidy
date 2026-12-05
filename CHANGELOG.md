@@ -32,8 +32,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replaced Taplo with Tombi for TOML linting and formatting, with a uvx fallback.
 
 - Markdown now uses mdformat with GFM and frontmatter plugins, falling back to uvx instead of Prettier.
+
 - Converted from standalone script to proper Python package structure
+
 - Tests now use `python -m taidy` in Docker containers
+
 - Build system validates package structure instead of single script
 
 ## [0.1.0] - 2024-12-26
