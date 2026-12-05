@@ -52,7 +52,11 @@ taidy = "taidy.cli:main"
 dev = ["ruff==0.16.1"]
 
 [dependency-groups]
-dev = ["hypothesis>=6.113.0", "ty>=0.0.70"]
+dev = [
+  "bandit>=1.7.10",
+  "hypothesis>=6.113.0",
+  "ty>=0.0.70",
+]
 
 [build-system]
 requires = ["setuptools>=45", "wheel"]

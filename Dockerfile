@@ -54,6 +54,7 @@ RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local
 # Install Python tools (combining pip installs for efficiency)
 RUN pip3 install --no-cache-dir --target=/opt/python-tools \
     ruff \
+    bandit \
     black \
     flake8 \
     pylint \

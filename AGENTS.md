@@ -5,6 +5,7 @@
 - Taidy is a Python 3.8+ CLI meta-formatter/linter. It uses only the standard library at runtime.
 - Keep the agent-first contract intact: default execution formats then lints; tools retain their documented priority/fallback order.
 - Adapter policy lives in `taidy/cli.py`. Preserve selector coverage and candidate priority with `tests/unit/test_adapter_inventory.py` when changing it.
+- `taidy security PATH` runs an opt-in Bandit scan; its implementation is in `taidy/security.py`.
 
 ## Formatting
 

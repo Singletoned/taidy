@@ -28,6 +28,7 @@ Usage: taidy [flags] [command] <files_or_directories...>
 Commands:
   lint       Lint files only (no formatting)
   format     Format files only (no linting)
+  security   Scan Python files for security findings
   suggest    Analyze project and suggest tools to install
   bootstrap  Provision uv and Node.js in Taidy's cache when needed
   docker     Run taidy in Docker with all tools pre-installed
@@ -2115,6 +2116,19 @@ def main() -> None:
             show_usage()
             sys.exit(2)
         files = filtered_args[1:]
+    elif filtered_args[0] == "security":
+        from taidy.security import SecurityScanFailed, format_summary, report_to_json, run_security
+
+        if len(filtered_args) != 2:
+            show_usage()
+            sys.exit(2)
+        try:
+            findings, errors = run_security(filtered_args[1])
+        except SecurityScanFailed as error:
+            print(error, file=sys.stderr)
+            sys.exit(1)
+        print(report_to_json(findings, errors) if json_output else format_summary(findings, errors))
+        sys.exit(0)
     elif filtered_args[0] == "suggest":
         exit_code = suggest_tools(quiet=quiet)
         sys.exit(exit_code)

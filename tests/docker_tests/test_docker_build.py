@@ -32,6 +32,30 @@ class TestDockerBuild(unittest.TestCase):
         if result.returncode:
             raise RuntimeError(f"Docker build failed:\n{result.stderr}")
 
+    def test_security_finds_eval(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            shutil.copy(PROJECT_ROOT / "tests/sample_files/insecure_eval.py", workspace)
+            result = subprocess.run(
+                [
+                    "docker",
+                    "run",
+                    "--rm",
+                    "-v",
+                    f"{workspace}:/workspace",
+                    "-w",
+                    "/workspace",
+                    IMAGE_TAG,
+                    "--json",
+                    "security",
+                    ".",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("B307", [item["rule"] for item in json.loads(result.stdout)["findings"]])
+
     def test_git_ignored_directory_on_mounted_workspace(self):
         config = subprocess.run(
             [

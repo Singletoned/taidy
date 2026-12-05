@@ -98,6 +98,10 @@ taidy lint main.py utils.js
 # Format only (no linting)
 taidy format main.py utils.js
 
+# Scan Python files for security findings (requires bandit or uvx)
+taidy security .
+taidy security --json .
+
 # Analyze project and suggest missing tools
 taidy suggest
 
@@ -110,6 +114,9 @@ taidy --help
 # Show version
 taidy --version
 ```
+
+Security scans report findings and files that could not be scanned, and exit successfully
+when the scan ran even if it found issues. Install Bandit with `uv tool install bandit`.
 
 ### Bootstrap
 
