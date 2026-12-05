@@ -9,6 +9,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
@@ -581,29 +582,41 @@ def get_git_ignored_files(git_root: Path) -> frozenset[str]:
     return frozenset(entry[3:] for entry in result.stdout.split("\0") if entry.startswith("!! "))
 
 
-def get_taidy_ignored_files(git_root: Path) -> frozenset[str]:
-    """Use Git to match the root Taidy ignore file against tracked and untracked files."""
-    if not (git_root / ".taidyignore").exists():
+def get_taidy_ignored_files(git_root: Path, paths: list[str]) -> frozenset[str]:
+    """Match paths using Git in an empty worktree, isolated from other ignore files."""
+    ignore_file = git_root / ".taidyignore"
+    if not ignore_file.exists():
         return frozenset()
-    command = [
-        "git",
-        "ls-files",
-        "--cached",
-        "--others",
-        "--ignored",
-        "--exclude-from=.taidyignore",
-        "-z",
-    ]
-    try:
-        result = subprocess.run(
-            command, cwd=git_root, capture_output=True, text=True, timeout=10, check=False
-        )
-    except (OSError, subprocess.TimeoutExpired) as error:
-        raise RuntimeError(f"{' '.join(command)} failed: {error}") from error
-    if result.returncode:
-        raise RuntimeError(
-            f"{' '.join(command)} failed with exit code {result.returncode}: {result.stderr}"
-        )
+    with tempfile.TemporaryDirectory() as directory:
+        commands = [
+            ["git", "-c", "init.templateDir=", "init", "-q", directory],
+            [
+                "git",
+                "-c",
+                f"core.excludesFile={ignore_file}",
+                "check-ignore",
+                "--no-index",
+                "-z",
+                "--stdin",
+            ],
+        ]
+        for command in commands:
+            try:
+                result = subprocess.run(
+                    command,
+                    cwd=directory,
+                    input="".join(path + "\0" for path in paths) if "--stdin" in command else None,
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                    check=False,
+                )
+            except (OSError, subprocess.TimeoutExpired) as error:
+                raise RuntimeError(f"{' '.join(command)} failed: {error}") from error
+            if result.returncode not in ((0, 1) if "--stdin" in command else (0,)):
+                raise RuntimeError(
+                    f"{' '.join(command)} failed with exit code {result.returncode}: {result.stderr}"
+                )
     return frozenset(result.stdout.split("\0")) - {""}
 
 
@@ -649,13 +662,22 @@ def discover_files_in_directory(directory_path: str) -> list[str]:
 
     # Check if directory is in a git repository and get ignored files
     git_root = find_git_root(directory)
+    paths = list(directory.rglob("*"))
     git_ignored_files = (
-        get_git_ignored_files(git_root) | get_taidy_ignored_files(git_root)
+        get_git_ignored_files(git_root)
+        | get_taidy_ignored_files(
+            git_root,
+            [
+                path.resolve().relative_to(git_root).as_posix()
+                for path in paths
+                if path.is_file() and not path.is_symlink()
+            ],
+        )
         if git_root
         else frozenset()
     )
 
-    for file_path in directory.rglob("*"):
+    for file_path in paths:
         # Do not follow links: a target can be outside the requested directory,
         # and directory links can introduce cycles or duplicate files.
         if file_path.is_symlink():

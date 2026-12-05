@@ -104,17 +104,31 @@ class TestTaidyIgnore(unittest.TestCase):
             (root / "app.py").write_text("pass\n")
             self.assertEqual(discover_files_in_directory(directory), [str(root / "app.py")])
 
+    def test_root_patterns_apply_inside_nested_repository(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            nested = root / "nested"
+            nested.mkdir()
+            subprocess.run(["git", "init", "-q"], cwd=nested, check=True)
+            (root / ".taidyignore").write_text("*.py\n!keep.py\n")
+            (nested / "bad.py").write_text("pass\n")
+            (nested / "keep.py").write_text("pass\n")
+            self.assertEqual(discover_files_in_directory(directory), [str(nested / "keep.py")])
+
     def test_taidyignore_git_failure_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / ".git").mkdir()
             (root / ".taidyignore").write_text("*.py\n")
+            (root / "app.py").write_text("pass\n")
             failure = subprocess.CompletedProcess([], 128, "", "cannot read ignore file")
+            success = subprocess.CompletedProcess([], 0, "", "")
             with patch(
                 "taidy.cli.subprocess.run",
-                side_effect=[subprocess.CompletedProcess([], 0, "", ""), failure],
+                side_effect=[success, success, failure],
             ), self.assertRaisesRegex(
-                RuntimeError, "git ls-files.*128.*cannot read ignore file"
+                RuntimeError, "git .*check-ignore.*128.*cannot read ignore file"
             ):
                 discover_files_in_directory(directory)
 
