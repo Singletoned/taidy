@@ -22,7 +22,7 @@ The first public release is a reliable, curated tool rather than a broad best-ef
 - **Guaranteed in Docker:** the same set except GitHub Actions workflows, which remain local-only until the production image installs and tests actionlint reliably on every supported platform.
 - **Compatibility adapters:** Other existing adapters and fallback candidates remain best-effort and are not release guarantees until they are explicitly added to the manifest.
 - **Missing adapters or tools:** report the affected input as `not_checked` and exit zero. Exit zero means every selected available tool completed successfully; it does not mean every input was checked.
-- **Bootstrap:** retain its useful `uv` and Node.js provisioning role, but redesign its downloads around pinned, verified artifacts before the first public release. The maintainer has rejected `taidy setup`, installation-target selection, and persisted setup configuration; do not implement that proposal or treat `PROJECT.md` as a binding specification.
+- **Bootstrap:** retain its useful `uv` and Node.js provisioning role. Redesign its downloads around pinned, verified artifacts in later work; release 0.1.3 does not wait for this. The maintainer has rejected `taidy setup`, installation-target selection, and persisted setup configuration; do not implement that proposal or treat `PROJECT.md` as a binding specification.
 
 **Acceptance criteria:** README, CLI help, JSON output, and exit codes use one unambiguous definition of “success.”
 
@@ -50,6 +50,8 @@ Do not add language support outside the manifest. Production-image coverage that
 
 ### 4. Make CI and releases trustworthy
 
+This is later work, not a gate for release 0.1.3. The current release workflow does not enforce the full suite.
+
 - Add a normal pull-request CI workflow for formatting/linting, type checking, unit tests, integration tests, package build/install, and targeted Docker tests.
 - Make release publication depend on the same checks.
 - Build a locally tagged image or test by immutable digest; never validate a pre-existing `:latest` tag.
@@ -59,6 +61,8 @@ Do not add language support outside the manifest. Production-image coverage that
 **Acceptance criteria:** a release cannot publish a package or image that has not passed the full required test suite.
 
 ### 5. Harden installation and supply chain
+
+This is later work, not a gate for release 0.1.3. Bootstrap currently executes unverified remote installer scripts.
 
 - Remove or redesign `bootstrap` according to the decision in step 1.
 - Pin Docker base-image digests and all downloaded/installable tool versions.

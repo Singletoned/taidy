@@ -113,7 +113,7 @@ taidy --version
 
 ### Bootstrap
 
-`taidy bootstrap` provisions `uv` and Node.js in Taidy's cache only when they are not already available on `PATH`. It is retained to make the Python and JavaScript tool paths usable; before the first public release, its downloads will be pinned and verified.
+`taidy bootstrap` provisions `uv` and Node.js in Taidy's cache only when they are not already available on `PATH`. It downloads and executes remote installer scripts without verifying them. Pinning and verifying these downloads is planned for a later release.
 
 ### Examples
 
