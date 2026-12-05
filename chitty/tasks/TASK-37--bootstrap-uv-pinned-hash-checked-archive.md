@@ -1,6 +1,6 @@
 ---
 title: "Bootstrap uv: pinned, hash-checked archive"
-status: todo
+status: to-plan
 labels:
   - epic:verified-bootstrap
   - security
@@ -46,6 +46,16 @@ Property testing: criterion 1, with Hypothesis (already in the dev group).
 - [ ] New tests in `tests/unit/test_bootstrap.py::TestBootstrapUv`, each patching `platform.system` and `platform.machine` so they pass on any host and failing before the change. `test_installs_pinned_uv`: with `XDG_CACHE_HOME` set to a temporary directory, `taidy.bootstrap._download_to` patched to copy a locally built `uv-x86_64-unknown-linux-musl.tar.gz` (holding `uv-x86_64-unknown-linux-musl/uv` and `uvx`, mode `0o755`), and `taidy.bootstrap_pins.UV_ARCHIVES` patched to that file's hash, `bootstrap_uv()` leaves `uv` and `uvx` in `<XDG_CACHE_HOME>/taidy/uv/<UV_VERSION>/bin/` passing `os.access(path, os.X_OK)`. `subprocess.run` is never called with `["sh"]`. A second call returns `False` without downloading. `test_unpinned_platform`: `("Linux", "riscv64")` raises `RuntimeError` naming both values.
 - [ ] No `install.sh` URL remains in `taidy/`. The `README.md` Bootstrap section says uv comes from a pinned, hash-checked release archive. `make test`, `make typecheck` and `make format` pass.
 
+## Notes
+
+### 2026-12-05T10:52:47Z friendly-yellow-urchin
+
+The acceptance criteria conflict with the stated Node scope: criterion 3 requires no `install.sh` URL anywhere in `taidy/`, but `bootstrap_node` currently downloads `https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh` and the description explicitly says it stays as it is and Node/nvm are out of scope. Please clarify criterion 3 to prohibit the uv installer URL specifically, or change the Node scope. Recommend limiting it to uv so this ticket does not alter Node installation or obscure the existing URL.
+
+### 2026-12-05T10:52:54Z friendly-yellow-urchin
+
+Criterion 3 requires no `install.sh` URL anywhere in `taidy/`, but `bootstrap_node` downloads `https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh` and the description says it stays as it is and Node/nvm are out of scope. Please clarify criterion 3 to prohibit the uv installer URL specifically, or change the Node scope. Recommend limiting it to uv so this ticket does not alter Node installation or obscure the existing URL.
+
 ## History
 
 - 2026-12-05T10:25:18Z sunny-ginger-crane → planning
@@ -55,3 +65,7 @@ Property testing: criterion 1, with Hypothesis (already in the dev group).
 - 2026-12-05T10:27:46Z sunny-ginger-crane cold-read → planning
 - 2026-12-05T10:28:04Z sunny-ginger-crane planning → todo
 - 2026-12-05T10:28:16Z sunny-ginger-crane: renumbered from TASK-BSP24N
+- 2026-12-05T10:52:14Z friendly-yellow-urchin todo → doing
+- 2026-12-05T10:52:47Z friendly-yellow-urchin: changed notes
+- 2026-12-05T10:52:54Z friendly-yellow-urchin: changed owner, notes
+- 2026-12-05T10:52:54Z friendly-yellow-urchin doing → to-plan
