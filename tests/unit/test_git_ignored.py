@@ -94,6 +94,31 @@ class TestGitRepository(unittest.TestCase):
                 )
 
 
+class TestTaidyIgnore(unittest.TestCase):
+    def test_absent_taidyignore_preserves_discovery(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            (root / ".gitignore").write_text("ignored.py\n")
+            (root / "ignored.py").write_text("pass\n")
+            (root / "app.py").write_text("pass\n")
+            self.assertEqual(discover_files_in_directory(directory), [str(root / "app.py")])
+
+    def test_taidyignore_git_failure_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".git").mkdir()
+            (root / ".taidyignore").write_text("*.py\n")
+            failure = subprocess.CompletedProcess([], 128, "", "cannot read ignore file")
+            with patch(
+                "taidy.cli.subprocess.run",
+                side_effect=[subprocess.CompletedProcess([], 0, "", ""), failure],
+            ), self.assertRaisesRegex(
+                RuntimeError, "git ls-files.*128.*cannot read ignore file"
+            ):
+                discover_files_in_directory(directory)
+
+
 class TestGitConfiguration(unittest.TestCase):
     def test_untracked_files_configuration_does_not_hide_ignored_directory(self):
         with tempfile.TemporaryDirectory() as directory:

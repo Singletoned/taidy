@@ -581,6 +581,32 @@ def get_git_ignored_files(git_root: Path) -> frozenset[str]:
     return frozenset(entry[3:] for entry in result.stdout.split("\0") if entry.startswith("!! "))
 
 
+def get_taidy_ignored_files(git_root: Path) -> frozenset[str]:
+    """Use Git to match the root Taidy ignore file against tracked and untracked files."""
+    if not (git_root / ".taidyignore").exists():
+        return frozenset()
+    command = [
+        "git",
+        "ls-files",
+        "--cached",
+        "--others",
+        "--ignored",
+        "--exclude-from=.taidyignore",
+        "-z",
+    ]
+    try:
+        result = subprocess.run(
+            command, cwd=git_root, capture_output=True, text=True, timeout=10, check=False
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise RuntimeError(f"{' '.join(command)} failed: {error}") from error
+    if result.returncode:
+        raise RuntimeError(
+            f"{' '.join(command)} failed with exit code {result.returncode}: {result.stderr}"
+        )
+    return frozenset(result.stdout.split("\0")) - {""}
+
+
 def is_git_ignored(relative_path: str, ignored_entries: frozenset[str]) -> bool:
     """Match ignored files and directories at component boundaries."""
     return relative_path in ignored_entries or any(
@@ -623,7 +649,11 @@ def discover_files_in_directory(directory_path: str) -> list[str]:
 
     # Check if directory is in a git repository and get ignored files
     git_root = find_git_root(directory)
-    git_ignored_files = get_git_ignored_files(git_root) if git_root else frozenset()
+    git_ignored_files = (
+        get_git_ignored_files(git_root) | get_taidy_ignored_files(git_root)
+        if git_root
+        else frozenset()
+    )
 
     for file_path in directory.rglob("*"):
         # Do not follow links: a target can be outside the requested directory,
