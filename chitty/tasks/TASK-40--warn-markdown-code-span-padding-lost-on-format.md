@@ -1,6 +1,6 @@
 ---
 title: "Warn: Markdown code-span padding lost on format"
-status: todo
+status: planning
 labels:
   - formatting
 created: 2026-12-07
@@ -49,3 +49,4 @@ Suggestion origin: shelfpath
 - 2026-12-07T22:58:55Z intrepid-jade-jay: changed description
 - 2026-12-07T22:58:57Z intrepid-jade-jay cold-read → planning
 - 2026-12-07T22:58:59Z intrepid-jade-jay planning → todo
+- 2026-12-07T23:27:23Z intrepid-jade-jay todo → planning
