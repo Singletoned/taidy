@@ -1,6 +1,6 @@
 ---
 title: Formatter strips meaningful spaces inside Markdown inline code
-status: backlog
+status: planning
 created: 2026-12-07
 ---
 
@@ -25,3 +25,4 @@ Suggestion origin: shelfpath
 
 - 2026-12-07T22:20:21Z intrepid-jade-jay → backlog
 - 2026-12-07T22:20:22Z intrepid-jade-jay: changed notes
+- 2026-12-07T22:55:52Z intrepid-jade-jay backlog → planning
