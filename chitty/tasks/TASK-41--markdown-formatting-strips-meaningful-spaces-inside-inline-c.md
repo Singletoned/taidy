@@ -1,6 +1,6 @@
 ---
 title: Markdown formatting strips meaningful spaces inside inline code
-status: backlog
+status: dropped
 created: 2026-12-07
 ---
 
@@ -14,7 +14,13 @@ Running 'taidy .' in shelfpath (via make check) rewrote a chitty ticket criterio
 
 Suggestion origin: shelfpath
 
+## Summary
+
+Duplicate of `TASK-40`, which now covers warning when Markdown formatting will strip code-span padding.
+
 ## History
 
 - 2026-12-07T22:20:22Z intrepid-jade-jay → backlog
 - 2026-12-07T22:20:23Z intrepid-jade-jay: changed notes
+- 2026-12-07T22:57:20Z intrepid-jade-jay: changed summary
+- 2026-12-07T22:57:20Z intrepid-jade-jay backlog → dropped
