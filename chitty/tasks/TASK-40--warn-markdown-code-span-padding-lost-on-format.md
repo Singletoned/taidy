@@ -1,6 +1,6 @@
 ---
 title: "Warn: Markdown code-span padding lost on format"
-status: planning
+status: todo
 labels:
   - formatting
 created: 2026-12-07
@@ -24,9 +24,10 @@ Out of scope: other Markdown surprises, a `gotchas` command, other file types.
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/unit/test_code_span_padding.py::CodeSpanPaddingTests::test_matches_commonmark`. Generate documents of one-line paragraphs separated by blank lines, each line holding at most one span-like form (the forms above, escaped backticks, unclosed openers, runs of 1–3 backticks), with some lines inside unindented, closed fences of three backticks or tildes; no tabs, CR or leading indentation. The generator records which lines got a span padded with exactly one space. `find_padded_code_spans` returns exactly those recorded lines where `markdown-it-py` (`MarkdownIt("commonmark")`, paragraph `map[0]` gives the line) finds a `code_inline` whose `content` neither starts nor ends with a space or backtick. Stub the function first so the test fails, not the import.
+- [ ] New Hypothesis property test `tests/unit/test_code_span_padding.py::CodeSpanPaddingTests::test_matches_commonmark`. Generate documents of one-line paragraphs separated by blank lines; no tabs, CR or indentation. Each line is either one escaped backtick or unclosed opener, or one or more well-formed spans (the forms above, runs of 1–3 backticks) joined by non-empty text of letters, digits and spaces, as in `` `5` x `2` ``. Some groups of plain-text lines (letters, digits, spaces and padded-span-like text without three backticks in a row) sit inside closed, unindented fences of three backticks or tildes; nothing inside may close the fence. The generator records each span's line and whether it padded it with exactly one space. Expected result: the line (1-based) of each span recorded as padded outside fences, in order. Also check `markdown-it-py` (`MarkdownIt("commonmark")`) agrees: each paragraph (line `map[0] + 1`) has one `code_inline` per generated span, in order. Stub the function first so the test fails, not the import.
 - [ ] New test `tests/unit/test_code_span_padding.py::CodeSpanPaddingTests::test_process_files_warns`, patching `is_command_available` and `execute_batched_command` as `test_preflight` in `tests/unit/test_conflict_markers.py` does: for `Mode.FORMAT`, a `.md` file with padded spans on lines 3 and 5 prints exactly one line, `<path>:3: 2 code span(s) will lose padding when formatted (CommonMark trims one space from each end); double the spaces to keep it`, to stderr, exit code is 0 and the formatter runs; the same text in a `.py` file, with `dry_run=True`, or in a `.md` file that also has a conflict marker prints no such line. Regression tests: `tests/unit/test_conflict_markers.py`.
-- [ ] New Hypothesis property test `tests/unit/test_code_span_padding.py::CodeSpanPaddingTests::test_doubling_clears`: for the same generated documents, doubling the single space at each end of every flagged span makes `find_padded_code_spans` return `[]`.
+- [ ] New Hypothesis property test `tests/unit/test_code_span_padding.py::CodeSpanPaddingTests::test_doubling_clears`: for the same generated documents, doubling the spaces at the positions the generator recorded for padded spans makes `find_padded_code_spans` return `[]`.
+- [ ] New test `tests/unit/test_code_span_padding.py::CodeSpanPaddingTests::test_adjacent_spans`: `find_padded_code_spans` returns `[]` for ``How about `5` x `2`?``.
 
 ## Notes
 
@@ -56,3 +57,11 @@ Suggestion origin: shelfpath
 - 2026-12-07T23:29:24Z intrepid-jade-jay cold-read → planning
 - 2026-12-07T23:29:26Z intrepid-jade-jay planning → todo
 - 2026-12-08T08:36:43Z intrepid-jade-jay todo → planning
+- 2026-12-08T08:36:49Z intrepid-jade-jay: changed acceptance criteria
+- 2026-12-08T08:36:51Z intrepid-jade-jay planning → cold-read
+- 2026-12-08T08:37:39Z intrepid-jade-jay: changed acceptance criteria
+- 2026-12-08T08:37:40Z intrepid-jade-jay cold-read → planning
+- 2026-12-08T08:37:41Z intrepid-jade-jay planning → cold-read
+- 2026-12-08T08:38:27Z intrepid-jade-jay: changed acceptance criteria
+- 2026-12-08T08:38:28Z intrepid-jade-jay cold-read → planning
+- 2026-12-08T08:38:29Z intrepid-jade-jay planning → todo
