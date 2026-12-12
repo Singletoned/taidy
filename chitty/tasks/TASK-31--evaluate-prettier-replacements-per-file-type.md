@@ -4,7 +4,7 @@ status: todo
 labels:
   - formatting
   - untestable
-owner: untestable
+  - owner:untestable
 created: 2026-12-04
 moved_from: TASK-D8H8ZA
 ---
