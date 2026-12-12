@@ -7,25 +7,24 @@ workflow = "runner"
 autocommit = true
 review = true
 
-autoformat = "taidy format" # run on every written task file
+autoformat = "taidy format"  # run on every written task file
 # Each ticket worktree needs an isolated environment; unset shared uv environment
 # variables so setup and checks use the worktree's `.venv`.
 setup = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv sync --locked"
 check = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT make check"
 agent_command = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv run --no-sync pi -p --no-extensions {prompt}"
 
-work_model = "openai-codex/gpt-6.1-terra" # default for work sessions
-review_model = "openai-codex/gpt-6.1-terra" # default for review sessions
+work_model = "openai-codex/gpt-6.1-terra"  # default for work sessions
+review_model = "openai-codex/gpt-6.1-terra"  # default for review sessions
 # rebase_model = "provider/model" # default for rebase sessions
 
-archive = "move"            # or "delete"; retain completed files or delete them
+archive = "move"  # or "delete"; retain completed files or delete them
 
 [contexts.tasks]
 prefix = "TASK"
 
 [contexts.human]
 prefix = "HUMAN"
-
 
 review = false
 
