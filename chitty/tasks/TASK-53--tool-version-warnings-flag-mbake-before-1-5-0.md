@@ -1,6 +1,6 @@
 ---
 title: "Tool version warnings: flag mbake before 1.5.0"
-status: todo
+status: done
 labels:
   - formatting
 priority: high
@@ -28,9 +28,34 @@ Split from `TASK-50` (Rust edition). Reported from make-mate.
 
 ## Acceptance Criteria
 
-- [ ] A Hypothesis property test, `tests/unit/test_tool_versions.py` class `TestToolVersionWarnings`, varies the version, digit-free text before it, and any text after it that starts with whitespace, and shows that the pure function returns a warning naming the installed version, `1.5.0` and the problem for every `mbake` version below 1.5.0, and no warning for 1.5.0 and above (including `1.5`). An example test in the same class shows output with no version number gives the could-not-check warning.
-- [ ] A test in `tests/unit/test_tool_versions.py` class `TestToolVersionCheckInRun` shows that formatting a Makefile with `mbake` 1.4.6, where the first format pass changes the file so `mbake` runs again, calls `mbake --version` once, logs one warning naming `mbake`, `1.4.6`, `1.5.0` and the final-newline problem, and still runs `mbake`.
-- [ ] Tests in the same class show that a failing `mbake --version` logs the could-not-check warning and still runs `mbake`, and that `--dry-run` on a Makefile, and formatting a Python file with an available `ruff` that does run, never ask any tool for its version.
+- [x] A Hypothesis property test, `tests/unit/test_tool_versions.py` class `TestToolVersionWarnings`, varies the version, digit-free text before it, and any text after it that starts with whitespace, and shows that the pure function returns a warning naming the installed version, `1.5.0` and the problem for every `mbake` version below 1.5.0, and no warning for 1.5.0 and above (including `1.5`). An example test in the same class shows output with no version number gives the could-not-check warning.
+- [x] A test in `tests/unit/test_tool_versions.py` class `TestToolVersionCheckInRun` shows that formatting a Makefile with `mbake` 1.4.6, where the first format pass changes the file so `mbake` runs again, calls `mbake --version` once, logs one warning naming `mbake`, `1.4.6`, `1.5.0` and the final-newline problem, and still runs `mbake`.
+- [x] Tests in the same class show that a failing `mbake --version` logs the could-not-check warning and still runs `mbake`, and that `--dry-run` on a Makefile, and formatting a Python file with an available `ruff` that does run, never ask any tool for its version.
+
+## Plan
+
+Add a pure version-warning policy and check listed tools immediately before their first executed batch, sharing per-run state across phases and stabilization passes. Add property and execution tests, verify regression before implementation, then format and run project checks.
+
+## Notes
+
+### 2026-12-17T21:48:42Z plucky-bronze-yellowhammer
+
+Regression evidence: .venv/bin/python -m unittest tests.unit.test_tool_versions fails before implementation: missing pure function and no version call or warning; dry-run and unlisted-tool tests pass.
+
+### 2026-12-17T21:49:36Z plucky-bronze-yellowhammer
+
+The review check reformatted the newly tracked test import; committed that mechanical change after inspecting the diff.
+
+### 2026-12-17T21:52:10Z quick-maroon-heron
+
+Reviewed: Complete diff inspected; make check and the focused version tests pass.
+1: pass - .venv/bin/python -m unittest tests.unit.test_tool_versions exercises the property and missing version; on the merge base with the new tests applied both errored because tool_version_warning did not exist.
+2: pass - the focused suite verifies two formatter runs, one version call and one warning; on the merge base test_old_version_checked_once_across_passes failed with 0 != 1 version calls.
+3: pass - the focused suite verifies failed checks continue formatting, dry runs make no calls and ruff runs without a version call; on the merge base the failed-check test failed with no warning, while the dry-run and unlisted-tool safeguards already passed.
+
+## Summary
+
+Added per-run warnings for known bad tool versions, starting with mbake before 1.5.0; formatting continues if the check fails. Property and orchestration tests cover parsing, retries, dry runs, and unlisted tools. make test and make typecheck pass; regression tests failed before the fix.
 
 ## History
 
@@ -63,3 +88,13 @@ Split from `TASK-50` (Rust edition). Reported from make-mate.
 - 2026-12-17T21:23:42Z plan-loop planning → to-approve
 - 2026-12-17T21:24:12Z plan-loop: changed owner
 - 2026-12-17T21:45:45Z human to-approve → todo
+- 2026-12-17T21:47:06Z plucky-bronze-yellowhammer todo → doing
+- 2026-12-17T21:48:02Z plucky-bronze-yellowhammer: ran work with agent_command
+- 2026-12-17T21:48:18Z plucky-bronze-yellowhammer: wrote the plan
+- 2026-12-17T21:48:42Z plucky-bronze-yellowhammer: changed notes
+- 2026-12-17T21:49:36Z plucky-bronze-yellowhammer: changed notes
+- 2026-12-17T21:49:49Z plucky-bronze-yellowhammer: changed owner, summary
+- 2026-12-17T21:49:49Z plucky-bronze-yellowhammer doing → review
+- 2026-12-17T21:51:12Z quick-maroon-heron: ran review with agent_command
+- 2026-12-17T21:52:10Z quick-maroon-heron: changed notes; ticked acceptance criteria
+- 2026-12-17T21:52:10Z quick-maroon-heron review → done
