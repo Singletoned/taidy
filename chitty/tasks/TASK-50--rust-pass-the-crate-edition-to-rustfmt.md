@@ -1,8 +1,9 @@
 ---
 title: "Rust: pass the crate edition to rustfmt"
-status: to-plan
+status: planning
 labels:
   - formatting
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-PTNDSP
 ---
@@ -28,3 +29,5 @@ Suggestion origin: make-mate
 - 2026-12-17T18:46:09Z intrepid-amber-dormouse: changed title, labels, description
 - 2026-12-17T18:46:09Z intrepid-amber-dormouse backlog → to-plan
 - 2026-12-17T18:46:14Z intrepid-amber-dormouse: renumbered from TASK-PTNDSP
+- 2026-12-17T21:06:18Z plan-loop: changed owner
+- 2026-12-17T21:06:18Z plan-loop to-plan → planning
