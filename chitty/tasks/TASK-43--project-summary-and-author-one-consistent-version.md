@@ -1,6 +1,6 @@
 ---
 title: "Project summary and author: one consistent version"
-status: to-approve
+status: todo
 labels:
   - epic:public-face
 created: 2026-12-17
@@ -52,3 +52,4 @@ No property test: the input is a fixed set of files and strings.
 - 2026-12-17T20:58:19Z plan-loop cold-read → planning
 - 2026-12-17T20:58:23Z plan-loop planning → to-approve
 - 2026-12-17T20:58:39Z plan-loop: changed owner
+- 2026-12-17T21:18:40Z human to-approve → todo
