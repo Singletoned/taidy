@@ -1,6 +1,6 @@
 ---
 title: "Tool version warnings: flag mbake before 1.5.0"
-status: to-approve
+status: todo
 labels:
   - formatting
 priority: high
@@ -62,3 +62,4 @@ Split from `TASK-50` (Rust edition). Reported from make-mate.
 - 2026-12-17T21:23:42Z plan-loop: changed acceptance criteria
 - 2026-12-17T21:23:42Z plan-loop planning → to-approve
 - 2026-12-17T21:24:12Z plan-loop: changed owner
+- 2026-12-17T21:45:45Z human to-approve → todo
