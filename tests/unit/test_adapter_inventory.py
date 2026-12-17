@@ -181,16 +181,15 @@ class TestAdapterInventory(unittest.TestCase):
         st.sampled_from(["-", "_"]),
         st.sampled_from(["-", "_"]),
         st.integers(min_value=0),
-        st.booleans(),
+        st.data(),
     )
-    def test_mdformat_has_plugins(self, gfm, frontmatter, sep1, sep2, version, reverse):
+    def test_mdformat_has_plugins(self, gfm, frontmatter, sep1, sep2, version, data):
         entries = [f"mdformat-gfm-alerts {version}.0", f"mdformat_frontmatter2 {version}.0"]
         if gfm:
             entries.append(f"mdformat{sep1}gfm {version}.1")
         if frontmatter:
             entries.append(f"mdformat{sep2}frontmatter {version}.2")
-        if reverse:
-            entries.reverse()
+        entries = data.draw(st.permutations(entries))
         output = f"mdformat {version}.0 (" + ", ".join(entries) + ")"
         self.assertEqual(mdformat_has_plugins(output), gfm and frontmatter)
 
