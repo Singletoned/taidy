@@ -1,8 +1,9 @@
 ---
 title: "Markdown: mdformat adapter replaces Prettier"
-status: to-plan
+status: planning
 labels:
   - formatting
+  - owner:plan-loop
 depends_on:
   - TASK-36
 created: 2026-12-04
@@ -123,3 +124,5 @@ Rebased onto the integration branch and resolved formatting and ticket history c
 - 2026-12-17T18:47:00Z jolly-russet-crane: changed owner, notes
 - 2026-12-17T18:47:00Z jolly-russet-crane doing → to-plan
 - 2026-12-17T18:47:05Z jolly-russet-crane: changed notes
+- 2026-12-17T20:44:08Z plan-loop: changed owner
+- 2026-12-17T20:44:08Z plan-loop to-plan → planning
