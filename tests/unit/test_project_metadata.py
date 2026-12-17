@@ -21,7 +21,8 @@ class TestProjectMetadata(unittest.TestCase):
         self.assertIsNotNone(description)
         self.assertIsNotNone(authors)
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        first_sentence = readme.split("\n\n", 2)[1].split(".", 1)[0]
+        intro = next(p for p in readme.split("\n\n")[1:] if not p.lstrip().startswith("[!["))
+        first_sentence = intro.split(".", 1)[0]
         help_output = subprocess.run(
             [sys.executable, "-m", "taidy", "--help"],
             cwd=ROOT,

@@ -1,5 +1,9 @@
 # taidy
 
+[![CI](https://github.com/singletoned/taidy/actions/workflows/check.yml/badge.svg)](https://github.com/singletoned/taidy/actions/workflows/check.yml)
+[![PyPI](https://img.shields.io/pypi/v/taidy)](https://pypi.org/project/taidy/)
+[![Python 3.8+](https://img.shields.io/pypi/pyversions/taidy)](https://pypi.org/project/taidy/)
+
 A conservative linter/formatter for AI-agent and developer workflows. Run one command across a mixed-language repo: taidy picks the best installed tool for each file, uses your existing project config, and reports unchecked files cleanly instead of failing on unsupported types or missing tools. Zero runtime dependencies (Python 3.8+ standard library only).
 
 ## Install
