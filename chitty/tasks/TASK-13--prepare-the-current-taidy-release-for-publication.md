@@ -62,6 +62,10 @@ Reviewed: release preparation passes; publication remains subject to approval.
 2: pass - make format, make check, make typecheck and make test-docker passed (32 Docker tests); mypy warns its installed version does not support the configured Python 3.8 target. Inspected Python files in both release archives for TruffleHog and confirmed a fake TruffleHog was not invoked by either installed distribution.
 3: pass - summary records artifact hashes, checks and approval-gated publish commands; shasum -a 256 dist/\* matched both hashes. No publish or push was performed in review.
 
+### 2026-12-17T18:48:41Z intrepid-amber-dormouse
+
+Answered 2026-12-17 (Ed): 0.1.3 is exempt from the release-readiness gates and ships now; see `TASK-46`.
+
 ## Summary
 
 Prepared Taidy 0.1.3 for review; publication and remote push still require explicit approval. The maintainer deferred verified bootstrap downloads and full release CI gates; README and the readiness plan disclose this. Bootstrap currently executes unverified remote scripts.
@@ -106,3 +110,4 @@ Do not also publish a GitHub release without accounting for its automatic PyPI w
 - 2026-12-05T10:25:13Z honest-quartz-heron doing → review
 - 2026-12-05T10:27:38Z nimble-lilac-zander: changed notes; ticked acceptance criteria
 - 2026-12-05T10:27:38Z nimble-lilac-zander review → done
+- 2026-12-17T18:48:41Z intrepid-amber-dormouse: changed notes
