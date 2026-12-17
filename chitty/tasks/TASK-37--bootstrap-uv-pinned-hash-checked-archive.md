@@ -4,7 +4,6 @@ status: to-approve
 labels:
   - epic:verified-bootstrap
   - security
-  - owner:plan-loop
 depends_on:
   - TASK-13
 created: 2026-12-05
@@ -77,3 +76,4 @@ Out of scope: moving bootstrap code to its own module; Node and nvm (the nvm `in
 - 2026-12-17T20:55:06Z plan-loop: cold read
 - 2026-12-17T20:55:07Z plan-loop cold-read → planning
 - 2026-12-17T20:55:11Z plan-loop planning → to-approve
+- 2026-12-17T20:55:39Z plan-loop: changed owner
