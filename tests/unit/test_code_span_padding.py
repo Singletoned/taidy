@@ -109,7 +109,9 @@ class CodeSpanPaddingTests(unittest.TestCase):
     def test_process_files_warns(self):
         with tempfile.TemporaryDirectory() as directory, patch(
             "taidy.cli.is_command_available", return_value=True
-        ), patch("taidy.cli.execute_batched_command", return_value=0) as execute:
+        ), patch("taidy.cli._mdformat_on_path_has_plugins", return_value=True), patch(
+            "taidy.cli.execute_batched_command", return_value=0
+        ) as execute:
             for suffix, dry, conflict in [
                 (".md", False, False),
                 (".py", False, False),
