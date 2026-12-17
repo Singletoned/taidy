@@ -1,6 +1,6 @@
 ---
 title: "`make bootstrap-pins` refreshes pins"
-status: todo
+status: done
 labels:
   - epic:verified-bootstrap
   - security
@@ -34,6 +34,31 @@ Out of scope: Node pins (the Node ticket extends this script); running it in CI;
 - [ ] New Hypothesis property test `tests/unit/test_update_bootstrap_pins.py::TestPins::test_parse_checksum_lines`: for any unique, non-empty file names without whitespace and any lowercase 64-character hex hashes, written as `<hash>  <name>` lines with blank lines between them and with or without a trailing newline, `parse_checksums` returns exactly that mapping. A line that does not match raises `ValueError` naming the line. Fails against the stub.
 - [ ] Tests in `tests/unit/test_update_bootstrap_pins.py::TestPins`, patching `fetch_text` and `PINS_PATH` (pointed at a temporary copy of `taidy/bootstrap_pins.py`): `test_main_rewrites_pins` feeds a release with a new `tag_name` and `.sha256` texts, and `main()` rewrites the copy with that version and those hashes. `test_missing_hash_leaves_pins` makes one `.sha256` fetch raise, and `main()` exits non-zero with the copy byte-for-byte unchanged. `make bootstrap-pins` is listed by `mate --list`. `make test`, `make typecheck` and `make format` pass.
 
+## Plan
+
+Add stubbed parser and renderer with property tests and demonstrate their failure; implement a standard-library refresh script that reads pins via AST and fetches all hashes before writing, add mocked main tests and the Makefile target, then run the required checks.
+
+## Notes
+
+### 2026-12-17T21:55:26Z able-russet-newt
+
+Both property tests failed against the required NotImplementedError stubs, confirmed with unittest discovery before implementation.
+
+### 2026-12-17T22:00:20Z able-russet-newt
+
+Review check caught SIM115 in the temporary-file handling after the final edit; replaced it with a context-managed temporary directory.
+
+### 2026-12-17T22:03:37Z vivid-lilac-yellowhammer
+
+Reviewed: implementation and complete diff checked.
+1: pass - make test passes; substituting a NotImplementedError renderer made test_render_round_trip fail with NotImplementedError.
+2: pass - make test passes; substituting a NotImplementedError parser made test_parse_checksum_lines fail with NotImplementedError.
+3: pass - make test, make typecheck, make format and mate --list pass; replacing main with a no-op made test_main_rewrites_pins fail on the version and test_missing_hash_leaves_pins fail because OSError was not raised. Live public uv checksum format also matched the parser.
+
+## Summary
+
+Added a standard-library uv pin refresh script and Makefile target, with property and mocked download tests. Both properties failed against stubs; make test, make typecheck, make format and make check pass, and mate lists the target.
+
 ## History
 
 - 2026-12-05T10:25:47Z sunny-ginger-crane → planning
@@ -42,3 +67,14 @@ Out of scope: Node pins (the Node ticket extends this script); running it in CI;
 - 2026-12-05T10:28:03Z sunny-ginger-crane cold-read → planning
 - 2026-12-05T10:28:06Z sunny-ginger-crane planning → todo
 - 2026-12-05T10:28:16Z sunny-ginger-crane: renumbered from TASK-GJK2W4
+- 2026-12-17T21:53:48Z able-russet-newt todo → doing
+- 2026-12-17T21:54:33Z able-russet-newt: ran work with agent_command
+- 2026-12-17T21:54:54Z able-russet-newt: wrote the plan
+- 2026-12-17T21:55:26Z able-russet-newt: changed notes
+- 2026-12-17T21:59:05Z able-russet-newt: changed summary
+- 2026-12-17T22:00:20Z able-russet-newt: changed notes
+- 2026-12-17T22:00:58Z able-russet-newt: changed owner
+- 2026-12-17T22:00:58Z able-russet-newt doing → review
+- 2026-12-17T22:02:47Z vivid-lilac-yellowhammer: ran review with agent_command
+- 2026-12-17T22:03:37Z vivid-lilac-yellowhammer: changed notes
+- 2026-12-17T22:03:37Z vivid-lilac-yellowhammer review → done
