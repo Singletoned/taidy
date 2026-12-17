@@ -1,11 +1,9 @@
 ---
 title: "Markdown: mdformat adapter replaces Prettier"
-status: planning
+status: to-approve
 labels:
   - formatting
   - owner:plan-loop
-depends_on:
-  - TASK-36
 created: 2026-12-04
 moved_from: TASK-EC5QWZ
 ---
@@ -25,60 +23,17 @@ Change the `.md` adapter in `taidy/cli.py` to mdformat only, with no Prettier fa
 
 In `tests/unit/test_adapter_inventory.py`, change the `ADAPTER_INVENTORY` `.md` entry to `(("mdformat", "uvx"), ("mdformat", "uvx"), "supported", "suggestion-only")`. Update tests that use `.md` as a Prettier example to use `.yml` instead: in `tests/unit/test_adapter_inventory.py`, `test_prettier_checks_report_warnings` (including its `found` set), `test_prettier_ignore_paths`, `test_prettier_prefers_path_then_uses_bunx` and the `.md` assertions in `test_manifest_covers_command_maps_and_drives_adapter_policy`; and the `.md` files in `tests/unit/test_vanishing_files.py`, whose `--write` lint/format split and `prettier failed` message assume Prettier. Patch `_mdformat_on_path_has_plugins` in unit tests rather than running real mdformat (to `True` in `test_vanishing_files.py`). Update `README.md`, help text near lines 51 and 74 of `taidy/cli.py`, and `CHANGELOG.md`.
 
-Expect `make format` to rewrite many Markdown files here; commit that separately.
+Earlier work already implements all of this. Start by cherry-picking, oldest first: `770669c` (adapter, tests, docs), `bf7520c` (formats `PROJECT.md`) and `e274bd2` (formats `CHANGELOG.md`). On 2026-12-17 they applied cleanly to `main`. Its property test only tests reversed plugin order; extend it to any order, as criterion 1 asks. Do not reuse `df30e9f`: it changed the Chitty-managed block in `AGENTS.md`.
 
-Out of scope: Docker; other Prettier file types; a hint when `mdformat` is on `PATH` without plugins.
+Then run `make format` and commit its output as a separate formatting commit. On 2026-12-17 this changed five Chitty task files (layout only) and left `AGENTS.md` untouched. The maintainer decided on 2026-12-05 that Taidy formats `chitty/` task files like any other file, so committing these formatter changes is in scope. Do not change `AGENTS.md`: only `chitty init` on the main checkout may change its managed block, and the current block already passes mdformat. If `make format` would change `AGENTS.md`, put the ticket back to `to-plan` with the diff.
+
+Out of scope: Docker; changes to `AGENTS.md`; other Prettier file types; a hint when `mdformat` is on `PATH` without plugins.
 
 ## Acceptance Criteria
 
 - [ ] New Hypothesis property test `tests/unit/test_adapter_inventory.py::TestAdapterInventory::test_mdformat_has_plugins`: for any version number, any order of plugin entries, `-` or `_` separators, and extra plugins with similar names (such as `mdformat-gfm-alerts` or `mdformat_frontmatter2`), `mdformat_has_plugins` is true exactly when both `mdformat-gfm` and `mdformat-frontmatter` are listed. Stub the function first so the test fails, not the import.
 - [ ] New test `tests/unit/test_adapter_inventory.py::TestAdapterInventory::test_markdown_prefers_mdformat_then_uvx`, patching `is_command_available` and `_mdformat_on_path_has_plugins`, shows: with plugins on `PATH`, `.md` lint and format run `mdformat` with `--number` (lint adds `--check`); otherwise they run `uvx --with mdformat-gfm --with mdformat-frontmatter mdformat` with `tools_used == ["uvx"]`; with only `prettier` available, `.md` is unavailable. The `.md` entry in `ADAPTER_INVENTORY` names no Prettier. Regression tests: the rest of `tests/unit/test_adapter_inventory.py` and `tests/unit/test_vanishing_files.py`.
-
-## Plan
-
-Characterize plugin detection and Markdown dispatch with failing tests, then implement the mdformat PATH/uvx candidates, update existing tests and documentation, run formatting and checks, and commit repository-wide Markdown formatting separately.
-
-## Notes
-
-### 2026-12-04T23:09:58Z honest-amber-kestrel
-
-The plugin property test failed against the required stub: both required plugins present returned false.
-
-### 2026-12-04T23:13:11Z honest-amber-kestrel
-
-The implementation and tests are committed, but the configured `make check` fails: mdformat requires changes to the Chitty-managed block in `AGENTS.md`, three Chitty task files, and the intentionally poorly formatted Markdown fixture. `make format` also changes `chitty.toml`. I restored those changes because ticket-branch instructions prohibit editing the managed block or config, and task files must be edited through Chitty. The fixture should remain deliberately unformatted. `make test` and `make typecheck` pass; the property test failed against the stub before the fix. Please decide how repository-wide formatting/checks should exclude managed files and fixtures without violating those constraints. An mdformat config exclusion is one option, but mdformat currently only supports config exclusions on Python 3.13+, whereas this project targets Python 3.8+. Replan the check/format policy before review.
-
-### 2026-12-04T23:13:18Z honest-amber-kestrel
-
-The implementation and tests are committed, but `make check` fails because mdformat requires changes to the Chitty-managed block in `AGENTS.md`, three Chitty task files, and the deliberately poorly formatted Markdown fixture. `make format` also changes prohibited `chitty.toml`; those changes were restored. Ticket-branch instructions prohibit editing the managed block or config, and task files must be edited through Chitty. `make test` and `make typecheck` pass, and the property test failed against the stub before the fix. Please decide how format and check should handle managed files and fixtures. An mdformat config exclusion is one option, but mdformat supports config exclusions only on Python 3.13+, while this project targets Python 3.8+.
-
-### 2026-12-05T10:20:08Z sunny-ginger-crane
-
-Decided 2026-12-05 (maintainer): Taidy formats `chitty/`, the Chitty-managed block in `AGENTS.md` and `chitty.toml` like any other file; if Chitty writes badly formatted files, the check should say so. So run `make format` and commit what it changes in those files as a separate formatting commit. Checked on main: mdformat changes only two of them, and neither change alters meaning (it joins a code span that wrapped across lines in `AGENTS.md`, and escapes backslashes in `TASK-11`). The deliberately bad `tests/sample_files/poorly_formatted.md` is excluded by `.taidyignore` from `TASK-36`, which this ticket now waits on. Rebase onto `main` after `TASK-36` lands.
-
-### 2026-12-05T10:55:06Z intrepid-yellow-raven
-
-Configured check fails on managed files that the current ticket-branch instructions prohibit editing; the earlier formatting decision conflicts with those instructions.
-
-### 2026-12-12T18:46:15Z able-jade-dormouse
-
-Unblocked (maintainer-approved, 2026-12-12): rebased onto `main` and committed `make format` output as "Format Markdown with mdformat" (`AGENTS.md` managed block plus five task files; layout only, mdformat preserves rendered HTML). `make check` now passes on this branch. Per the 2026-12-05 decision, formatting Chitty-managed files is allowed here.
-
-### 2026-12-17T18:45:19Z vivid-teal-badger
-
-Review failed (work): the branch changes Chitty's managed block in AGENTS.md; only chitty init on the main checkout may change it. Restore that block from main.
-
-### 2026-12-17T18:47:00Z jolly-russet-crane
-
-Review requests restoring the Chitty-managed block in `AGENTS.md` to `main` (the branch differs only in Markdown line wrapping), but this session's ticket-branch instructions explicitly say never to edit that block. The earlier maintainer note allowing formatting conflicts with the current instruction. `git diff main...HEAD -- AGENTS.md` shows the change; `uvx --with mdformat-gfm --with mdformat-frontmatter mdformat --check --number /tmp/taidy-task33-main-agents.md` passes on the current `main` version. Please resolve who may restore the block, or arrange that restoration outside this ticket session; then review can resume.
-
-### 2026-12-17T18:47:05Z jolly-russet-crane
-
-Branch removed on return to planning. Earlier work, oldest first (git cherry-pick if useful):
-770669cfa4ae8e77a7786bb4484e8800e1d57620
-bf7520c8e687da4407823750eaee65fbfd2e3caa
-e274bd295975b20b454d5fdf5d510b185b4050ee
-df30e9f0c5209f1a1c73c605b919a23fe0a3afe5
+- [ ] `make check` passes on the ticket branch, and `git diff main -- AGENTS.md` is empty.
 
 ## Summary
 
@@ -126,3 +81,10 @@ Rebased onto the integration branch and resolved formatting and ticket history c
 - 2026-12-17T18:47:05Z jolly-russet-crane: changed notes
 - 2026-12-17T20:44:08Z plan-loop: changed owner
 - 2026-12-17T20:44:08Z plan-loop to-plan → planning
+- 2026-12-17T20:46:06Z plan-loop: replaced notes; changed dependencies, description, acceptance criteria
+- 2026-12-17T20:46:11Z plan-loop: wrote the plan
+- 2026-12-17T20:46:13Z plan-loop planning → cold-read
+- 2026-12-17T20:46:43Z plan-loop: cold read
+- 2026-12-17T20:46:44Z plan-loop cold-read → planning
+- 2026-12-17T20:46:49Z plan-loop: changed description
+- 2026-12-17T20:46:49Z plan-loop planning → to-approve
