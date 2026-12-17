@@ -1,18 +1,46 @@
 # taidy
 
-A conservative linter/formatter for AI-agent and developer workflows. taidy selects an available formatter or linter from its curated tool set, runs it, and reports files it could not check without failing merely because those files are unsupported or their tools are absent.
+A conservative linter/formatter for AI-agent and developer workflows. Run one command across a mixed-language repo: taidy picks the best installed tool for each file, uses your existing project config, and reports unchecked files cleanly instead of failing on unsupported types or missing tools. Zero runtime dependencies (Python 3.8+ standard library only).
 
-## Features
+## Install
 
-- **Automatic Tool Detection**: Tries multiple linters/formatters in priority order
-- **Zero Configuration**: Works out of the box and delegates to each tool's own config
-- **Extensible**: Easy to add support for new languages and tools
-- **Python Package**: Easy to install with pip, or run directly with Python
-- **Smart Fallbacks**: Gracefully falls back when preferred tools aren't available
+```bash
+uv tool install taidy
+```
 
-## Curated Support
+Or with pip:
 
-taidy guarantees the following well-established tools when they are installed. Docker support is a separate promise because its image must contain and be tested with the tool.
+```bash
+pip install taidy
+```
+
+Or run the pre-built Docker image without installing tools locally (see [DOCKER.md](DOCKER.md)):
+
+```bash
+docker run --rm -v "$(pwd):/workspace" ghcr.io/singletoned/taidy:latest .
+```
+
+## Usage
+
+```bash
+taidy .                        # Format and lint the current directory
+taidy main.py app.js style.css # Format and lint specific files
+taidy lint src/                # Lint only
+taidy format src/              # Format only
+taidy suggest                  # Show missing tools for this project
+taidy security .               # Scan Python files with Bandit
+taidy docker .                 # Run via the Docker image
+taidy --json .                 # Machine-readable output
+```
+
+You can also invoke it as `python -m taidy`. Run `taidy --help` for all flags.
+
+- **Security scans**: `taidy security` runs Bandit (via `PATH` or `uvx`; install with `uv tool install bandit`). It reports findings and unscanned files, and exits `0` whenever the scan itself ran.
+- **Runtime bootstrap**: `taidy bootstrap` caches `uv` (from a pinned, hash-checked release) and Node.js (via the unverified `nvm` installer script) only when they are not already on `PATH`.
+
+## Supported Tools
+
+taidy guarantees these tools when installed locally, and in the Docker image where marked:
 
 | Files                     | Linter       | Formatter    | Local | Docker             |
 | ------------------------- | ------------ | ------------ | ----- | ------------------ |
@@ -29,200 +57,30 @@ taidy guarantees the following well-established tools when they are installed. D
 | TOML                      | Tombi        | Tombi        | Yes   | Yes                |
 | GitHub Actions workflows  | actionlint   | Prettier     | Yes   | Not yet guaranteed |
 
-Markdown uses mdformat with the GFM and frontmatter plugins and preserves ordered list numbers. Install them with `uv tool install mdformat --with mdformat-gfm --with mdformat-frontmatter`, or use the automatic uvx fallback. Prettier is not used for Markdown.
+Markdown uses `mdformat` with `mdformat-gfm` and `mdformat-frontmatter` (preserving ordered list numbers), not Prettier. Install with `uv tool install mdformat --with mdformat-gfm --with mdformat-frontmatter` or let taidy fall back to `uvx`.
 
-taidy retains compatibility adapters and fallback candidates for some additional file types, but they are best-effort only and are not a release guarantee. The adapter manifest in `taidy/cli.py` is the canonical policy for command selection, tool suggestions, support tier, and Docker availability.
-
-## Installation
-
-### Option 1: uv tool install (Recommended)
-
-```bash
-# Install uv if you don't have it:
-# curl -LsSf https://astral.sh/uv/install.sh | sh
-
-uv tool install taidy
-```
-
-### Option 2: pip install
-
-```bash
-pip install taidy
-```
-
-### Option 3: Development Installation
-
-```bash
-git clone https://github.com/singletoned/taidy.git
-cd taidy
-pip install -e .
-```
-
-### Option 4: Docker (Curated Tool Set)
-
-```bash
-# Pull the pre-built image with the Docker-supported tool set
-docker pull ghcr.io/singletoned/taidy:latest
-
-# Use it to lint/format files in current directory
-docker run --rm -v "$(pwd):/workspace" ghcr.io/singletoned/taidy:latest .
-```
-
-See [DOCKER.md](DOCKER.md) for detailed Docker usage instructions.
-
-### Option 5: Run Directly (No Installation)
-
-```bash
-git clone https://github.com/singletoned/taidy.git
-cd taidy
-python -m taidy file.py
-```
-
-## Usage
-
-### Basic Usage
-
-```bash
-# Lint/format specific files (default mode: both lint and format)
-taidy main.py utils.js styles.css
-
-# Or with python -m
-python -m taidy main.py utils.js styles.css
-
-# Process all supported files in current directory
-taidy .
-
-# Process all files in a directory
-taidy src/
-
-# Lint only (no formatting)
-taidy lint main.py utils.js
-
-# Format only (no linting)
-taidy format main.py utils.js
-
-# Scan Python files for security findings (requires bandit or uvx)
-taidy security .
-taidy security --json .
-
-# Analyze project and suggest missing tools
-taidy suggest
-
-# Run taidy in Docker with the Docker-supported tool set
-taidy docker .
-
-# Show help
-taidy --help
-
-# Show version
-taidy --version
-```
-
-Security scans report findings and files that could not be scanned, and exit successfully
-when the scan ran even if it found issues. Install Bandit with `uv tool install bandit`.
-
-### Bootstrap
-
-`taidy bootstrap` provisions `uv` and Node.js in taidy's cache only when they are not already available on `PATH`. It installs uv from a pinned, hash-checked release archive. Node still comes from the unverified nvm installer script.
-
-### Examples
-
-```bash
-# Python files - will use ruff if available, fall back to black, etc.
-taidy src/main.py tests/test_utils.py
-
-# Mixed file types - each gets the appropriate linter
-taidy main.py app.js styles.css README.md
-
-# Process entire project directory
-taidy .
-
-# TypeScript project
-taidy src/
-
-
-# Analyze what tools are missing for your project
-taidy suggest
-```
-
-### Outcomes and Exit Codes
-
-In default mode, taidy formats first, then repeats formatting on files changed by linting and reruns lint until the files stabilise. It fails if lint changes persist after three passes. Lint-only mode runs lint once.
-
-A zero exit status means every selected, available tool completed successfully. It does **not** mean every input file was formatted or linted: unsupported file types and recognized types with no available tool are reported as `not_checked` and do not fail the command. Default output ends with a compact summary of recognized file groups that were unavailable and recommends `taidy suggest`.
-
-A non-zero exit status means a selected tool reported findings or failed to run. `2` means invalid command usage. With `--json`, the result includes `files_processed`, `tools_used`, `errors`, `not_checked`, and `unavailable` groups. PATH-installed tools are preferred; taidy uses reviewed transient fallbacks such as `uvx` for Ruff and `bunx` for Prettier when needed.
+taidy also keeps best-effort compatibility adapters and fallbacks for other file types, though they are not release guarantees. The canonical policy lives in `ADAPTER_MANIFEST` in [taidy/cli.py](taidy/cli.py).
 
 ## How It Works
 
-taidy examines each file's extension and tries linters/formatters in priority order:
-
-1. **Check Availability**: Uses `shutil.which()` to see if each tool is installed
-2. **Run First Available**: Executes the first available tool with appropriate arguments
-3. **Report Results**: Shows what was run and any issues found
-
-For example, with a Python file:
-
-- First tries `ruff check file.py`
-- If ruff isn't installed, tries `uvx ruff check file.py`
-- If uv isn't available, falls back to `black --check --diff file.py`
-- And so on...
+- **Format, then lint**: Default mode formats first, runs linting, and repeats formatting and linting on changed files until they settle (failing if changes persist after three passes). `taidy lint` runs once.
+- **Tool resolution**: Checks `PATH` in priority order and falls back to reviewed transient runners (`uvx` for Ruff, mdformat, and Tombi; `bunx` for Prettier) when needed.
+- **Exit codes**: `0` means every selected, available tool succeeded. Unsupported or unavailable files are reported as `not_checked` (with a summary pointing to `taidy suggest`) and do not fail the run. Non-zero means a tool reported findings or failed; `2` means invalid CLI usage. `--json` returns `files_processed`, `tools_used`, `errors`, `not_checked`, and `unavailable`.
+- **Ignores and safety**: Directory discovery skips paths matching Git ignore patterns in the Git root's `.taidyignore` (including tracked files; explicit file paths still run). Prettier also applies the project root's `.gitignore` and `.prettierignore`, even for explicit paths. taidy refuses to run on files containing Git conflict markers.
 
 ## Development
 
-### Requirements
-
-- Python 3.8+
-- [make](https://www.gnu.org/software/make/) (for running development targets)
-- Docker (for Docker-based integration tests, optional)
-
-### Building
+Requires Python 3.8+, `make`, and `uv` (plus Docker for container tests).
 
 ```bash
-# Build distribution packages
-make dist
-
-# Run fast tests (unit + integration)
-make test
-
-# Run all tests including Docker-based tests
-make test-all
-
-# Type checking
-make typecheck
-
-# Lint and format code
-make format
+make test         # Unit and integration tests
+make test-docker  # End-to-end tests in containers
+make typecheck    # Mypy type checks
+make format       # Format the repo with taidy
+make check        # Fast tests, lint, and type checks
+make dist         # Build distribution packages
 ```
-
-### Testing
-
-Three test layers, all Python:
-
-- **Unit tests** (`tests/unit/`): Fast, mocked subprocess calls
-- **Integration tests** (`tests/integration/`): Config and filesystem operations
-- **Docker tests** (`tests/docker_tests/`): End-to-end in containers with real tools
-
-```bash
-make test          # Unit + integration (fast)
-make test-docker   # Docker tests only
-make test-all      # Everything
-```
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Add tests for your changes
-4. Ensure all tests pass
-5. Submit a pull request
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) file for details.
-
-During directory discovery, taidy skips paths matching Git ignore patterns in the Git root's `.taidyignore`, including tracked files. Nested files are not read, and outside a Git repository the file has no effect. Explicitly named files are still processed. This repository ignores `tests/sample_files/` to preserve formatting fixtures.
-
-Prettier uses the current project root’s `.gitignore` and `.prettierignore`, even for explicitly named files. The root is the current Git root, or the current directory outside Git. For example, list `chitty/` in `.prettierignore` to keep Prettier off those files. Files named outside the project still use the current project root’s ignore files.
-
-taidy refuses to run on selected files containing Git conflict markers.
+MIT. See [LICENSE](LICENSE).
