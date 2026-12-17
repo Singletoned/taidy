@@ -1,8 +1,9 @@
 ---
 title: Use the lowercase project name everywhere
-status: to-plan
+status: planning
 labels:
   - epic:public-face
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-M39JVN
 ---
@@ -30,3 +31,5 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T18:45:36Z intrepid-amber-dormouse: changed labels, description
 - 2026-12-17T18:45:36Z intrepid-amber-dormouse backlog → to-plan
 - 2026-12-17T18:46:14Z intrepid-amber-dormouse: renumbered from TASK-M39JVN
+- 2026-12-17T20:59:41Z plan-loop: changed owner
+- 2026-12-17T20:59:41Z plan-loop to-plan → planning
