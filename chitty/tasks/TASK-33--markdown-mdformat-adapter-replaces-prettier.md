@@ -1,6 +1,6 @@
 ---
 title: "Markdown: mdformat adapter replaces Prettier"
-status: doing
+status: review
 labels:
   - formatting
 created: 2026-12-04
@@ -109,3 +109,5 @@ Markdown uses mdformat with GFM and frontmatter plugins, preferring PATH and fal
 - 2026-12-17T21:40:10Z friendly-coral-stoat: changed notes
 - 2026-12-17T21:40:34Z friendly-coral-stoat: changed notes
 - 2026-12-17T21:40:48Z friendly-coral-stoat: changed summary
+- 2026-12-17T21:40:54Z friendly-coral-stoat: changed owner
+- 2026-12-17T21:40:54Z friendly-coral-stoat doing → review
