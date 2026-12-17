@@ -33,7 +33,9 @@ All code stays in `taidy/cli.py` except the pins.
   The hashes match the release's published `.sha256` files. The static musl builds run on glibc too. The URL is `https://github.com/astral-sh/uv/releases/download/<UV_VERSION>/<asset>`. Binaries sit in the archive under the asset name without `.tar.gz`.
 
 - Platform key: `(platform.system(), platform.machine())`, normalising `aarch64` to `arm64` and `amd64` to `x86_64`.
+
 - `install_verified_archive(archive: Path, sha256: str, destination: Path) -> None`, stubbed first with `NotImplementedError`. Check the hash before opening the archive; on a mismatch raise `RuntimeError` naming both hashes. On a match, extract with `tarfile` (Python 3.8 compatible) into a temporary directory beside `destination` and rename it into place.
+
 - `bootstrap_uv()`: if `<cache>/uv/<UV_VERSION>/bin/uv` exists, report it and return `False`. Otherwise look up the pin, raising `RuntimeError` naming system and machine when there is none. Download the archive to a file through a new `_download_to(url: str, destination: Path) -> None` (curl or wget, like `_download`, and like it not unit-tested), verify and extract it, and put `uv` and `uvx` in `<cache>/uv/<UV_VERSION>/bin/`. `_add_bootstrapped_paths` adds that directory instead of `<cache>/uv/bin`.
 
 Out of scope: moving bootstrap code to its own module; Node and nvm (the nvm `install.sh` download stays); the pin-refresh script; Windows; other platforms; the `README.md` line suggesting users install uv with its own script.

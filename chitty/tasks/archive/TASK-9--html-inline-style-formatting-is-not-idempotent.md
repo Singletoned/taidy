@@ -10,8 +10,10 @@ Prettier formats a long `grid-template-columns` value inside an HTML `style` att
 
 Repro, in an empty git repo:
 
-    <!DOCTYPE html>
-    <html><body><div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,0.9fr) 60px;gap:12px;padding:0 0 6px;font-size:13px"><span>Performer</span></div></body></html>
+```
+<!DOCTYPE html>
+<html><body><div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,0.9fr) 60px;gap:12px;padding:0 0 6px;font-size:13px"><span>Performer</span></div></body></html>
+```
 
 Pass 1 splits `minmax(0, 0.9fr)` across lines; pass 2 rewraps the whole value.
 
