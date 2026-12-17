@@ -12,7 +12,8 @@ from unittest.mock import MagicMock, patch
 # Add the parent directory to the path to import taidy
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from hypothesis import given, strategies as st
+from hypothesis import given
+from hypothesis import strategies as st
 
 from taidy.cli import (
     MAX_FORMAT_PASSES,
@@ -209,26 +210,30 @@ class TestProcessFilesOrchestration(unittest.TestCase):
 
     def test_reformat_failure_stops_lint(self):
         for unstable in (False, True):
-            with self.subTest(unstable=unstable), tempfile.TemporaryDirectory() as directory:
-                file = str(Path(directory) / "a.py")
-                Path(file).write_text("initial")
-                calls = []
+            with self.subTest(unstable=unstable):
+                self._check_reformat_failure(unstable)
 
-                def phase(batches, name):
-                    calls.append(name)
-                    if name == "lint" or (unstable and len(calls) > 2):
-                        Path(file).write_text(Path(file).read_text() + "x")
-                    if name == "format" and len(calls) > 2 and not unstable:
-                        return 7, ["format failure"], set()
-                    return 0, [], set()
+    def _check_reformat_failure(self, unstable):
+        with tempfile.TemporaryDirectory() as directory:
+            file = str(Path(directory) / "a.py")
+            Path(file).write_text("initial")
+            calls = []
 
-                with patch("taidy.cli.is_command_available", return_value=True), patch(
-                    "taidy.cli._execute_command_phase", side_effect=phase
-                ):
-                    result = process_files([file], Mode.BOTH)
-                self.assertEqual(calls.count("lint"), 1)
-                self.assertEqual(result.exit_code, 1 if unstable else 7)
-                self.assertIn(file if unstable else "format failure", result.errors[0])
+            def phase(batches, name):
+                calls.append(name)
+                if name == "lint" or (unstable and len(calls) > 2):
+                    Path(file).write_text(Path(file).read_text() + "x")
+                if name == "format" and len(calls) > 2 and not unstable:
+                    return 7, ["format failure"], set()
+                return 0, [], set()
+
+            with patch("taidy.cli.is_command_available", return_value=True), patch(
+                "taidy.cli._execute_command_phase", side_effect=phase
+            ):
+                result = process_files([file], Mode.BOTH)
+            self.assertEqual(calls.count("lint"), 1)
+            self.assertEqual(result.exit_code, 1 if unstable else 7)
+            self.assertIn(file if unstable else "format failure", result.errors[0])
 
     @patch("taidy.cli._add_bootstrapped_paths")
     @patch("taidy.cli.setup_logging")
