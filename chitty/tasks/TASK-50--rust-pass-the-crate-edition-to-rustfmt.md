@@ -3,7 +3,6 @@ title: "Rust: pass the crate edition to rustfmt"
 status: to-approve
 labels:
   - formatting
-  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-PTNDSP
 ---
@@ -79,3 +78,4 @@ Regression tests: `tests/unit/test_adapter_inventory.py`.
 - 2026-12-17T21:12:53Z plan-loop: cold read
 - 2026-12-17T21:12:53Z plan-loop cold-read → planning
 - 2026-12-17T21:12:56Z plan-loop planning → to-approve
+- 2026-12-17T21:13:23Z plan-loop: changed owner
