@@ -1,6 +1,9 @@
 .DEFAULT_GOAL := test
 
-.PHONY: dist test-unit test-integration test-docker test test-all typecheck check clean format
+.PHONY: dist test-unit test-integration test-docker test test-all typecheck check clean format bootstrap-pins
+
+bootstrap-pins: ## Update pinned bootstrap versions and hashes.
+	uv run python scripts/update_bootstrap_pins.py
 
 dist: ## Build distribution packages.
 	uv build
