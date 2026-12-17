@@ -1,10 +1,10 @@
-# Taidy
+# taidy
 
 ## Problem Statement
 
 Formatting and linting an entire mixed-language codebase requires knowing which tools apply, ensuring those tools are available, and interpreting inconsistent tool output. This is especially cumbersome for AI coding agents, which need a dependable way to leave every touched file compliant without bespoke per-language setup.
 
-Taidy is a meta-formatter and linter that discovers a codebase, selects suitable underlying tools, and runs them coherently across the project.
+taidy is a meta-formatter and linter that discovers a codebase, selects suitable underlying tools, and runs them coherently across the project.
 
 ## Target Audience
 
@@ -27,14 +27,14 @@ workflow. Retain `taidy bootstrap` for runtime provisioning; release requirement
 live in `RELEASE_READINESS_PLAN.md`.
 
 - The default invocation formats and lints the requested files or codebase.
-- If Taidy recognizes a file type but no suitable tool is available, it leaves that file untouched, reports the gap clearly, and points to `taidy suggest` for tool installation guidance.
-- `taidy bootstrap` explicitly provisions missing `uv` and Node.js runtimes in Taidy's cache. It is not a general adapter installer; its downloads must be pinned and verified before public release.
-- Normal runs do not provision runtimes or persist Taidy configuration. There is no installation-target selection or saved setup policy.
+- If taidy recognizes a file type but no suitable tool is available, it leaves that file untouched, reports the gap clearly, and points to `taidy suggest` for tool installation guidance.
+- `taidy bootstrap` explicitly provisions missing `uv` and Node.js runtimes in taidy's cache. It is not a general adapter installer; its downloads must be pinned and verified before public release.
+- Normal runs do not provision runtimes or persist taidy configuration. There is no installation-target selection or saved setup policy.
 - Docker is an alternative execution path for users who want the supported tools preinstalled rather than installed locally.
 
 ## Scope Boundaries
 
-- Taidy orchestrates existing formatters and linters; it does not replace their language-specific formatting or linting rules.
+- taidy orchestrates existing formatters and linters; it does not replace their language-specific formatting or linting rules.
 - It should respect underlying tools' project configuration where possible.
 - It should clearly distinguish successful processing, tool findings, skipped/unavailable tooling, and infrastructure errors.
 - Security scanning and unrelated code-analysis features are not part of the core formatting/linting promise unless explicitly defined as separate capabilities.
@@ -48,7 +48,7 @@ live in `RELEASE_READINESS_PLAN.md`.
 
 ## Success Criteria
 
-- An agent can run Taidy over a representative mixed-language repository and quickly determine what was formatted, linted, skipped, or failed.
+- An agent can run taidy over a representative mixed-language repository and quickly determine what was formatted, linted, skipped, or failed.
 - Missing tooling produces an actionable setup recommendation rather than a misleading success result.
 - `taidy suggest` provides installation guidance, and explicit `taidy bootstrap` provisions the supported runtimes without introducing a setup/configuration workflow.
 - The Docker path provides the documented supported tool set without local tool installation.
@@ -59,7 +59,7 @@ live in `RELEASE_READINESS_PLAN.md`.
 - The exact initial supported language/tool set and which adapters are guaranteed in Docker versus local-only.
 - The installation policy and verification model for tools downloaded or run through ecosystem package managers.
 - The stable machine-readable output format and its scope.
-- How aggressively Taidy should filter underlying tool output without hiding actionable diagnostics.
+- How aggressively taidy should filter underlying tool output without hiding actionable diagnostics.
 
 ______________________________________________________________________
 

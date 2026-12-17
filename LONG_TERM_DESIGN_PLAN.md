@@ -5,9 +5,9 @@ behavior are stable.
 
 ## 1. Clarify Directory Delegation Contract
 
-Taidy should prefer passing directory inputs to tools that support directories,
+taidy should prefer passing directory inputs to tools that support directories,
 so each tool can apply its own project config, ignore rules, and performance
-optimizations. Taidy's own discovery pass should stay lightweight: identify
+optimizations. taidy's own discovery pass should stay lightweight: identify
 whether relevant files exist, choose tool groups, and support tools that require
 explicit file lists. Document this contract clearly and add adapter metadata for
 tools whose directory behavior is project-scoped or unsafe to batch.

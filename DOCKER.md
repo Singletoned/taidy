@@ -1,4 +1,4 @@
-# Taidy Docker Usage
+# taidy Docker Usage
 
 Run taidy with the curated Docker-supported linting and formatting tool set pre-installed, without needing to install them on your system. Makefile (`mbake`) support require local installation. GitHub Actions workflow linting is bundled on a best-effort basis but is not a Docker release guarantee until the production image is tested on every supported platform.
 

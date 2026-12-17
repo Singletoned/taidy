@@ -2,7 +2,7 @@
 
 ## Project
 
-- Taidy is a Python 3.8+ CLI meta-formatter/linter. It uses only the standard library at runtime.
+- taidy is a Python 3.8+ CLI meta-formatter/linter. It uses only the standard library at runtime.
 - Keep the agent-first contract intact: default execution formats then lints; tools retain their documented priority/fallback order.
 - Adapter policy lives in `taidy/cli.py`. Preserve selector coverage and candidate priority with `tests/unit/test_adapter_inventory.py` when changing it.
 - `taidy security PATH` runs an opt-in Bandit scan; its implementation is in `taidy/security.py`.
@@ -10,7 +10,7 @@
 ## Formatting
 
 - The Git-root `.taidyignore` excludes `tests/sample_files/` from directory discovery to preserve formatting fixtures; explicit file paths still run.
-- Run `make format` regularly and before committing changes. It runs Taidy across the whole repository; Taidy is the sole formatting authority, so do not follow it with individual formatters such as Ruff.
+- Run `make format` regularly and before committing changes. It runs taidy across the whole repository; taidy is the sole formatting authority, so do not follow it with individual formatters such as Ruff.
 - Treat any `make format` failure as an issue to fix; do not bypass it or hide failures.
 
 ## Development

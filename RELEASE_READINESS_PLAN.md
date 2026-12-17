@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Prepare Taidy for external users by making its support contract, release gates, Docker image, and documentation agree. This plan deliberately puts product decisions before implementation work that would otherwise be speculative.
+Prepare taidy for external users by making its support contract, release gates, Docker image, and documentation agree. This plan deliberately puts product decisions before implementation work that would otherwise be speculative.
 
 ## Current assessment
 

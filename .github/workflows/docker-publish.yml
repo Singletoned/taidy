@@ -75,7 +75,7 @@ jobs:
           echo "Testing tool availability..."
           docker run --rm --entrypoint /bin/sh $IMAGE_TAG -c '
             echo "=== Tool Health Check ==="
-            python3 -m taidy suggest 2>/dev/null || echo "Taidy installed successfully"
+            python3 -m taidy suggest 2>/dev/null || echo "taidy installed successfully"
             echo "Available tools:"
             python3 --version && echo "✓ Python"
             ruff --version 2>/dev/null && echo "✓ ruff" || echo "✗ ruff"

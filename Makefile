@@ -32,5 +32,5 @@ clean: ## Remove build and Python cache artifacts.
 	rm -rf dist/ build/ *.egg-info/ __pycache__/ *.pyc taidy/__pycache__/ taidy/*.pyc
 
 # args: files?=.
-format: ## Format files or the entire repository with Taidy.
+format: ## Format files or the entire repository with taidy.
 	uv run taidy format "$(if $(FILES),$(FILES),.)"

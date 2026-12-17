@@ -1,4 +1,4 @@
-# Multi-stage Taidy Docker Image - Optimized for fast startup time
+# Multi-stage taidy Docker Image - Optimized for fast startup time
 # Stage 1: Builder - Install and compile all tools
 FROM alpine:3.19 AS builder
 
@@ -102,7 +102,7 @@ RUN gem install rubocop --no-document
 # Install PHP tools via Composer
 RUN composer global require friendsofphp/php-cs-fixer --optimize-autoloader
 
-# Copy and install Taidy
+# Copy and install taidy
 WORKDIR /app
 COPY taidy/ /app/taidy/
 COPY pyproject.toml /app/
@@ -143,7 +143,7 @@ COPY --from=builder /opt/go-tools/shfmt /usr/local/bin/
 # Copy binary tools from builder (with error handling for missing files)
 COPY --from=builder /opt/bin/ /usr/local/bin/
 
-# Copy Python tools and Taidy installation. `pip --target` places console
+# Copy Python tools and taidy installation. `pip --target` places console
 # scripts in its own bin directory, which must remain on PATH at runtime.
 COPY --from=builder /opt/python-tools /opt/python-tools
 ENV PYTHONPATH=/opt/python-tools

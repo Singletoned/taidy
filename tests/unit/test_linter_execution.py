@@ -442,7 +442,7 @@ class TestProcessFilesOrchestration(unittest.TestCase):
     def test_directory_tools_receive_only_discovered_files(
         self, mock_execute, mock_exists, mock_isdir, mock_available, mock_discover
     ):
-        """Formatter traversal must not escape Taidy's discovery policy."""
+        """Formatter traversal must not escape taidy's discovery policy."""
         mock_execute.return_value = 0
 
         result = process_files(["."], Mode.FORMAT)
@@ -458,7 +458,7 @@ class TestProcessFilesOrchestration(unittest.TestCase):
     def test_symbolic_link_input_is_skipped(
         self, mock_islink, mock_exists, mock_isdir, mock_available, mock_execute
     ):
-        """A symlink input must not cause Taidy to edit or lint its target."""
+        """A symlink input must not cause taidy to edit or lint its target."""
         del mock_islink, mock_exists, mock_isdir, mock_available
 
         result = process_files(["linked.py"], Mode.BOTH)

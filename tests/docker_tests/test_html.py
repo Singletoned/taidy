@@ -24,7 +24,7 @@ class TestHtml(DockerTestCase):
             self.assertIn("template syntax in .html", stdout + stderr)
 
     def test_formatting_inline_style_is_idempotent(self):
-        """Taidy settles Prettier's inline-style formatting in one invocation."""
+        """taidy settles Prettier's inline-style formatting in one invocation."""
         with tempfile.TemporaryDirectory() as directory:
             working_directory = Path(directory)
             html_file = working_directory / "inline_style.html"

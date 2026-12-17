@@ -37,8 +37,8 @@ class TestProjectMetadata(unittest.TestCase):
         for name, value in copies.items():
             with self.subTest(copy=name):
                 self.assertEqual(value, SUMMARY)
-        self.assertEqual(help_output, "Taidy - " + SUMMARY)
-        self.assertEqual(taidy.__doc__, "Taidy - " + SUMMARY + ".")
-        self.assertEqual(taidy.cli.__doc__, "Taidy CLI - " + SUMMARY + ".")
+        self.assertEqual(help_output, "taidy - " + SUMMARY)
+        self.assertEqual(taidy.__doc__, "taidy - " + SUMMARY + ".")
+        self.assertEqual(taidy.cli.__doc__, "taidy CLI - " + SUMMARY + ".")
         self.assertEqual(authors.group(1), "Ed Singleton")
         self.assertEqual(taidy.__author__, "Ed Singleton")

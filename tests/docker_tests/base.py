@@ -219,7 +219,7 @@ class DockerTestCase(unittest.TestCase):
             (line for line in reversed(stdout.splitlines()) if line.startswith("{")), None
         )
         if result_line is None:
-            self.fail(f"Taidy emitted no JSON result. stdout={stdout!r}, stderr={stderr!r}")
+            self.fail(f"taidy emitted no JSON result. stdout={stdout!r}, stderr={stderr!r}")
         result = json.loads(result_line)
         self.assertEqual(exit_code, result["exit_code"])
         return exit_code, result

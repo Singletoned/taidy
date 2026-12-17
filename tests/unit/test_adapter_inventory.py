@@ -1,4 +1,4 @@
-"""Characterization inventory for Taidy's pre-catalogue adapters.
+"""Characterization inventory for taidy's pre-catalogue adapters.
 
 This snapshot deliberately lives in tests until TASK-1.2 replaces the parallel
 maps with a typed catalogue. It prevents that refactor from silently dropping

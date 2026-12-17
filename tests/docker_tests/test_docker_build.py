@@ -149,7 +149,7 @@ class TestDockerBuild(unittest.TestCase):
         )
 
     def test_dockerfile_entrypoint_runs_taidy(self):
-        """The image entrypoint invokes the packaged Taidy CLI."""
+        """The image entrypoint invokes the packaged taidy CLI."""
         result = subprocess.run(
             ["docker", "run", "--rm", IMAGE_TAG, "--version"],
             capture_output=True,
@@ -254,7 +254,7 @@ class TestDockerBuild(unittest.TestCase):
         self.assertEqual(contents_after_run, source)
 
     def test_docker_image_lints_github_workflows_with_actionlint(self):
-        """The image runs actionlint itself on workflows, and it accepts Taidy's arguments."""
+        """The image runs actionlint itself on workflows, and it accepts taidy's arguments."""
         available = subprocess.run(
             [
                 "docker",

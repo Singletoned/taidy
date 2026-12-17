@@ -1,4 +1,4 @@
-"""Taidy CLI - A conservative linter/formatter for AI-agent and developer workflows."""
+"""taidy CLI - A conservative linter/formatter for AI-agent and developer workflows."""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ Commands:
   format     Format files only (no linting)
   security   Scan Python files for security findings
   suggest    Analyze project and suggest tools to install
-  bootstrap  Provision uv and Node.js in Taidy's cache when needed
+  bootstrap  Provision uv and Node.js in taidy's cache when needed
   docker     Run taidy in Docker with all tools pre-installed
   (none)     Both lint and format (default)
 
@@ -86,7 +86,7 @@ Curated support is limited to the file types above. Other adapters, including Te
 Justfile and Pug, are best-effort compatibility features and are not
 part of the release guarantee.
 
-Taidy automatically detects available tools and uses the first suitable candidate. A missing adapter
+taidy automatically detects available tools and uses the first suitable candidate. A missing adapter
 or tool is reported as not checked and does not make the command fail. Exit status 0 guarantees only
 that every selected available tool completed successfully."""
 
@@ -435,7 +435,7 @@ def bootstrap_node() -> bool:
 def bootstrap() -> int:
     """Install missing tools (uv, node) to the taidy cache directory."""
     cache_dir = _taidy_cache_dir()
-    print(f"Taidy bootstrap (cache: {cache_dir})")
+    print(f"taidy bootstrap (cache: {cache_dir})")
     print()
 
     installed = []
@@ -739,7 +739,7 @@ def discover_files_in_directory(directory_path: str) -> list[str]:
         if not file_path.is_file():
             continue
 
-        # Skip heavyweight project directories during Taidy's own discovery pass.
+        # Skip heavyweight project directories during taidy's own discovery pass.
         if any(part in default_ignore_directories for part in file_path.parts):
             continue
 
@@ -1281,7 +1281,7 @@ def show_usage() -> None:
 
 def show_help() -> None:
     """Show detailed help information"""
-    print("Taidy - A conservative linter/formatter for AI-agent and developer workflows\n")
+    print("taidy - A conservative linter/formatter for AI-agent and developer workflows\n")
     show_usage()
     print(f"\n{DIRECTORY_PROCESSING_TEXT}")
     print(f"\n{SUPPORTED_LANGUAGES_TEXT}")
@@ -1289,7 +1289,7 @@ def show_help() -> None:
 
 def show_version() -> None:
     """Show version information"""
-    print(f"Taidy {VERSION}")
+    print(f"taidy {VERSION}")
 
 
 # Known versions whose behavior can damage or unexpectedly alter files.
@@ -1389,9 +1389,9 @@ def _add_command_batch(
     linter_cmd: LinterCommand,
     file_list: list[str],
 ) -> None:
-    """Batch only the files Taidy discovered for this adapter.
+    """Batch only the files taidy discovered for this adapter.
 
-    Passing a source directory directly lets formatter traversal escape Taidy's
+    Passing a source directory directly lets formatter traversal escape taidy's
     supported-file and ignore policy, including into untracked binary files.
     """
     cmd, args = linter_cmd.command(file_list)
@@ -2288,7 +2288,7 @@ def docker_run(
                     print("  2. Check your internet connection", file=sys.stderr)
                     print(
                         "  3. Verify the image exists at "
-                        "https://github.com/Singletoned/tAIdy/pkgs/container/taidy",
+                        "https://github.com/singletoned/taidy/pkgs/container/taidy",
                         file=sys.stderr,
                     )
                     return 1

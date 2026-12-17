@@ -1,4 +1,4 @@
-# Taidy Test Suite
+# taidy Test Suite
 
 Three test layers, all Python:
 

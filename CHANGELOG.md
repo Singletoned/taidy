@@ -43,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Python implementation of Taidy smart linter/formatter
+- Python implementation of taidy smart linter/formatter
 - Automatic tool detection with priority-based fallback chains
 - Support for multiple programming languages:
   - Python: ruff → uvx ruff → black → flake8 → pylint → python -m py_compile

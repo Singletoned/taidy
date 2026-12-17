@@ -1,6 +1,6 @@
-# Taidy
+# taidy
 
-A conservative linter/formatter for AI-agent and developer workflows. Taidy selects an available formatter or linter from its curated tool set, runs it, and reports files it could not check without failing merely because those files are unsupported or their tools are absent.
+A conservative linter/formatter for AI-agent and developer workflows. taidy selects an available formatter or linter from its curated tool set, runs it, and reports files it could not check without failing merely because those files are unsupported or their tools are absent.
 
 ## Features
 
@@ -12,7 +12,7 @@ A conservative linter/formatter for AI-agent and developer workflows. Taidy sele
 
 ## Curated Support
 
-Taidy guarantees the following well-established tools when they are installed. Docker support is a separate promise because its image must contain and be tested with the tool.
+taidy guarantees the following well-established tools when they are installed. Docker support is a separate promise because its image must contain and be tested with the tool.
 
 | Files                     | Linter       | Formatter    | Local | Docker             |
 | ------------------------- | ------------ | ------------ | ----- | ------------------ |
@@ -31,7 +31,7 @@ Taidy guarantees the following well-established tools when they are installed. D
 
 Markdown uses mdformat with the GFM and frontmatter plugins and preserves ordered list numbers. Install them with `uv tool install mdformat --with mdformat-gfm --with mdformat-frontmatter`, or use the automatic uvx fallback. Prettier is not used for Markdown.
 
-Taidy retains compatibility adapters and fallback candidates for some additional file types, but they are best-effort only and are not a release guarantee. The adapter manifest in `taidy/cli.py` is the canonical policy for command selection, tool suggestions, support tier, and Docker availability.
+taidy retains compatibility adapters and fallback candidates for some additional file types, but they are best-effort only and are not a release guarantee. The adapter manifest in `taidy/cli.py` is the canonical policy for command selection, tool suggestions, support tier, and Docker availability.
 
 ## Installation
 
@@ -123,7 +123,7 @@ when the scan ran even if it found issues. Install Bandit with `uv tool install 
 
 ### Bootstrap
 
-`taidy bootstrap` provisions `uv` and Node.js in Taidy's cache only when they are not already available on `PATH`. It installs uv from a pinned, hash-checked release archive. Node still comes from the unverified nvm installer script.
+`taidy bootstrap` provisions `uv` and Node.js in taidy's cache only when they are not already available on `PATH`. It installs uv from a pinned, hash-checked release archive. Node still comes from the unverified nvm installer script.
 
 ### Examples
 
@@ -151,11 +151,11 @@ In default mode, taidy formats first, then repeats formatting on files changed b
 
 A zero exit status means every selected, available tool completed successfully. It does **not** mean every input file was formatted or linted: unsupported file types and recognized types with no available tool are reported as `not_checked` and do not fail the command. Default output ends with a compact summary of recognized file groups that were unavailable and recommends `taidy suggest`.
 
-A non-zero exit status means a selected tool reported findings or failed to run. `2` means invalid command usage. With `--json`, the result includes `files_processed`, `tools_used`, `errors`, `not_checked`, and `unavailable` groups. PATH-installed tools are preferred; Taidy uses reviewed transient fallbacks such as `uvx` for Ruff and `bunx` for Prettier when needed.
+A non-zero exit status means a selected tool reported findings or failed to run. `2` means invalid command usage. With `--json`, the result includes `files_processed`, `tools_used`, `errors`, `not_checked`, and `unavailable` groups. PATH-installed tools are preferred; taidy uses reviewed transient fallbacks such as `uvx` for Ruff and `bunx` for Prettier when needed.
 
 ## How It Works
 
-Taidy examines each file's extension and tries linters/formatters in priority order:
+taidy examines each file's extension and tries linters/formatters in priority order:
 
 1. **Check Availability**: Uses `shutil.which()` to see if each tool is installed
 2. **Run First Available**: Executes the first available tool with appropriate arguments
@@ -221,8 +221,8 @@ make test-all      # Everything
 
 MIT License - see [LICENSE](LICENSE) file for details.
 
-During directory discovery, Taidy skips paths matching Git ignore patterns in the Git root's `.taidyignore`, including tracked files. Nested files are not read, and outside a Git repository the file has no effect. Explicitly named files are still processed. This repository ignores `tests/sample_files/` to preserve formatting fixtures.
+During directory discovery, taidy skips paths matching Git ignore patterns in the Git root's `.taidyignore`, including tracked files. Nested files are not read, and outside a Git repository the file has no effect. Explicitly named files are still processed. This repository ignores `tests/sample_files/` to preserve formatting fixtures.
 
 Prettier uses the current project root’s `.gitignore` and `.prettierignore`, even for explicitly named files. The root is the current Git root, or the current directory outside Git. For example, list `chitty/` in `.prettierignore` to keep Prettier off those files. Files named outside the project still use the current project root’s ignore files.
 
-Taidy refuses to run on selected files containing Git conflict markers.
+taidy refuses to run on selected files containing Git conflict markers.
