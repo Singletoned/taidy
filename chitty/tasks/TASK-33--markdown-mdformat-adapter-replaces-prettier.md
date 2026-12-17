@@ -3,7 +3,6 @@ title: "Markdown: mdformat adapter replaces Prettier"
 status: to-approve
 labels:
   - formatting
-  - owner:plan-loop
 created: 2026-12-04
 moved_from: TASK-EC5QWZ
 ---
@@ -88,3 +87,4 @@ Rebased onto the integration branch and resolved formatting and ticket history c
 - 2026-12-17T20:46:44Z plan-loop cold-read → planning
 - 2026-12-17T20:46:49Z plan-loop: changed description
 - 2026-12-17T20:46:49Z plan-loop planning → to-approve
+- 2026-12-17T20:47:17Z plan-loop: changed owner
