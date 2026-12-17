@@ -52,6 +52,7 @@ taidy = "taidy.cli:main"
 dev = [
   "bandit>=1.7.10",
   "hypothesis>=6.113.0",
+  "markdown-it-py>=3",
   "mypy<1.15",
   "ruff==0.16.1",
   "ty>=0.0.70",

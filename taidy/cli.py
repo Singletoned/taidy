@@ -6,6 +6,7 @@ import json
 import logging
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -1431,6 +1432,66 @@ def find_conflict_marker_lines(content: bytes) -> list[int]:
     return result
 
 
+FENCE_OPEN = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)$")
+BACKTICK_RUN = re.compile(r"`+")
+
+
+def find_padded_code_spans(text: str) -> list[int]:
+    result: list[int] = []
+    fence = ""
+    for number, line in enumerate(text.split("\n"), 1):
+        match = FENCE_OPEN.match(line)
+        if fence:
+            if (
+                match
+                and match.group(1)[0] == fence[0]
+                and len(match.group(1)) >= len(fence)
+                and not match.group(2).strip()
+            ):
+                fence = ""
+            continue
+        if match and (match.group(1)[0] == "~" or "`" not in match.group(2)):
+            fence = match.group(1)
+            continue
+        runs = list(BACKTICK_RUN.finditer(line))
+        next_run: dict[int, int] = {}
+        partners = {}
+        escaped_partners = {}
+        for index in range(len(runs) - 1, -1, -1):
+            size = len(runs[index].group())
+            if size in next_run:
+                partners[index] = next_run[size]
+            if size > 1 and size - 1 in next_run:
+                escaped_partners[index] = next_run[size - 1]
+            next_run[size] = index
+        index = 0
+        cursor = 0
+        while index < len(runs):
+            opener = runs[index]
+            backslashes = 0
+            pos = opener.start() - 1
+            while pos >= cursor and line[pos] == "\\":
+                backslashes += 1
+                pos -= 1
+            candidates = escaped_partners if backslashes % 2 else partners
+            if index not in candidates:
+                index += 1
+                cursor = opener.end()
+                continue
+            closing = candidates[index]
+            content = line[opener.end() : runs[closing].start()]
+            if (
+                len(content) >= 3
+                and content[0] == content[-1] == " "
+                and content[1] not in " `"
+                and content[-2] not in " `"
+            ):
+                result.append(number)
+            cursor = runs[closing].end()
+            index = closing + 1
+    return result
+
+
 def has_template_syntax(content: bytes) -> bool:
     return b"{%" in content or b"{{" in content
 
@@ -1471,6 +1532,7 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
 
     if not dry_run:
         findings: list[str] = []
+        padding_warnings: list[str] = []
         surviving = []
         for file in expanded_files:
             try:
@@ -1482,6 +1544,13 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
             findings.extend(
                 f"{file}:{line}: conflict marker" for line in find_conflict_marker_lines(content)
             )
+            if Path(file).suffix.lower() == ".md" and (b"` " in content or b" `" in content):
+                lines = find_padded_code_spans(content.decode("utf-8", errors="replace"))
+                if lines:
+                    padding_warnings.append(
+                        f"{file}:{lines[0]}: {len(lines)} code span(s) will lose padding when "
+                        "formatted (CommonMark trims one space from each end); double the spaces to keep it"
+                    )
         expanded_files = surviving
         if findings:
             report_vanished()
@@ -1495,6 +1564,8 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
                 not_checked=not_checked,
                 unavailable=[],
             )
+        for warning in padding_warnings:
+            print(warning, file=sys.stderr)
 
     # Group files by their file extension
     file_groups: dict[str, list[str]] = {}
