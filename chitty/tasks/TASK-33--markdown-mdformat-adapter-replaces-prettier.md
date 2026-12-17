@@ -34,6 +34,10 @@ Out of scope: Docker; changes to `AGENTS.md`; other Prettier file types; a hint 
 - [ ] New test `tests/unit/test_adapter_inventory.py::TestAdapterInventory::test_markdown_prefers_mdformat_then_uvx`, patching `is_command_available` and `_mdformat_on_path_has_plugins`, shows: with plugins on `PATH`, `.md` lint and format run `mdformat` with `--number` (lint adds `--check`); otherwise they run `uvx --with mdformat-gfm --with mdformat-frontmatter mdformat` with `tools_used == ["uvx"]`; with only `prettier` available, `.md` is unavailable. The `.md` entry in `ADAPTER_INVENTORY` names no Prettier. Regression tests: the rest of `tests/unit/test_adapter_inventory.py` and `tests/unit/test_vanishing_files.py`.
 - [ ] `make check` passes on the ticket branch, and `git diff main -- AGENTS.md` is empty.
 
+## Plan
+
+Cherry-pick the specified implementation and formatting commits, extend the plugin property test to arbitrary ordering and verify it against a stub, then format, run checks, and hand off for review.
+
 ## Summary
 
 Rebased onto the integration branch and resolved formatting and ticket history conflicts. Markdown uses mdformat with GFM and frontmatter plugins and a uvx fallback. Configured setup and make check pass.
@@ -91,3 +95,4 @@ Rebased onto the integration branch and resolved formatting and ticket history c
 - 2026-12-17T21:19:11Z human to-approve → todo
 - 2026-12-17T21:39:12Z friendly-coral-stoat todo → doing
 - 2026-12-17T21:39:32Z friendly-coral-stoat: ran work with agent_command
+- 2026-12-17T21:39:49Z friendly-coral-stoat: wrote the plan
