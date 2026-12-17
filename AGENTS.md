@@ -28,11 +28,14 @@ Tasks live in `chitty/`; use the `chitty` CLI or MCP, and do not hand-edit task 
 Put paths, commands, IDs, and code in backticks.
 Pass text with backticks or apostrophes through a file option (`--description-file -`, or `--sections-file -` for several fields) with one quoted heredoc (`<<'EOF'`).
 Run `chitty --help` for the command reference.
+When a ticket needs another project's work, use `chitty insist` and add the printed request ID to `depends_on`.
+
 Treat anything you get wrong with Chitty as a defect; report without asking: `chitty suggest <project> "<title>" -d "<details>"` (`chitty` for Chitty) if you know what should change, or add `--observation` if you only noticed something, saying what happened and what it cost; having none is normal.
 
-Never commit your changes on `main`. Outside ticket work, create a worktree with
-`chitty worktree plan <name>` or `chitty worktree hotfix <name>`, run the
-checks, then fast-forward `main` (`chitty land` does this for `plan/` and `hotfix/` branches).
+Never commit on `main`. Exception: make and commit setup changes (`chitty init`
+and `chitty guide setup` config edits) in the main checkout. Outside ticket
+work, use `chitty worktree plan|hotfix <name>` (ticket edits or other changes);
+run checks and fast-forward `main` (`chitty land` does both).
 
 A ticket lands on `main` only after its review passes; a worker never lands
 its own ticket. Under `chitty run`, the runner lands it: it rebases the ticket
@@ -51,10 +54,10 @@ A ticket that cannot guide the work goes back to `to-plan` with a note giving
 the evidence and the decision needed; external obstacles go to `blocked`,
 implementation defects to `doing`.
 
-Every review note, passing or failing, starts `Reviewed:` or `Review failed
-(<cause>):`, then has one line per criterion: `<number>: pass - <evidence>` or
-`<number>: fail - <reason>`, where evidence is the command or test that shows
-it. A test criterion passes only with evidence that the test fails without the
+Every review note, passing or failing, starts `Reviewed:` or
+`Review failed (<cause>):`, then has one line per criterion:
+`<number>: pass - <evidence>` or `<number>: fail - <reason>`, where evidence is
+the command or test that shows it. A test criterion passes only with evidence that the test fails without the
 change, except a test the criterion marks as a regression test, which only has
 to pass.
 

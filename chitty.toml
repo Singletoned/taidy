@@ -2,7 +2,7 @@ format = 1
 prefix = "TASK"
 default_context = "tasks"
 project = "taidy"
-chitty_version = "0.12.0"
+chitty_version = "0.15.0"
 workflow = "runner"
 autocommit = true
 review = true
@@ -19,17 +19,5 @@ review_model = "openai-codex/gpt-6.1-terra"  # default for review sessions
 # rebase_model = "provider/model" # default for rebase sessions
 
 archive = "move"  # or "delete"; retain completed files or delete them
-
-[contexts.tasks]
-prefix = "TASK"
-
-[contexts.human]
-prefix = "HUMAN"
-
-review = false
-
-[contexts.backlog]
-prefix = "BACKLOG"
-random_ids = true
 
 [agent_commands]
