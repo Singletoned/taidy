@@ -3,7 +3,6 @@ title: Lowercase `taidy` name everywhere
 status: to-approve
 labels:
   - epic:public-face
-  - owner:plan-loop
 depends_on:
   - TASK-43
   - TASK-44
@@ -62,3 +61,4 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T21:01:53Z plan-loop cold-read → planning
 - 2026-12-17T21:01:57Z plan-loop: changed description
 - 2026-12-17T21:01:57Z plan-loop planning → to-approve
+- 2026-12-17T21:02:21Z plan-loop: changed owner
