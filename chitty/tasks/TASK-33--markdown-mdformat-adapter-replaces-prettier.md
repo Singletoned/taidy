@@ -50,7 +50,7 @@ The newer code-span warning test mocked tool availability but not the new plugin
 
 ## Summary
 
-Rebased onto the integration branch and resolved formatting and ticket history conflicts. Markdown uses mdformat with GFM and frontmatter plugins and a uvx fallback. Configured setup and make check pass.
+Markdown uses mdformat with GFM and frontmatter plugins, preferring PATH and falling back to uvx. Plugin ordering property test fails against a stub and passes against the implementation; make check passes and AGENTS.md is unchanged.
 
 ## History
 
@@ -108,3 +108,4 @@ Rebased onto the integration branch and resolved formatting and ticket history c
 - 2026-12-17T21:39:49Z friendly-coral-stoat: wrote the plan
 - 2026-12-17T21:40:10Z friendly-coral-stoat: changed notes
 - 2026-12-17T21:40:34Z friendly-coral-stoat: changed notes
+- 2026-12-17T21:40:48Z friendly-coral-stoat: changed summary
