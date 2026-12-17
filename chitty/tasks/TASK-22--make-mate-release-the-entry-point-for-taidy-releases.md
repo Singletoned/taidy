@@ -16,8 +16,13 @@ Suggestion origin: /Users/singletoned/src/singletoned/make-mate
 
 Relation to `TASK-13`: that ticket prepares the current release by hand; this one builds the release mechanism. Too large for one ticket: split when planning (Makefile target and worktree prep; CI version-mismatch check; tag-triggered publish; gating versioned Docker images).
 
+### 2026-12-17T18:46:08Z intrepid-amber-dormouse
+
+Triage 2026-12-17: `TASK-46` (from the CV review) also asks that each release creates a GitHub Release with the CHANGELOG notes. Include that when splitting this ticket.
+
 ## History
 
 - 2026-11-22T11:05:02Z jolly-maroon-jay → backlog
 - 2026-11-22T11:05:02Z jolly-maroon-jay: changed notes
 - 2026-11-22T11:06:41Z jolly-maroon-jay: changed labels, notes
+- 2026-12-17T18:46:08Z intrepid-amber-dormouse: changed notes
