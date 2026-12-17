@@ -1,8 +1,9 @@
 ---
 title: "Makefile: keep the final newline on format"
-status: to-plan
+status: planning
 labels:
   - formatting
+  - owner:plan-loop
 priority: high
 created: 2026-12-17
 moved_from: TASK-VQ8MZ8
@@ -27,3 +28,5 @@ Reported twice more from make-mate on 2026-12-17: `make format` stripped the fin
 - 2026-12-17T18:46:09Z intrepid-amber-dormouse → to-plan
 - 2026-12-17T18:46:14Z intrepid-amber-dormouse: renumbered from TASK-VQ8MZ8
 - 2026-12-17T20:44:39Z intrepid-amber-dormouse: changed priority, notes
+- 2026-12-17T20:48:26Z plan-loop: changed owner
+- 2026-12-17T20:48:26Z plan-loop to-plan → planning
