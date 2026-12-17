@@ -1,6 +1,6 @@
 ---
 title: taidy needs two runs to reach a stable format
-status: to-plan
+status: planning
 labels:
   - formatting
 priority: high
@@ -25,3 +25,4 @@ Suggestion origin: circuitry
 - 2026-12-17T18:45:51Z intrepid-amber-dormouse: changed labels, priority
 - 2026-12-17T18:45:51Z intrepid-amber-dormouse backlog → to-plan
 - 2026-12-17T18:46:14Z intrepid-amber-dormouse: renumbered from TASK-ZQF3W9
+- 2026-12-17T18:48:52Z intrepid-amber-dormouse to-plan → planning
