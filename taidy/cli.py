@@ -1292,6 +1292,45 @@ def show_version() -> None:
     print(f"Taidy {VERSION}")
 
 
+# Known versions whose behavior can damage or unexpectedly alter files.
+KNOWN_BAD_TOOL_VERSIONS = {"mbake": ((1, 5, 0), "strips the final newline from Makefiles")}
+TOOL_VERSION_PATTERN = re.compile(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?")
+
+
+def tool_version_warning(tool: str, output: str) -> str | None:
+    if tool not in KNOWN_BAD_TOOL_VERSIONS:
+        return None
+    first_good, reason = KNOWN_BAD_TOOL_VERSIONS[tool]
+    match = TOOL_VERSION_PATTERN.search(output)
+    if not match:
+        return f"could not check {tool} version"
+    installed = match.group()
+    parts = tuple(int(part) for part in installed.split("."))
+    version = (parts + (0, 0, 0))[:3]
+    if version < first_good:
+        good = ".".join(str(part) for part in first_good)
+        return f"{tool} {installed} {reason}; upgrade to {good} or later"
+    return None
+
+
+def check_tool_versions(batches: dict[CommandSignature, list[str]], checked: set[str]) -> None:
+    for tool, _ in batches:
+        if tool not in KNOWN_BAD_TOOL_VERSIONS or tool in checked:
+            continue
+        checked.add(tool)
+        warning: str | None
+        try:
+            result = subprocess.run(
+                [tool, "--version"], capture_output=True, text=True, timeout=120, check=True
+            )
+        except (OSError, subprocess.SubprocessError):
+            warning = f"could not check {tool} version"
+        else:
+            warning = tool_version_warning(tool, result.stdout + "\n" + result.stderr)
+        if warning:
+            logger.warning(warning)
+
+
 # Thread-safe output lock
 output_lock = threading.Lock()
 
@@ -1786,6 +1825,8 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
             unavailable=unavailable,
         )
 
+    checked_versions: set[str] = set()
+    check_tool_versions(format_batches, checked_versions)
     exit_code, format_errors, dropped = _execute_format_phase(format_batches)
     vanished.update(dropped)
     errors.extend(format_errors)
@@ -1795,6 +1836,7 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
             vanished.update(set(batch_files) - set(survivors))
             lint_batches[signature] = survivors
         lint_batches = {signature: files for signature, files in lint_batches.items() if files}
+        check_tool_versions(lint_batches, checked_versions)
         for pass_number in range(1, MAX_FORMAT_PASSES + 1):
             before = _snapshot_file_contents(lint_batches) if mode == Mode.BOTH else {}
             exit_code, errors, dropped = _execute_command_phase(lint_batches, "lint")
