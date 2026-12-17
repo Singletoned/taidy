@@ -14,14 +14,28 @@ from taidy.cli import Mode, find_padded_code_spans, process_files
 
 @st.composite
 def documents(draw):
-    word = st.text(alphabet="abc125", min_size=1, max_size=6)
-    span = st.tuples(st.integers(1, 3), word, st.booleans())
-    group = st.lists(span, min_size=1, max_size=4)
+    word = st.text(alphabet="abcXYZ125", min_size=1, max_size=6)
+    content = st.lists(word, min_size=1, max_size=3).map(" ".join)
+    span = st.tuples(st.integers(1, 3), content, st.integers(0, 2))
+    separator = st.text(alphabet="abcXYZ125 ", min_size=1, max_size=8)
+    group = st.tuples(
+        st.just("spans"),
+        st.lists(span, min_size=1, max_size=4),
+        st.lists(separator, min_size=3, max_size=3),
+    )
+    fence_line = st.one_of(
+        st.text(alphabet="abcXYZ125 ", min_size=1, max_size=20),
+        content.map(lambda text: f"` {text} `"),
+        content.map(lambda text: f"``  {text}  ``"),
+    )
+    fence = st.tuples(
+        st.just("fence"),
+        st.sampled_from(["```", "~~~"]),
+        st.lists(fence_line, min_size=1, max_size=4),
+    )
     entries = draw(
         st.lists(
-            st.one_of(
-                group, st.sampled_from(["\\`", "`open"]), st.sampled_from(["fence", "tilde"])
-            ),
+            st.one_of(group, st.tuples(st.just("plain"), st.sampled_from(["\\`", "`open"])), fence),
             min_size=1,
             max_size=12,
         )
@@ -34,29 +48,34 @@ def documents(draw):
         if lines:
             lines.append("")
             doubled.append("")
-        if isinstance(entry, str):
-            if entry in ("fence", "tilde"):
-                fence = "```" if entry == "fence" else "~~~"
-                lines.extend([fence, "` padded `", fence])
-                doubled.extend([fence, "` padded `", fence])
-            else:
-                lines.append(entry)
-                doubled.append(entry)
+        if entry[0] == "fence":
+            _, delimiter, body = entry
+            lines.extend([delimiter, *body, delimiter])
+            doubled.extend([delimiter, *body, delimiter])
             continue
+        if entry[0] == "plain":
+            lines.append(entry[1])
+            doubled.append(entry[1])
+            continue
+        _, spans, separators = entry
         number = len(lines) + 1
         parts = []
         doubled_parts = []
         contents = []
-        for size, text, padded in entry:
+        for index, (size, text, padding) in enumerate(spans):
+            if index:
+                parts.append(separators[index - 1])
+                doubled_parts.append(separators[index - 1])
             ticks = "`" * size
-            content = f" {text} " if padded else text
+            content = " " * padding + text + " " * padding
+            doubled_content = f"  {text}  " if padding == 1 else content
             parts.append(ticks + content + ticks)
-            doubled_parts.append(ticks + (f"  {text}  " if padded else text) + ticks)
-            contents.append(text)
-            if padded:
+            doubled_parts.append(ticks + doubled_content + ticks)
+            contents.append(f" {text} " if padding == 2 else text)
+            if padding == 1:
                 expected.append(number)
-        lines.append(" x ".join(parts))
-        doubled.append(" x ".join(doubled_parts))
+        lines.append("".join(parts))
+        doubled.append("".join(doubled_parts))
         paragraphs[number] = contents
     return "\n".join(lines), "\n".join(doubled), expected, paragraphs
 
