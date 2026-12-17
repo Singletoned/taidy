@@ -38,6 +38,12 @@ Out of scope: Docker; changes to `AGENTS.md`; other Prettier file types; a hint 
 
 Cherry-pick the specified implementation and formatting commits, extend the plugin property test to arbitrary ordering and verify it against a stub, then format, run checks, and hand off for review.
 
+## Notes
+
+### 2026-12-17T21:40:10Z friendly-coral-stoat
+
+The plugin property test failed with a temporary always-false stub and passed after restoring the implementation.
+
 ## Summary
 
 Rebased onto the integration branch and resolved formatting and ticket history conflicts. Markdown uses mdformat with GFM and frontmatter plugins and a uvx fallback. Configured setup and make check pass.
@@ -96,3 +102,4 @@ Rebased onto the integration branch and resolved formatting and ticket history c
 - 2026-12-17T21:39:12Z friendly-coral-stoat todo → doing
 - 2026-12-17T21:39:32Z friendly-coral-stoat: ran work with agent_command
 - 2026-12-17T21:39:49Z friendly-coral-stoat: wrote the plan
+- 2026-12-17T21:40:10Z friendly-coral-stoat: changed notes
