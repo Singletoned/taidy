@@ -1,6 +1,6 @@
 ---
 title: "Project summary and author: one consistent version"
-status: todo
+status: done
 labels:
   - epic:public-face
 created: 2026-12-17
@@ -29,9 +29,34 @@ No property test: the input is a fixed set of files and strings.
 
 ## Acceptance Criteria
 
-- [ ] A new unit test in `tests/unit/test_project_metadata.py` shows that the summary is the same in every copy: `pyproject.toml` `description` and `taidy.__description__` equal it exactly; the README's first sentence after the title, the first line of `taidy --help` and the `taidy` and `taidy.cli` module docstrings equal it once their fixed parts (the full stop, the `Taidy - ` or `Taidy CLI - ` prefix) are removed. It also shows that `pyproject.toml` `authors` and `taidy.__author__` both name `Ed Singleton`. It fails before the change.
-- [ ] `git grep -n "Smart linter/formatter" -- ':!chitty' ':!CHANGELOG.md'` prints nothing.
-- [ ] `make check` passes.
+- [x] A new unit test in `tests/unit/test_project_metadata.py` shows that the summary is the same in every copy: `pyproject.toml` `description` and `taidy.__description__` equal it exactly; the README's first sentence after the title, the first line of `taidy --help` and the `taidy` and `taidy.cli` module docstrings equal it once their fixed parts (the full stop, the `Taidy - ` or `Taidy CLI - ` prefix) are removed. It also shows that `pyproject.toml` `authors` and `taidy.__author__` both name `Ed Singleton`. It fails before the change.
+- [x] `git grep -n "Smart linter/formatter" -- ':!chitty' ':!CHANGELOG.md'` prints nothing.
+- [x] `make check` passes.
+
+## Plan
+
+Add a metadata consistency unit test and verify it fails against the current copies; update the summary and author, then format and run the project checks.
+
+## Notes
+
+### 2026-12-17T21:21:07Z eager-maroon-urchin
+
+Before the fix, the new metadata test failed for all five outdated summary copies and the old author (six failures).
+
+### 2026-12-17T21:22:36Z eager-maroon-urchin
+
+Repository-wide format and lint reported only two files in this worktree; the new test was also formatted explicitly. Reported discovery as an improvement suggestion.
+
+### 2026-12-17T21:24:57Z tidy-silver-lapwing
+
+Reviewed: Metadata is consistent and the checks pass.
+1: pass - make check runs the new metadata test successfully. In a detached merge-base worktree, running python -m unittest discover -s tests/unit -p test_project_metadata.py -v with the new test failed on the old description and help text (3 failures).
+2: pass - git grep -n "Smart linter/formatter" -- ':!chitty' ':!CHANGELOG.md' printed nothing.
+3: pass - make check completed successfully: 71 unit tests, 20 integration tests, lint and typecheck.
+
+## Summary
+
+Aligned the project summary and author across package metadata, docstrings and CLI help; added a consistency test. The test failed before the fix; make check and make typecheck passed.
 
 ## History
 
@@ -53,3 +78,14 @@ No property test: the input is a fixed set of files and strings.
 - 2026-12-17T20:58:23Z plan-loop planning → to-approve
 - 2026-12-17T20:58:39Z plan-loop: changed owner
 - 2026-12-17T21:18:40Z human to-approve → todo
+- 2026-12-17T21:20:10Z eager-maroon-urchin todo → doing
+- 2026-12-17T21:20:23Z eager-maroon-urchin: ran work with agent_command
+- 2026-12-17T21:20:33Z eager-maroon-urchin: wrote the plan
+- 2026-12-17T21:21:07Z eager-maroon-urchin: changed notes
+- 2026-12-17T21:22:36Z eager-maroon-urchin: changed notes
+- 2026-12-17T21:22:38Z eager-maroon-urchin: changed summary
+- 2026-12-17T21:22:51Z eager-maroon-urchin: changed owner
+- 2026-12-17T21:22:51Z eager-maroon-urchin doing → review
+- 2026-12-17T21:24:26Z tidy-silver-lapwing: ran review with agent_command
+- 2026-12-17T21:24:57Z tidy-silver-lapwing: changed notes; ticked acceptance criteria
+- 2026-12-17T21:24:57Z tidy-silver-lapwing review → done
