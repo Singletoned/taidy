@@ -53,17 +53,11 @@ def main() -> None:
         checksums = parse_checksums(fetch_text(f"{DOWNLOAD_URL}/{version}/{asset}.sha256"))
         archives[platform] = (asset, checksums[asset])
     source = render_pins(version, archives)
-    temporary = tempfile.NamedTemporaryFile(
-        mode="w", encoding="utf-8", dir=PINS_PATH.parent, delete=False
-    )
-    temp_path = Path(temporary.name)
-    try:
-        with temporary:
-            temporary.write(source)
+    with tempfile.TemporaryDirectory(dir=PINS_PATH.parent) as directory:
+        temp_path = Path(directory) / PINS_PATH.name
+        temp_path.write_text(source, encoding="utf-8")
         os.chmod(temp_path, PINS_PATH.stat().st_mode)
         os.replace(temp_path, PINS_PATH)
-    finally:
-        temp_path.unlink(missing_ok=True)
     print(f"uv: {old_version} -> {version}")
 
 
