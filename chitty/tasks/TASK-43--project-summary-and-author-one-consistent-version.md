@@ -3,7 +3,6 @@ title: "Project summary and author: one consistent version"
 status: to-approve
 labels:
   - epic:public-face
-  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-B6Z79H
 ---
@@ -52,3 +51,4 @@ No property test: the input is a fixed set of files and strings.
 - 2026-12-17T20:58:18Z plan-loop: cold read
 - 2026-12-17T20:58:19Z plan-loop cold-read → planning
 - 2026-12-17T20:58:23Z plan-loop planning → to-approve
+- 2026-12-17T20:58:39Z plan-loop: changed owner
