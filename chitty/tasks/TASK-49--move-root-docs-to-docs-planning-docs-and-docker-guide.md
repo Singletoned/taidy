@@ -3,7 +3,6 @@ title: "Move root docs to `docs/`: planning docs and Docker guide"
 status: to-approve
 labels:
   - epic:public-face
-  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-NX63J4
 ---
@@ -52,3 +51,4 @@ Out of scope:
 - 2026-12-17T21:04:57Z plan-loop cold-read → planning
 - 2026-12-17T21:05:02Z plan-loop: changed description
 - 2026-12-17T21:05:02Z plan-loop planning → to-approve
+- 2026-12-17T21:05:16Z plan-loop: changed owner
