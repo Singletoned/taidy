@@ -1,11 +1,11 @@
 [project]
 name = "taidy"
 version = "0.1.3"
-description = "Smart linter/formatter with automatic tool detection"
+description = "A conservative linter/formatter for AI-agent and developer workflows"
 readme = "README.md"
 requires-python = ">=3.8"
 license = "MIT"
-authors = [{ name = "singletoned" }]
+authors = [{ name = "Ed Singleton" }]
 keywords = [
   "css",
   "formatter",

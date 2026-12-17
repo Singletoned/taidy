@@ -1,4 +1,4 @@
-"""Taidy CLI - Smart linter/formatter with automatic tool detection."""
+"""Taidy CLI - A conservative linter/formatter for AI-agent and developer workflows."""
 
 from __future__ import annotations
 
@@ -1211,7 +1211,7 @@ def show_usage() -> None:
 
 def show_help() -> None:
     """Show detailed help information"""
-    print("Taidy - Smart linter/formatter with automatic tool detection\n")
+    print("Taidy - A conservative linter/formatter for AI-agent and developer workflows\n")
     show_usage()
     print(f"\n{DIRECTORY_PROCESSING_TEXT}")
     print(f"\n{SUPPORTED_LANGUAGES_TEXT}")
