@@ -1,6 +1,6 @@
 ---
 title: "Rust: pass the crate edition to rustfmt"
-status: to-approve
+status: todo
 labels:
   - formatting
 created: 2026-12-17
@@ -79,3 +79,4 @@ Regression tests: `tests/unit/test_adapter_inventory.py`.
 - 2026-12-17T21:12:53Z plan-loop cold-read → planning
 - 2026-12-17T21:12:56Z plan-loop planning → to-approve
 - 2026-12-17T21:13:23Z plan-loop: changed owner
+- 2026-12-17T21:19:32Z human to-approve → todo
