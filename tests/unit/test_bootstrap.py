@@ -101,8 +101,22 @@ class TestBootstrapUv(unittest.TestCase):
                 self.assertIn(str(bindir), os.environ["PATH"].split(os.pathsep))
 
     def test_rejects_wrong_hash(self):
-        with patch("platform.machine", return_value="x86_64"), self.assertRaises(RuntimeError):
+        from taidy.bootstrap_pins import UV_ARCHIVES, UV_VERSION
+
+        expected = UV_ARCHIVES[("Linux", "x86_64")][1]
+        actual = hashlib.sha256(self.archive.read_bytes()).hexdigest()
+        self.assertNotEqual(expected, actual)
+        with patch("platform.machine", return_value="x86_64"), self.assertRaises(
+            RuntimeError
+        ) as error:
             cli.bootstrap_uv()
+        self.mock_download.assert_called_once()
+        self.assertEqual(
+            self.mock_download.call_args.args[0],
+            f"https://github.com/astral-sh/uv/releases/download/{UV_VERSION}/{self.asset}",
+        )
+        self.assertIn(expected, str(error.exception))
+        self.assertIn(actual, str(error.exception))
         self.assertEqual(list((self.root / "cache" / "taidy" / "uv").rglob("uv")), [])
 
     def test_unpinned_platform(self):
