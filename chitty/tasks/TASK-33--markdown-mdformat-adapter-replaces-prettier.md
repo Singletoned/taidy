@@ -44,6 +44,10 @@ Cherry-pick the specified implementation and formatting commits, extend the plug
 
 The plugin property test failed with a temporary always-false stub and passed after restoring the implementation.
 
+### 2026-12-17T21:40:34Z friendly-coral-stoat
+
+The newer code-span warning test mocked tool availability but not the new plugin probe, causing make check to fail with FileNotFoundError; patched the probe in that test.
+
 ## Summary
 
 Rebased onto the integration branch and resolved formatting and ticket history conflicts. Markdown uses mdformat with GFM and frontmatter plugins and a uvx fallback. Configured setup and make check pass.
@@ -103,3 +107,4 @@ Rebased onto the integration branch and resolved formatting and ticket history c
 - 2026-12-17T21:39:32Z friendly-coral-stoat: ran work with agent_command
 - 2026-12-17T21:39:49Z friendly-coral-stoat: wrote the plan
 - 2026-12-17T21:40:10Z friendly-coral-stoat: changed notes
+- 2026-12-17T21:40:34Z friendly-coral-stoat: changed notes
