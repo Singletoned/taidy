@@ -1,8 +1,9 @@
 ---
 title: "Tidy the top level: move planning documents to docs/"
-status: to-plan
+status: planning
 labels:
   - epic:public-face
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-NX63J4
 ---
@@ -26,3 +27,5 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T18:45:49Z intrepid-amber-dormouse: changed labels
 - 2026-12-17T18:45:49Z intrepid-amber-dormouse backlog → to-plan
 - 2026-12-17T18:46:14Z intrepid-amber-dormouse: renumbered from TASK-NX63J4
+- 2026-12-17T21:03:24Z plan-loop: changed owner
+- 2026-12-17T21:03:24Z plan-loop to-plan → planning
