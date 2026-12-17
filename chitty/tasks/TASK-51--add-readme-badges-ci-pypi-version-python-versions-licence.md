@@ -1,10 +1,10 @@
 ---
-title: 'Add README badges: CI, PyPI version, Python versions, licence'
+title: "Add README badges: CI, PyPI version, Python versions, licence"
 status: backlog
 labels:
   - epic:public-face
 depends_on:
-  - TASK-44
+  - TASK-57
 created: 2026-12-17
 moved_from: TASK-QRS8PV
 ---
@@ -17,13 +17,7 @@ The README has no badges. Add a single row under the title: CI status for the ch
 
 ## Notes
 
-### 2026-12-17T18:44:50Z intrepid-amber-dormouse
-
-Suggestion origin: /Users/singletoned/src/singletoned/cv
-
-### 2026-12-17T18:45:48Z intrepid-amber-dormouse
-
-Triage: the CI badge needs the check workflow from `TASK-44`.
+Triage: the CI badge needs the check workflow from `TASK-57`.
 
 ## History
 
@@ -31,3 +25,5 @@ Triage: the CI badge needs the check workflow from `TASK-44`.
 - 2026-12-17T18:44:50Z intrepid-amber-dormouse: changed notes
 - 2026-12-17T18:45:48Z intrepid-amber-dormouse: changed labels, dependencies, notes
 - 2026-12-17T18:46:14Z intrepid-amber-dormouse: renumbered from TASK-QRS8PV
+- 2026-12-17T18:51:09Z intrepid-amber-dormouse: changed dependencies
+- 2026-12-17T18:51:11Z intrepid-amber-dormouse: replaced notes
