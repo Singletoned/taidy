@@ -1,5 +1,5 @@
 ---
-title: 'Rust: pass the crate edition to rustfmt'
+title: "Rust: pass the crate edition to rustfmt"
 status: to-plan
 labels:
   - formatting

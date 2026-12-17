@@ -1,5 +1,5 @@
 ---
-title: 'Tidy the top level: move planning documents to docs/'
+title: "Tidy the top level: move planning documents to docs/"
 status: to-plan
 labels:
   - epic:public-face

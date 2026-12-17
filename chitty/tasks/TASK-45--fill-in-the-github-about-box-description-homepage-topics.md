@@ -1,5 +1,5 @@
 ---
-title: 'Fill in the GitHub About box: description, homepage, topics'
+title: "Fill in the GitHub About box: description, homepage, topics"
 status: backlog
 labels:
   - epic:public-face

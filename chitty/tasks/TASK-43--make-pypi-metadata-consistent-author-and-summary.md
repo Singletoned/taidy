@@ -1,5 +1,5 @@
 ---
-title: 'Make PyPI metadata consistent: author and summary'
+title: "Make PyPI metadata consistent: author and summary"
 status: to-plan
 labels:
   - epic:public-face
