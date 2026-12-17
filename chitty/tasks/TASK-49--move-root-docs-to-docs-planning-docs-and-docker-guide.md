@@ -1,6 +1,6 @@
 ---
 title: "Move root docs to `docs/`: planning docs and Docker guide"
-status: to-approve
+status: todo
 labels:
   - epic:public-face
 created: 2026-12-17
@@ -52,3 +52,4 @@ Out of scope:
 - 2026-12-17T21:05:02Z plan-loop: changed description
 - 2026-12-17T21:05:02Z plan-loop planning → to-approve
 - 2026-12-17T21:05:16Z plan-loop: changed owner
+- 2026-12-17T21:19:26Z human to-approve → todo
