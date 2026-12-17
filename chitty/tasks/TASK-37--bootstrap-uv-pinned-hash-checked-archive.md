@@ -1,9 +1,10 @@
 ---
 title: "Bootstrap uv: pinned, hash-checked archive"
-status: to-plan
+status: planning
 labels:
   - epic:verified-bootstrap
   - security
+  - owner:plan-loop
 depends_on:
   - TASK-13
 created: 2026-12-05
@@ -69,3 +70,5 @@ Criterion 3 requires no `install.sh` URL anywhere in `taidy/`, but `bootstrap_no
 - 2026-12-05T10:52:47Z friendly-yellow-urchin: changed notes
 - 2026-12-05T10:52:54Z friendly-yellow-urchin: changed owner, notes
 - 2026-12-05T10:52:54Z friendly-yellow-urchin doing → to-plan
+- 2026-12-17T20:50:45Z plan-loop: changed owner
+- 2026-12-17T20:50:45Z plan-loop to-plan → planning
