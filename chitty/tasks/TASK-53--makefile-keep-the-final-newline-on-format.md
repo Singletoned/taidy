@@ -1,8 +1,9 @@
 ---
-title: 'Makefile: keep the final newline on format'
+title: "Makefile: keep the final newline on format"
 status: to-plan
 labels:
   - formatting
+priority: high
 created: 2026-12-17
 moved_from: TASK-VQ8MZ8
 ---
@@ -15,7 +16,14 @@ Wanted: formatting a Makefile that ends with a newline leaves it ending with exa
 
 Split from `TASK-50` (Rust edition).
 
+## Notes
+
+### 2026-12-17T20:44:39Z intrepid-amber-dormouse
+
+Reported twice more from make-mate on 2026-12-17: `make format` stripped the final newline from `Makefile`, `tests/fixtures/basic/Makefile` and `tests/fixtures/phony-filter/Makefile` (make-mate commit `b1cfc8f`), so every format run adds noise to unrelated diffs.
+
 ## History
 
 - 2026-12-17T18:46:09Z intrepid-amber-dormouse → to-plan
 - 2026-12-17T18:46:14Z intrepid-amber-dormouse: renumbered from TASK-VQ8MZ8
+- 2026-12-17T20:44:39Z intrepid-amber-dormouse: changed priority, notes
