@@ -1549,7 +1549,8 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
                 if lines:
                     padding_warnings.append(
                         f"{file}:{lines[0]}: {len(lines)} code span(s) will lose padding when "
-                        "formatted (CommonMark trims one space from each end); double the spaces to keep it"
+                        "formatted (CommonMark trims one space from each end); "
+                        "double the spaces to keep it"
                     )
         expanded_files = surviving
         if findings:
