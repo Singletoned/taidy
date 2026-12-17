@@ -1,6 +1,6 @@
 ---
 title: "Fixed point: re-format after lint writes"
-status: todo
+status: done
 labels:
   - formatting
 priority: high
@@ -33,16 +33,36 @@ In scope: runs that do both phases (the default). Out of scope: lint-only runs (
 
 ## Acceptance Criteria
 
-- [ ] A new Hypothesis property test in `tests/unit/test_linter_execution.py` `TestProcessFilesOrchestration`, with mocked tools and two files, varies how many lint passes rewrite one file and whether each lint pass exits nonzero. When the lint passes that rewrite it are fewer than `MAX_FORMAT_PASSES`, only that file is formatted again after each rewrite, lint runs again on both files, and the result is the last lint pass's. When every one of the `MAX_FORMAT_PASSES` lint passes rewrites it, the result is exit code 1 with an error naming that file.
-- [ ] A new integration test in `tests/integration/test_file_system_operations.py` runs the real pinned `ruff` on the example above in a temporary project. It shows one `taidy` run leaves `ruff format --check` passing, and a second run changes nothing.
-- [ ] Regression tests: `TestProcessFilesOrchestration.test_formatting_retries_changed_files_until_stable` and `test_formatting_fails_when_files_do_not_stabilize` pass.
-- [ ] A new test in `TestProcessFilesOrchestration` shows that when the re-format after a lint rewrite fails, and separately when it does not stabilise, `process_files` returns that failure and runs no further lint pass.
+- [x] A new Hypothesis property test in `tests/unit/test_linter_execution.py` `TestProcessFilesOrchestration`, with mocked tools and two files, varies how many lint passes rewrite one file and whether each lint pass exits nonzero. When the lint passes that rewrite it are fewer than `MAX_FORMAT_PASSES`, only that file is formatted again after each rewrite, lint runs again on both files, and the result is the last lint pass's. When every one of the `MAX_FORMAT_PASSES` lint passes rewrites it, the result is exit code 1 with an error naming that file.
+- [x] A new integration test in `tests/integration/test_file_system_operations.py` runs the real pinned `ruff` on the example above in a temporary project. It shows one `taidy` run leaves `ruff format --check` passing, and a second run changes nothing.
+- [x] Regression tests: `TestProcessFilesOrchestration.test_formatting_retries_changed_files_until_stable` and `test_formatting_fails_when_files_do_not_stabilize` pass.
+- [x] A new test in `TestProcessFilesOrchestration` shows that when the re-format after a lint rewrite fails, and separately when it does not stabilise, `process_files` returns that failure and runs no further lint pass.
+
+## Plan
+
+Add failing property and integration coverage for lint rewrites and reformat failures, then implement bounded lint/format convergence, move the pinned ruff dependency, and run project checks.
 
 ## Notes
 
 ### 2026-12-17T18:44:46Z intrepid-amber-dormouse
 
 Suggestion origin: circuitry
+
+### 2026-12-17T21:06:19Z quick-bronze-zander
+
+Before the fix, the new property test fails for one lint rewrite, both reformat-failure cases return success, and the real ruff format check fails on the supplied example.
+
+### 2026-12-17T21:09:41Z daring-umber-zander
+
+Reviewed: Complete diff inspected; make test and make typecheck pass.
+1: pass - Hypothesis property passes on branch; on merge base with branch tests applied it fails at rewrites=1 because only one lint pass runs.
+2: pass - Real ruff integration passes; on merge base ruff format --check exits 1 and reports the file would be reformatted.
+3: pass - Both named regression tests pass in make test.
+4: pass - Both reformat failure subtests pass; on merge base they fail with exit 0 instead of 7 and 1 respectively.
+
+## Summary
+
+Default mode now repeats lint and reformats only lint-changed files until stable, with bounded failure and immediate reformat failure propagation. Added property and real pinned ruff coverage. make test and make typecheck pass; new tests were confirmed failing before the fix.
 
 ## History
 
@@ -79,3 +99,13 @@ Suggestion origin: circuitry
 - 2026-12-17T18:55:50Z intrepid-amber-dormouse: cold read
 - 2026-12-17T18:55:50Z intrepid-amber-dormouse cold-read → planning
 - 2026-12-17T18:55:54Z intrepid-amber-dormouse planning → todo
+- 2026-12-17T21:05:21Z quick-bronze-zander todo → doing
+- 2026-12-17T21:05:30Z quick-bronze-zander: ran work with agent_command
+- 2026-12-17T21:05:42Z quick-bronze-zander: wrote the plan
+- 2026-12-17T21:06:19Z quick-bronze-zander: changed notes
+- 2026-12-17T21:07:24Z quick-bronze-zander: changed summary
+- 2026-12-17T21:07:56Z quick-bronze-zander: changed owner
+- 2026-12-17T21:07:56Z quick-bronze-zander doing → review
+- 2026-12-17T21:09:13Z daring-umber-zander: ran review with agent_command
+- 2026-12-17T21:09:41Z daring-umber-zander: changed notes; ticked acceptance criteria
+- 2026-12-17T21:09:41Z daring-umber-zander review → done
