@@ -1,6 +1,6 @@
 ---
 title: "Bootstrap uv: pinned, hash-checked archive"
-status: planning
+status: to-approve
 labels:
   - epic:verified-bootstrap
   - security
@@ -17,7 +17,8 @@ moved_from: TASK-BSP24N
 
 ### What to build
 
-- New module `taidy/bootstrap.py`. Move `bootstrap`, `bootstrap_uv`, `bootstrap_node`, `_download`, `_find_nvm_node_bin` and `_add_bootstrapped_paths` into it from `taidy/cli.py`, which imports and keeps calling them (`tests/unit/test_linter_execution.py` patches `taidy.cli._add_bootstrapped_paths`, which still works). `bootstrap_node` and the string-returning `_download` it uses stay as they are.
+All code stays in `taidy/cli.py` except the pins.
+
 - New data-only module `taidy/bootstrap_pins.py`, in exactly this shape, since a later script rewrites it:
 
   ```python
@@ -30,32 +31,19 @@ moved_from: TASK-BSP24N
   }
   ```
 
-  These hashes were checked against the downloaded 0.13.13 archives. The static musl builds run on glibc too. The URL is `https://github.com/astral-sh/uv/releases/download/<UV_VERSION>/<asset>`. The binaries sit in the archive under the asset name without `.tar.gz`.
+  The hashes match the release's published `.sha256` files. The static musl builds run on glibc too. The URL is `https://github.com/astral-sh/uv/releases/download/<UV_VERSION>/<asset>`. Binaries sit in the archive under the asset name without `.tar.gz`.
 
 - Platform key: `(platform.system(), platform.machine())`, normalising `aarch64` to `arm64` and `amd64` to `x86_64`.
-- `install_verified_archive(archive: Path, sha256: str, destination: Path) -> None`, stubbed first with `NotImplementedError`. Check the hash before creating anything; on a mismatch raise `RuntimeError` naming both hashes. On a match, extract with `tarfile` into a temporary directory beside `destination` and rename it into place, removing the temporary directory if extraction fails.
-- `_download_to(url: str, destination: Path) -> None`: downloads to a file with `curl` or `wget`.
-- `bootstrap_uv()`: if `<cache>/uv/<UV_VERSION>/bin/uv` exists, report it and return `False`. Otherwise look up the pin, raising `RuntimeError` naming system and machine when there is none. Download, verify and extract, and put `uv` and `uvx` in `<cache>/uv/<UV_VERSION>/bin/`. `_add_bootstrapped_paths` adds that directory; `<cache>/uv/bin` is no longer read.
+- `install_verified_archive(archive: Path, sha256: str, destination: Path) -> None`, stubbed first with `NotImplementedError`. Check the hash before opening the archive; on a mismatch raise `RuntimeError` naming both hashes. On a match, extract with `tarfile` (Python 3.8 compatible) into a temporary directory beside `destination` and rename it into place.
+- `bootstrap_uv()`: if `<cache>/uv/<UV_VERSION>/bin/uv` exists, report it and return `False`. Otherwise look up the pin, raising `RuntimeError` naming system and machine when there is none. Download the archive to a file through a new `_download_to(url: str, destination: Path) -> None` (curl or wget, like `_download`, and like it not unit-tested), verify and extract it, and put `uv` and `uvx` in `<cache>/uv/<UV_VERSION>/bin/`. `_add_bootstrapped_paths` adds that directory instead of `<cache>/uv/bin`.
 
-Out of scope: Node and nvm; the pin-refresh script; Windows; other platforms; the `README.md` line suggesting users install uv with its own script, which users run themselves.
-
-Property testing: criterion 1, with Hypothesis (already in the dev group).
+Out of scope: moving bootstrap code to its own module; Node and nvm (the nvm `install.sh` download stays); the pin-refresh script; Windows; other platforms; the `README.md` line suggesting users install uv with its own script.
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/unit/test_bootstrap.py::TestVerifiedArchive::test_installs_only_matching_hash`: for any flat archive (file names from `[a-z]{1,8}`, any bytes) and a pin hash that either matches the archive or differs from it, `install_verified_archive` extracts exactly those files to the destination on a match. On a mismatch it raises `RuntimeError` naming both hashes and creates nothing beside the destination. Fails against the stub.
-- [ ] New tests in `tests/unit/test_bootstrap.py::TestBootstrapUv`, each patching `platform.system` and `platform.machine` so they pass on any host and failing before the change. `test_installs_pinned_uv`: with `XDG_CACHE_HOME` set to a temporary directory, `taidy.bootstrap._download_to` patched to copy a locally built `uv-x86_64-unknown-linux-musl.tar.gz` (holding `uv-x86_64-unknown-linux-musl/uv` and `uvx`, mode `0o755`), and `taidy.bootstrap_pins.UV_ARCHIVES` patched to that file's hash, `bootstrap_uv()` leaves `uv` and `uvx` in `<XDG_CACHE_HOME>/taidy/uv/<UV_VERSION>/bin/` passing `os.access(path, os.X_OK)`. `subprocess.run` is never called with `["sh"]`. A second call returns `False` without downloading. `test_unpinned_platform`: `("Linux", "riscv64")` raises `RuntimeError` naming both values.
-- [ ] No `install.sh` URL remains in `taidy/`. The `README.md` Bootstrap section says uv comes from a pinned, hash-checked release archive. `make test`, `make typecheck` and `make format` pass.
-
-## Notes
-
-### 2026-12-05T10:52:47Z friendly-yellow-urchin
-
-The acceptance criteria conflict with the stated Node scope: criterion 3 requires no `install.sh` URL anywhere in `taidy/`, but `bootstrap_node` currently downloads `https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh` and the description explicitly says it stays as it is and Node/nvm are out of scope. Please clarify criterion 3 to prohibit the uv installer URL specifically, or change the Node scope. Recommend limiting it to uv so this ticket does not alter Node installation or obscure the existing URL.
-
-### 2026-12-05T10:52:54Z friendly-yellow-urchin
-
-Criterion 3 requires no `install.sh` URL anywhere in `taidy/`, but `bootstrap_node` downloads `https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh` and the description says it stays as it is and Node/nvm are out of scope. Please clarify criterion 3 to prohibit the uv installer URL specifically, or change the Node scope. Recommend limiting it to uv so this ticket does not alter Node installation or obscure the existing URL.
+- [ ] New Hypothesis property test `tests/unit/test_bootstrap.py::TestVerifiedArchive::test_installs_only_matching_hash`: for any flat archive (file names from `[a-z]{1,8}`, any bytes) and a pin hash that either matches the archive or differs from it, `install_verified_archive` extracts exactly those files to the destination on a match. On a mismatch it raises `RuntimeError` naming both hashes, never calls `tarfile.open`, and creates nothing beside the destination. Fails against the stub.
+- [ ] New tests in `tests/unit/test_bootstrap.py::TestBootstrapUv`, with `XDG_CACHE_HOME` set to a temporary directory, `platform.system` and `platform.machine` patched, and `taidy.cli._download_to` patched to record its URL and copy a locally built `uv-x86_64-unknown-linux-musl.tar.gz` (holding `uv-x86_64-unknown-linux-musl/uv` and `uvx`, mode `0o755`). `test_installs_pinned_uv`, for machine `x86_64` and `amd64`, with the `("Linux", "x86_64")` pin patched to the archive's hash: `bootstrap_uv()` requests the pinned version and asset URL, leaves `uv` and `uvx` in `<XDG_CACHE_HOME>/taidy/uv/<UV_VERSION>/bin/` passing `os.access(path, os.X_OK)`, and never calls `subprocess.run` with `["sh"]`; a second call returns `False` without downloading; `_add_bootstrapped_paths()` then puts that directory on `PATH`. `test_rejects_wrong_hash`: with the real pin, `bootstrap_uv()` raises `RuntimeError` and no `uv` exists under `<XDG_CACHE_HOME>/taidy/uv/`. `test_unpinned_platform`: `("Linux", "riscv64")` raises `RuntimeError` naming both values. Each fails before the change.
+- [ ] No `astral.sh` URL remains in `taidy/`. The `README.md` Bootstrap section says uv comes from a pinned, hash-checked release archive and Node still comes from the unverified nvm installer script. `make test`, `make typecheck` and `make format` pass.
 
 ## History
 
@@ -72,3 +60,20 @@ Criterion 3 requires no `install.sh` URL anywhere in `taidy/`, but `bootstrap_no
 - 2026-12-05T10:52:54Z friendly-yellow-urchin doing → to-plan
 - 2026-12-17T20:50:45Z plan-loop: changed owner
 - 2026-12-17T20:50:45Z plan-loop to-plan → planning
+- 2026-12-17T20:51:46Z plan-loop: replaced notes; changed description, acceptance criteria
+- 2026-12-17T20:51:51Z plan-loop planning → cold-read
+- 2026-12-17T20:52:29Z plan-loop: cold read
+- 2026-12-17T20:52:31Z plan-loop cold-read → planning
+- 2026-12-17T20:52:50Z plan-loop: changed description, acceptance criteria
+- 2026-12-17T20:52:53Z plan-loop planning → cold-read
+- 2026-12-17T20:53:21Z plan-loop: cold read
+- 2026-12-17T20:53:23Z plan-loop cold-read → planning
+- 2026-12-17T20:53:46Z plan-loop: changed description, acceptance criteria
+- 2026-12-17T20:53:48Z plan-loop planning → cold-read
+- 2026-12-17T20:54:25Z plan-loop: cold read
+- 2026-12-17T20:54:26Z plan-loop cold-read → planning
+- 2026-12-17T20:54:33Z plan-loop: changed description
+- 2026-12-17T20:54:34Z plan-loop planning → cold-read
+- 2026-12-17T20:55:06Z plan-loop: cold read
+- 2026-12-17T20:55:07Z plan-loop cold-read → planning
+- 2026-12-17T20:55:11Z plan-loop planning → to-approve
