@@ -40,3 +40,4 @@ coverage.html
 CLAUDE.md
 AGENTS.md
 .worktrees/
+.hypothesis/
