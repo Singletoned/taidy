@@ -22,3 +22,9 @@ review_model = "openai-codex/gpt-6.1-terra"  # default for review sessions
 archive = "move"  # or "delete"; retain completed files or delete them
 
 [agent_commands]
+
+[plan_commands]
+# Commands `chitty run --mode plan` uses to start, resume and join planning sessions.
+start = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --session-id {session} -p {prompt}"
+resume = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --resume {session} -p {prompt}"
+join = "claude --model opus --permission-mode bypassPermissions --disallowedTools 'Bash(git push *)' --resume {session}"
