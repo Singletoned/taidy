@@ -1,6 +1,6 @@
 ---
 title: "Markdown: mdformat adapter replaces Prettier"
-status: todo
+status: doing
 labels:
   - formatting
 created: 2026-12-04
@@ -89,3 +89,4 @@ Rebased onto the integration branch and resolved formatting and ticket history c
 - 2026-12-17T20:46:49Z plan-loop planning → to-approve
 - 2026-12-17T20:47:17Z plan-loop: changed owner
 - 2026-12-17T21:19:11Z human to-approve → todo
+- 2026-12-17T21:39:12Z friendly-coral-stoat todo → doing
