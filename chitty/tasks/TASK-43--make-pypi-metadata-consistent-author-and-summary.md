@@ -1,8 +1,9 @@
 ---
 title: "Make PyPI metadata consistent: author and summary"
-status: to-plan
+status: planning
 labels:
   - epic:public-face
+  - owner:plan-loop
 created: 2026-12-17
 moved_from: TASK-B6Z79H
 ---
@@ -28,3 +29,5 @@ Suggestion origin: /Users/singletoned/src/singletoned/cv
 - 2026-12-17T18:45:46Z intrepid-amber-dormouse: changed labels, description
 - 2026-12-17T18:45:46Z intrepid-amber-dormouse backlog → to-plan
 - 2026-12-17T18:46:14Z intrepid-amber-dormouse: renumbered from TASK-B6Z79H
+- 2026-12-17T20:56:42Z plan-loop: changed owner
+- 2026-12-17T20:56:42Z plan-loop to-plan → planning
