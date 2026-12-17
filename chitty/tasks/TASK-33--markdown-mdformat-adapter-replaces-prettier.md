@@ -1,6 +1,6 @@
 ---
 title: "Markdown: mdformat adapter replaces Prettier"
-status: review
+status: done
 labels:
   - formatting
 created: 2026-12-04
@@ -30,9 +30,9 @@ Out of scope: Docker; changes to `AGENTS.md`; other Prettier file types; a hint 
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/unit/test_adapter_inventory.py::TestAdapterInventory::test_mdformat_has_plugins`: for any version number, any order of plugin entries, `-` or `_` separators, and extra plugins with similar names (such as `mdformat-gfm-alerts` or `mdformat_frontmatter2`), `mdformat_has_plugins` is true exactly when both `mdformat-gfm` and `mdformat-frontmatter` are listed. Stub the function first so the test fails, not the import.
-- [ ] New test `tests/unit/test_adapter_inventory.py::TestAdapterInventory::test_markdown_prefers_mdformat_then_uvx`, patching `is_command_available` and `_mdformat_on_path_has_plugins`, shows: with plugins on `PATH`, `.md` lint and format run `mdformat` with `--number` (lint adds `--check`); otherwise they run `uvx --with mdformat-gfm --with mdformat-frontmatter mdformat` with `tools_used == ["uvx"]`; with only `prettier` available, `.md` is unavailable. The `.md` entry in `ADAPTER_INVENTORY` names no Prettier. Regression tests: the rest of `tests/unit/test_adapter_inventory.py` and `tests/unit/test_vanishing_files.py`.
-- [ ] `make check` passes on the ticket branch, and `git diff main -- AGENTS.md` is empty.
+- [x] New Hypothesis property test `tests/unit/test_adapter_inventory.py::TestAdapterInventory::test_mdformat_has_plugins`: for any version number, any order of plugin entries, `-` or `_` separators, and extra plugins with similar names (such as `mdformat-gfm-alerts` or `mdformat_frontmatter2`), `mdformat_has_plugins` is true exactly when both `mdformat-gfm` and `mdformat-frontmatter` are listed. Stub the function first so the test fails, not the import.
+- [x] New test `tests/unit/test_adapter_inventory.py::TestAdapterInventory::test_markdown_prefers_mdformat_then_uvx`, patching `is_command_available` and `_mdformat_on_path_has_plugins`, shows: with plugins on `PATH`, `.md` lint and format run `mdformat` with `--number` (lint adds `--check`); otherwise they run `uvx --with mdformat-gfm --with mdformat-frontmatter mdformat` with `tools_used == ["uvx"]`; with only `prettier` available, `.md` is unavailable. The `.md` entry in `ADAPTER_INVENTORY` names no Prettier. Regression tests: the rest of `tests/unit/test_adapter_inventory.py` and `tests/unit/test_vanishing_files.py`.
+- [x] `make check` passes on the ticket branch, and `git diff main -- AGENTS.md` is empty.
 
 ## Plan
 
@@ -47,6 +47,13 @@ The plugin property test failed with a temporary always-false stub and passed af
 ### 2026-12-17T21:40:34Z friendly-coral-stoat
 
 The newer code-span warning test mocked tool availability but not the new plugin probe, causing make check to fail with FileNotFoundError; patched the probe in that test.
+
+### 2026-12-17T21:44:44Z daring-jade-heron
+
+Reviewed: Markdown adapter and complete branch diff verified.
+1: pass - make check passes the property test; independently replacing mdformat_has_plugins with an always-false stub in memory made it fail with False != True for both plugins present.
+2: pass - make check passes adapter inventory and vanishing-file regressions; independently restoring the original Prettier maps in memory made test_markdown_prefers_mdformat_then_uvx fail with [] != ['mdformat'].
+3: pass - make check exited 0; git diff main -- AGENTS.md is empty.
 
 ## Summary
 
@@ -112,3 +119,5 @@ Markdown uses mdformat with GFM and frontmatter plugins, preferring PATH and fal
 - 2026-12-17T21:40:54Z friendly-coral-stoat: changed owner
 - 2026-12-17T21:40:54Z friendly-coral-stoat doing → review
 - 2026-12-17T21:43:04Z daring-jade-heron: ran review with agent_command
+- 2026-12-17T21:44:44Z daring-jade-heron: changed notes; ticked acceptance criteria
+- 2026-12-17T21:44:44Z daring-jade-heron review → done
