@@ -144,6 +144,8 @@ taidy suggest
 
 ### Outcomes and Exit Codes
 
+In default mode, taidy formats first, then repeats formatting on files changed by linting and reruns lint until the files stabilise. It fails if lint changes persist after three passes. Lint-only mode runs lint once.
+
 A zero exit status means every selected, available tool completed successfully. It does **not** mean every input file was formatted or linted: unsupported file types and recognized types with no available tool are reported as `not_checked` and do not fail the command. Default output ends with a compact summary of recognized file groups that were unavailable and recommends `taidy suggest`.
 
 A non-zero exit status means a selected tool reported findings or failed to run. `2` means invalid command usage. With `--json`, the result includes `files_processed`, `tools_used`, `errors`, `not_checked`, and `unavailable` groups. PATH-installed tools are preferred; Taidy uses reviewed transient fallbacks such as `uvx` for Ruff and `bunx` for Prettier when needed.

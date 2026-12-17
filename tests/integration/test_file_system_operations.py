@@ -2,15 +2,17 @@
 
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 # Add the parent directory to the path to import taidy
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from taidy.cli import discover_files_in_directory
+from taidy.cli import Mode, discover_files_in_directory, process_files
 
 
 class TestFileSystemOperationsIntegration(unittest.TestCase):
@@ -74,6 +76,22 @@ class TestFileSystemOperationsIntegration(unittest.TestCase):
             full_path.parent.mkdir(parents=True, exist_ok=True)
             with open(full_path, "w") as f:
                 f.write(content)
+
+    def test_ruff_fix_reformats_to_fixed_point(self):
+        (self.test_dir / "pyproject.toml").write_text(
+            "[tool.ruff]\nfix = true\nunsafe-fixes = true\nline-length = 60\n"
+            '[tool.ruff.lint]\nextend-select = ["C4"]\n'
+        )
+        file = self.test_dir / "a.py"
+        file.write_text("x = dict(alpha=1, beta=2, gamma=3, delta=4, epsilon=5)\n")
+        os.chdir(self.test_dir)
+        path = str(Path(sys.executable).parent) + os.pathsep + os.environ["PATH"]
+        with patch.dict(os.environ, {"PATH": path}):
+            self.assertEqual(process_files([str(file)], Mode.BOTH).exit_code, 0)
+            subprocess.run(["ruff", "format", "--check", str(file)], check=True)
+            first = file.read_bytes()
+            self.assertEqual(process_files([str(file)], Mode.BOTH).exit_code, 0)
+            self.assertEqual(file.read_bytes(), first)
 
     def test_discover_files_comprehensive_structure(self):
         """Test file discovery with comprehensive directory structure."""

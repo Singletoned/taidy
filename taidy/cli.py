@@ -1653,10 +1653,38 @@ def process_files(files: list[str], mode: Mode, dry_run: bool = False) -> Proces
             vanished.update(set(batch_files) - set(survivors))
             lint_batches[signature] = survivors
         lint_batches = {signature: files for signature, files in lint_batches.items() if files}
-        lint_exit_code, lint_errors, dropped = _execute_command_phase(lint_batches, "lint")
-        vanished.update(dropped)
-        exit_code = lint_exit_code
-        errors.extend(lint_errors)
+        for pass_number in range(1, MAX_FORMAT_PASSES + 1):
+            before = _snapshot_file_contents(lint_batches) if mode == Mode.BOTH else {}
+            exit_code, errors, dropped = _execute_command_phase(lint_batches, "lint")
+            vanished.update(dropped)
+            if mode != Mode.BOTH:
+                break
+            changed, missing = compare_snapshots(before, _snapshot_file_contents(lint_batches))
+            vanished.update(missing)
+            if not changed:
+                break
+            if pass_number == MAX_FORMAT_PASSES:
+                error = (
+                    f"Linters did not stabilise after {MAX_FORMAT_PASSES} passes: "
+                    f"{', '.join(sorted(changed))}"
+                )
+                logger.error(error)
+                exit_code, errors = 1, [error]
+                break
+            changed_batches = {
+                signature: [file for file in batch if file in changed]
+                for signature, batch in format_batches.items()
+                if any(file in changed for file in batch)
+            }
+            exit_code, errors, dropped = _execute_format_phase(changed_batches)
+            vanished.update(dropped)
+            if exit_code != 0:
+                break
+            lint_batches = {
+                signature: [file for file in batch if file not in vanished]
+                for signature, batch in lint_batches.items()
+                if any(file not in vanished for file in batch)
+            }
 
     report_vanished()
     return ProcessingResult(

@@ -12,7 +12,10 @@ from unittest.mock import MagicMock, patch
 # Add the parent directory to the path to import taidy
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
+from hypothesis import given, strategies as st
+
 from taidy.cli import (
+    MAX_FORMAT_PASSES,
     Mode,
     ProcessingResult,
     execute_batched_command,
@@ -161,6 +164,71 @@ class TestExecuteBatchedCommand(unittest.TestCase):
 
 class TestProcessFilesOrchestration(unittest.TestCase):
     """Test process-level command scheduling."""
+
+    @given(
+        rewrites=st.integers(min_value=0, max_value=MAX_FORMAT_PASSES),
+        failures=st.lists(st.booleans(), min_size=MAX_FORMAT_PASSES, max_size=MAX_FORMAT_PASSES),
+    )
+    def test_lint_rewrites_converge(self, rewrites, failures):
+        with tempfile.TemporaryDirectory() as directory:
+            files = [str(Path(directory) / name) for name in ("a.py", "b.py")]
+            for file in files:
+                Path(file).write_text("initial\n")
+            calls = []
+            lint_count = 0
+
+            def phase(batches, name):
+                nonlocal lint_count
+                batch_files = next(iter(batches.values()))
+                calls.append((name, list(batch_files)))
+                if name == "lint":
+                    index = lint_count
+                    lint_count += 1
+                    if index < rewrites:
+                        Path(files[0]).write_text(str(index))
+                    return (1, ["lint failure"], set()) if failures[index] else (0, [], set())
+                return 0, [], set()
+
+            with patch("taidy.cli.is_command_available", return_value=True), patch(
+                "taidy.cli._execute_command_phase", side_effect=phase
+            ):
+                result = process_files(files, Mode.BOTH)
+
+            count = min(rewrites + 1, MAX_FORMAT_PASSES)
+            self.assertEqual([f for name, f in calls if name == "lint"], [files] * count)
+            self.assertEqual(
+                [f for name, f in calls if name == "format"],
+                [files] + [[files[0]]] * min(rewrites, MAX_FORMAT_PASSES - 1),
+            )
+            if rewrites == MAX_FORMAT_PASSES:
+                self.assertEqual(result.exit_code, 1)
+                self.assertIn(files[0], result.errors[0])
+            else:
+                self.assertEqual(result.exit_code, int(failures[count - 1]))
+                self.assertEqual(result.errors, ["lint failure"] if failures[count - 1] else [])
+
+    def test_reformat_failure_stops_lint(self):
+        for unstable in (False, True):
+            with self.subTest(unstable=unstable), tempfile.TemporaryDirectory() as directory:
+                file = str(Path(directory) / "a.py")
+                Path(file).write_text("initial")
+                calls = []
+
+                def phase(batches, name):
+                    calls.append(name)
+                    if name == "lint" or (unstable and len(calls) > 2):
+                        Path(file).write_text(Path(file).read_text() + "x")
+                    if name == "format" and len(calls) > 2 and not unstable:
+                        return 7, ["format failure"], set()
+                    return 0, [], set()
+
+                with patch("taidy.cli.is_command_available", return_value=True), patch(
+                    "taidy.cli._execute_command_phase", side_effect=phase
+                ):
+                    result = process_files([file], Mode.BOTH)
+                self.assertEqual(calls.count("lint"), 1)
+                self.assertEqual(result.exit_code, 1 if unstable else 7)
+                self.assertIn(file if unstable else "format failure", result.errors[0])
 
     @patch("taidy.cli._add_bootstrapped_paths")
     @patch("taidy.cli.setup_logging")

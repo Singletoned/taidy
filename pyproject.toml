@@ -48,14 +48,12 @@ Repository = "https://github.com/singletoned/taidy"
 [project.scripts]
 taidy = "taidy.cli:main"
 
-[project.optional-dependencies]
-dev = ["ruff==0.16.1"]
-
 [dependency-groups]
 dev = [
   "bandit>=1.7.10",
   "hypothesis>=6.113.0",
   "mypy<1.15",
+  "ruff==0.16.1",
   "ty>=0.0.70",
 ]
 
