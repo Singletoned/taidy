@@ -150,9 +150,11 @@ ENV PYTHONPATH=/opt/python-tools
 
 # Copy Node.js global packages (npm global directory)
 COPY --from=builder /usr/local/lib/node_modules /usr/local/lib/node_modules
-COPY --from=builder /usr/local/bin/eslint /usr/local/bin/
-COPY --from=builder /usr/local/bin/prettier /usr/local/bin/
-COPY --from=builder /usr/local/bin/tsc /usr/local/bin/
+# npm's bin entries are symlinks, and COPY would turn them into plain files
+# that resolve their imports relative to /usr/local/bin, so link them again.
+RUN ln -s ../lib/node_modules/eslint/bin/eslint.js /usr/local/bin/eslint && \
+    ln -s ../lib/node_modules/prettier/bin/prettier.cjs /usr/local/bin/prettier && \
+    ln -s ../lib/node_modules/typescript/bin/tsc /usr/local/bin/tsc
 
 # Copy Ruby gems (GEM_HOME from builder stage)
 COPY --from=builder /usr/local/bundle /usr/local/bundle

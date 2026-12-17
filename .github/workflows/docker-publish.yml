@@ -119,8 +119,8 @@ jobs:
           # Test suggest functionality
           docker run --rm -v "$(pwd)/test_workspace:/workspace" $IMAGE_TAG suggest
 
-          # Cleanup
-          rm -rf test_workspace
+          # The container runs as root, so its caches belong to root.
+          sudo rm -rf test_workspace
 
           echo "All tests completed successfully!"
 
