@@ -120,7 +120,7 @@ when the scan ran even if it found issues. Install Bandit with `uv tool install 
 
 ### Bootstrap
 
-`taidy bootstrap` provisions `uv` and Node.js in Taidy's cache only when they are not already available on `PATH`. It downloads and executes remote installer scripts without verifying them. Pinning and verifying these downloads is planned for a later release.
+`taidy bootstrap` provisions `uv` and Node.js in Taidy's cache only when they are not already available on `PATH`. It installs uv from a pinned, hash-checked release archive. Node still comes from the unverified nvm installer script.
 
 ### Examples
 

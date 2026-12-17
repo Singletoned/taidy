@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -10,6 +11,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -19,6 +21,7 @@ from pathlib import Path
 from typing import Any, Callable, Tuple
 
 from taidy import __version__ as VERSION
+from taidy.bootstrap_pins import UV_ARCHIVES, UV_VERSION
 
 CommandSignature = Tuple[str, Tuple[str, ...]]
 MAX_FORMAT_PASSES = 3
@@ -267,7 +270,7 @@ def _add_bootstrapped_paths() -> None:
     path_dirs = []
 
     # uv bin dir
-    uv_bin = _taidy_cache_dir() / "uv" / "bin"
+    uv_bin = _taidy_cache_dir() / "uv" / UV_VERSION / "bin"
     if uv_bin.exists():
         path_dirs.append(str(uv_bin))
 
@@ -301,32 +304,63 @@ def _download(url: str) -> str:
         raise RuntimeError("Neither curl nor wget is available")
 
 
-def bootstrap_uv() -> bool:
-    """Install uv to the taidy cache directory. Returns True if installed."""
-    install_dir = _taidy_cache_dir() / "uv" / "bin"
-    uv_bin = install_dir / "uv"
+def _download_to(url: str, destination: Path) -> None:
+    """Download a URL to a file using curl or wget."""
+    if shutil.which("curl"):
+        command = ["curl", "-fsSL", "-o", str(destination), url]
+    elif shutil.which("wget"):
+        command = ["wget", "-qO", str(destination), url]
+    else:
+        raise RuntimeError("Neither curl nor wget is available")
+    result = subprocess.run(command, capture_output=True, text=True, timeout=120, check=False)
+    if result.returncode:
+        raise RuntimeError(f"{command[0]} failed: {result.stderr}")
 
+
+def install_verified_archive(archive: Path, sha256: str, destination: Path) -> None:
+    """Verify an archive before extracting it into its final location."""
+    digest = hashlib.sha256()
+    with archive.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    actual = digest.hexdigest()
+    if actual != sha256:
+        raise RuntimeError(f"SHA256 mismatch: expected {sha256}, got {actual}")
+    with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
+        extracted = Path(tmp) / "extracted"
+        extracted.mkdir()
+        with tarfile.open(archive, "r:gz") as tar:
+            tar.extractall(extracted)
+        extracted.rename(destination)
+
+
+def bootstrap_uv() -> bool:
+    """Install pinned uv to the taidy cache directory. Returns True if installed."""
+    install_dir = _taidy_cache_dir() / "uv" / UV_VERSION
+    uv_bin = install_dir / "bin" / "uv"
     if uv_bin.exists():
         print(f"  uv: already installed at {uv_bin}")
         return False
 
+    system, machine = platform.system(), platform.machine()
+    machine = {"aarch64": "arm64", "amd64": "x86_64"}.get(machine, machine)
+    if (system, machine) not in UV_ARCHIVES:
+        raise RuntimeError(f"No pinned uv archive for {system} {machine}")
+    asset, sha256 = UV_ARCHIVES[system, machine]
     print("  uv: installing...")
-    install_dir.mkdir(parents=True, exist_ok=True)
-
-    env = os.environ.copy()
-    env["UV_INSTALL_DIR"] = str(install_dir)
-    env["UV_NO_MODIFY_PATH"] = "1"
-
-    script = _download("https://astral.sh/uv/install.sh")
-    result = subprocess.run(
-        ["sh"], input=script, capture_output=True, text=True, env=env, timeout=120, check=False
-    )
-    if result.returncode != 0:
-        raise RuntimeError(f"uv installer failed: {result.stderr}")
-
-    if not uv_bin.exists():
-        raise RuntimeError(f"uv installer completed but {uv_bin} not found")
-
+    install_dir.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=install_dir.parent) as tmp:
+        root = Path(tmp)
+        archive = root / asset
+        _download_to(
+            f"https://github.com/astral-sh/uv/releases/download/{UV_VERSION}/{asset}", archive
+        )
+        extracted = root / "extracted"
+        install_verified_archive(archive, sha256, extracted)
+        staging = root / "install"
+        staging.mkdir()
+        (extracted / asset[:-7]).rename(staging / "bin")
+        staging.rename(install_dir)
     print(f"  uv: installed to {uv_bin}")
     return True
 
