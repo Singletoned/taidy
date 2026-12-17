@@ -1,6 +1,6 @@
 ---
 title: "Bootstrap uv: pinned, hash-checked archive"
-status: todo
+status: done
 labels:
   - epic:verified-bootstrap
   - security
@@ -40,9 +40,41 @@ Out of scope: moving bootstrap code to its own module; Node and nvm (the nvm `in
 
 ## Acceptance Criteria
 
-- [ ] New Hypothesis property test `tests/unit/test_bootstrap.py::TestVerifiedArchive::test_installs_only_matching_hash`: for any flat archive (file names from `[a-z]{1,8}`, any bytes) and a pin hash that either matches the archive or differs from it, `install_verified_archive` extracts exactly those files to the destination on a match. On a mismatch it raises `RuntimeError` naming both hashes, never calls `tarfile.open`, and creates nothing beside the destination. Fails against the stub.
-- [ ] New tests in `tests/unit/test_bootstrap.py::TestBootstrapUv`, with `XDG_CACHE_HOME` set to a temporary directory, `platform.system` and `platform.machine` patched, and `taidy.cli._download_to` patched to record its URL and copy a locally built `uv-x86_64-unknown-linux-musl.tar.gz` (holding `uv-x86_64-unknown-linux-musl/uv` and `uvx`, mode `0o755`). `test_installs_pinned_uv`, for machine `x86_64` and `amd64`, with the `("Linux", "x86_64")` pin patched to the archive's hash: `bootstrap_uv()` requests the pinned version and asset URL, leaves `uv` and `uvx` in `<XDG_CACHE_HOME>/taidy/uv/<UV_VERSION>/bin/` passing `os.access(path, os.X_OK)`, and never calls `subprocess.run` with `["sh"]`; a second call returns `False` without downloading; `_add_bootstrapped_paths()` then puts that directory on `PATH`. `test_rejects_wrong_hash`: with the real pin, `bootstrap_uv()` raises `RuntimeError` and no `uv` exists under `<XDG_CACHE_HOME>/taidy/uv/`. `test_unpinned_platform`: `("Linux", "riscv64")` raises `RuntimeError` naming both values. Each fails before the change.
-- [ ] No `astral.sh` URL remains in `taidy/`. The `README.md` Bootstrap section says uv comes from a pinned, hash-checked release archive and Node still comes from the unverified nvm installer script. `make test`, `make typecheck` and `make format` pass.
+- [x] New Hypothesis property test `tests/unit/test_bootstrap.py::TestVerifiedArchive::test_installs_only_matching_hash`: for any flat archive (file names from `[a-z]{1,8}`, any bytes) and a pin hash that either matches the archive or differs from it, `install_verified_archive` extracts exactly those files to the destination on a match. On a mismatch it raises `RuntimeError` naming both hashes, never calls `tarfile.open`, and creates nothing beside the destination. Fails against the stub.
+- [x] New tests in `tests/unit/test_bootstrap.py::TestBootstrapUv`, with `XDG_CACHE_HOME` set to a temporary directory, `platform.system` and `platform.machine` patched, and `taidy.cli._download_to` patched to record its URL and copy a locally built `uv-x86_64-unknown-linux-musl.tar.gz` (holding `uv-x86_64-unknown-linux-musl/uv` and `uvx`, mode `0o755`). `test_installs_pinned_uv`, for machine `x86_64` and `amd64`, with the `("Linux", "x86_64")` pin patched to the archive's hash: `bootstrap_uv()` requests the pinned version and asset URL, leaves `uv` and `uvx` in `<XDG_CACHE_HOME>/taidy/uv/<UV_VERSION>/bin/` passing `os.access(path, os.X_OK)`, and never calls `subprocess.run` with `["sh"]`; a second call returns `False` without downloading; `_add_bootstrapped_paths()` then puts that directory on `PATH`. `test_rejects_wrong_hash`: with the real pin, `bootstrap_uv()` raises `RuntimeError` and no `uv` exists under `<XDG_CACHE_HOME>/taidy/uv/`. `test_unpinned_platform`: `("Linux", "riscv64")` raises `RuntimeError` naming both values. Each fails before the change.
+- [x] No `astral.sh` URL remains in `taidy/`. The `README.md` Bootstrap section says uv comes from a pinned, hash-checked release archive and Node still comes from the unverified nvm installer script. `make test`, `make typecheck` and `make format` pass.
+
+## Plan
+
+Strengthen the wrong-hash test to require the archive download and both checksum values, demonstrate failure against the old installer, then run the required checks and hand off for review.
+
+## Notes
+
+### 2026-12-17T21:27:26Z witty-hazel-newt
+
+Before implementation, the archive property failed against the NotImplementedError stub on both matching and mismatching hashes; all three bootstrap tests failed against the old installer. The latter two exercised the old installer in temporary cache directories.
+
+### 2026-12-17T21:32:08Z rosy-khaki-badger
+
+Review failed (tests): The wrong-hash test accepts an unrelated installer failure and therefore does not establish hash verification.
+1: pass - make test passes; in a detached merge-base checkout with the new tests and a NotImplementedError stub, unittest discover -s tests/unit -p test_bootstrap.py failed for both matching and mismatching cases.
+2: fail - In that detached checkout, unittest discover -s tests/unit -p test_bootstrap.py reported test_rejects_wrong_hash as ok against the old installer, with its download replaced by an empty script to avoid network access; the old installer raised RuntimeError because uv was absent. Assert the checksum mismatch (including expected and actual hashes) and that the archive download happened, then demonstrate failure against the old implementation. The install and unpinned-platform tests failed against that checkout and all pass on the branch.
+3: pass - rg found no astral.sh in taidy; README describes both installers; make test, make typecheck and make format passed.
+
+### 2026-12-17T21:34:05Z zesty-yellow-crane
+
+Strengthened wrong-hash test fails against the old installer: with its script download mocked to an empty script, the installer raises but \_download_to was called zero times. The test now requires the pinned URL and both expected and actual hashes.
+
+### 2026-12-17T21:37:53Z quick-ginger-adder
+
+Reviewed: Pinned archive bootstrap meets the criteria; the previous wrong-hash test finding is resolved.
+1: pass - make test passes; copied tests to a detached merge-base checkout with an install_verified_archive NotImplementedError stub, and .venv/bin/python -m unittest discover -s tests/unit -p test_bootstrap.py -v reported test_installs_only_matching_hash ERROR.
+2: pass - make test passes; the same detached-base test command reported errors for both install subtests and failures for wrong-hash and unpinned-platform tests against the old installer. The wrong-hash test now checks the download and both digests.
+3: pass - rg found no astral.sh URL in taidy; README describes both installers; make test, make typecheck and make format passed.
+
+## Summary
+
+Pinned uv bootstrap verifies release archive hashes before extraction. Strengthened wrong-hash coverage requires the download and both checksum values; it fails against the old installer. make format, make test and make typecheck pass.
 
 ## History
 
@@ -78,3 +110,22 @@ Out of scope: moving bootstrap code to its own module; Node and nvm (the nvm `in
 - 2026-12-17T20:55:11Z plan-loop planning → to-approve
 - 2026-12-17T20:55:39Z plan-loop: changed owner
 - 2026-12-17T21:18:58Z human to-approve → todo
+- 2026-12-17T21:26:15Z witty-hazel-newt todo → doing
+- 2026-12-17T21:26:22Z witty-hazel-newt: ran work with agent_command
+- 2026-12-17T21:26:35Z witty-hazel-newt: wrote the plan
+- 2026-12-17T21:27:26Z witty-hazel-newt: changed notes
+- 2026-12-17T21:28:26Z witty-hazel-newt: changed summary
+- 2026-12-17T21:28:55Z witty-hazel-newt: changed owner
+- 2026-12-17T21:28:55Z witty-hazel-newt doing → review
+- 2026-12-17T21:31:00Z rosy-khaki-badger: ran review with agent_command
+- 2026-12-17T21:32:08Z rosy-khaki-badger: changed acceptance criteria, notes
+- 2026-12-17T21:32:08Z rosy-khaki-badger review → doing
+- 2026-12-17T21:33:25Z zesty-yellow-crane: ran work with agent_command
+- 2026-12-17T21:33:37Z zesty-yellow-crane: wrote the plan
+- 2026-12-17T21:34:05Z zesty-yellow-crane: changed notes
+- 2026-12-17T21:34:58Z zesty-yellow-crane: changed summary
+- 2026-12-17T21:35:40Z zesty-yellow-crane: changed owner
+- 2026-12-17T21:35:40Z zesty-yellow-crane doing → review
+- 2026-12-17T21:37:08Z quick-ginger-adder: ran review with agent_command
+- 2026-12-17T21:37:53Z quick-ginger-adder: changed notes; ticked acceptance criteria
+- 2026-12-17T21:37:53Z quick-ginger-adder review → done
