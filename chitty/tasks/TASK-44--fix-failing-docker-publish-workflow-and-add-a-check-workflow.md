@@ -1,6 +1,6 @@
 ---
 title: Fix failing Docker publish workflow and add a check workflow
-status: to-plan
+status: planning
 labels:
   - epic:public-face
 priority: high
@@ -31,3 +31,4 @@ Triage: every run of `Build and Publish Docker Image` on `main` has failed since
 - 2026-12-17T18:45:48Z intrepid-amber-dormouse: changed labels, priority, notes
 - 2026-12-17T18:45:48Z intrepid-amber-dormouse backlog → to-plan
 - 2026-12-17T18:46:14Z intrepid-amber-dormouse: renumbered from TASK-BQK4DX
+- 2026-12-17T18:48:52Z intrepid-amber-dormouse to-plan → planning
