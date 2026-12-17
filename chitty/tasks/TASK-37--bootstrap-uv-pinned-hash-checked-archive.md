@@ -1,6 +1,6 @@
 ---
 title: "Bootstrap uv: pinned, hash-checked archive"
-status: to-approve
+status: todo
 labels:
   - epic:verified-bootstrap
   - security
@@ -77,3 +77,4 @@ Out of scope: moving bootstrap code to its own module; Node and nvm (the nvm `in
 - 2026-12-17T20:55:07Z plan-loop cold-read → planning
 - 2026-12-17T20:55:11Z plan-loop planning → to-approve
 - 2026-12-17T20:55:39Z plan-loop: changed owner
+- 2026-12-17T21:18:58Z human to-approve → todo
