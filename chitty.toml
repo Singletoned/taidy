@@ -13,6 +13,7 @@ autoformat = "taidy format"  # run on every written task file
 setup = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv sync --locked"
 check = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT make check"
 agent_command = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT uv run --no-sync pi -p --no-extensions {prompt}"
+cold_read_command = "env -u VIRTUAL_ENV -u UV_PROJECT_ENVIRONMENT pi -p --no-extensions --no-skills --model openai-codex/gpt-6.1-terra --tools read,bash {prompt}"
 
 work_model = "openai-codex/gpt-6.1-terra"  # default for work sessions
 review_model = "openai-codex/gpt-6.1-terra"  # default for review sessions
